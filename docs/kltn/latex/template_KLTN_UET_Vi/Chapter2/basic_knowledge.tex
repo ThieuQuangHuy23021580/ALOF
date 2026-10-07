@@ -1,0 +1,150 @@
+\chapter{Kiến thức nền tảng}
+\label{chap:background}
+
+Chương này trình bày các kiến thức cần thiết để hiểu phương pháp được đề xuất ở Chương~\ref{chap:method}. Nội dung được giới hạn ở kiến thức nền: chương này không mô tả thuật toán, hằng số hay kiến trúc cụ thể của ALOF. Bối cảnh và phát biểu vấn đề nghiên cứu đã được trình bày ở Chương~\ref{chap:intro}.
+
+\section{Lịch sử tương tác người học}
+
+\subsection{Khái niệm tương tác học tập}
+
+Đơn vị dữ liệu cơ bản của bài toán là một \emph{tương tác học tập} (learning interaction). Một tương tác $h_i$ được biểu diễn dưới dạng bộ:
+
+\begin{equation}
+h_i = (q_i,\ a_i,\ c_i,\ t_i,\ r_i)
+\label{eq:interaction}
+\end{equation}
+
+trong đó $q_i$ là nội dung nhiệm vụ, $a_i$ là câu trả lời của người học, $c_i \subseteq \mathcal{C}$ là tập khái niệm liên quan với $\mathcal{C}$ là không gian khái niệm, $t_i$ là mốc thời gian, và $r_i \in \{\textsf{correct}, \textsf{incorrect}\}$ là tín hiệu đúng sai. Tập các tương tác của một người học tạo thành \emph{lịch sử học tập} $H = \{h_1, \dots, h_n\}$, sắp xếp theo thời gian.
+
+Cấu trúc này phù hợp với quy ước phổ biến trong cộng đồng theo dõi kiến thức, nơi mỗi tương tác được xem là một quan sát nhị phân về trạng thái tri thức ngầm~\cite{corbett1995knowledge, abdelrahman2023knowledge}. Điểm khác biệt đáng chú ý là trong các hệ thống giáo dục hiện đại, $c_i$ không phải lúc nào cũng có sẵn và có thể chứa nhiều phần tử, vì một nhiệm vụ thường đòi hỏi nhiều kiến thức cùng lúc.
+
+\subsection{Trạng thái người học}
+
+Trạng thái người học tại thời điểm hiện tại được ký hiệu $S$. Một biểu diễn tối thiểu gồm ánh xạ từ khái niệm sang mức thành thạo:
+
+\begin{equation}
+S = \bigl(\, \mathrm{mastery}(c) \,\bigr)_{c \in \mathcal{C}}
+\label{eq:state}
+\end{equation}
+
+Trong biểu diễn này, ba khái niệm cần phân biệt rõ, vì chúng thường bị nhầm lẫn trong thực hành~\cite{alof2025rules}: \emph{mức thành thạo} (mastery) là ước lượng xác suất người học trả lời đúng một nhiệm vụ mới về khái niệm đó; \emph{độ chính xác quan sát} (accuracy) là tỷ lệ đúng trên các lần đã làm thực tế; và \emph{mức độ biết} (level) là nhãn rời rạc suy ra từ mức thành thạo. Ba đại lượng này độc lập với nhau. Một người học có thể có độ chính xác cao nhưng mức thành thạo thấp khi số lượng quan sát còn ít, và ngược lại.
+
+Biểu diễn trạng thái theo cấp khái niệm là cần thiết vì trong học tập thích ứng, quyết định dạy được đưa ra ở mức khái niệm chứ không phải ở mức bài tập. Một người học có thể làm đúng một bài tỷ lệ nhưng chưa nắm khái niệm, và bài toán chẩn đoán cần phát hiện đúng điều đó.
+
+\subsection{Khái niệm chuẩn hoá}
+
+Khái niệm trong bài toán này là các \emph{thực thể rời rạc có định danh}, không phải chuỗi văn bản. Mỗi khái niệm có một mã định danh duy nhất, ổn định độc lập với ngôn ngữ, cách diễn đạt và thời điểm. Các cách diễn đạt khác nhau về cùng một khái niệm được lưu dưới dạng bí danh và cùng trỏ về một mã định danh~\cite{alof2025rules}.
+
+Hai khái niệm có thể liên hệ với nhau theo quan hệ \emph{tiên quyết} (prerequisite) hoặc quan hệ \emph{liên quan} (related). Quan hệ tiên quyết đặc biệt quan trọng vì nó giải thích cơ chế một người học yếu ở khái niệm này: có thể do chưa nắm khái niệm tiên quyết. Cần lưu ý rằng quan hệ giữa các khái niệm phải được biểu diễn bằng cạnh, chứ không bằng cách tạo thêm một mã định danh khái niệm mới~\cite{alof2025rules}.
+
+Hình~\ref{fig:concept-graph} minh hoạ đồ thị khái niệm chuẩn hoá của ALOF với sáu canonical concept. Mỗi nút là một khái niệm có canonical ID cố định, các cạnh liền nét biểu thị quan hệ prerequisite và cạnh nét đứt biểu thị quan hệ liên quan.
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_concept_graph.tex}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_state.tex}
+\end{figure}
+
+\section{Truy xuất thông tin}
+
+\subsection{Bài toán truy xuất và xếp hạng}
+
+Bài toán truy xuất thông tin cổ điển~\cite{vanleeuwen2022survey} được phát biểu như sau: cho một tập văn bản đã lập chỉ mục và một truy vấn, hệ thống trả về tập con các văn bản liên quan, sắp xếp theo mức độ liên quan. Ba khái niệm cốt lõi là: \emph{biểu diễn} của văn bản, \emph{hàm tương đồng} đo mức liên quan, và \emph{hàm xếp hạng} tổng hợp các tín hiệu thành một điểm duy nhất.
+
+Trong RAG~\cite{lewis2020retrieval}, văn bản được biểu diễn bằng vector nhúng, tương đồng bằng tích phân vectơ, và hàm xếp hạng là tích phân đó. Ba lựa chọn này hoạt động tốt với văn bản tự nhiên, vì văn bản không có trạng thái học tập đi kèm.
+
+\subsection{Hai đặc điểm khác biệt của lịch sử học tập}
+
+Khi đối tượng truy xuất là lịch sử học tập, hai đặc điểm làm thay đổi bản chất bài toán so với RAG trên văn bản.
+
+Đặc điểm thứ nhất là \emph{tính rời rạc có cấu trúc}. Mỗi tương tác không phải đoạn văn bản liên tục mà là một bản ghi với các trường tách biệt, trong đó có trường tập khái niệm và trường tín hiệu đúng sai. Nhờ vậy, có thể dùng phép giao khái niệm trực tiếp thay vì dựa hoàn toàn vào tương đồng ngữ nghĩa, vốn là phép tính khó chính xác và tốn kém trên văn bản. Chi phí và độ chính xác đều tốt hơn khi dùng định danh khái niệm so với dùng vector nhúng.
+
+Đặc điểm thứ hai là \emph{tính không đồng nhất về giá trị chẩn đoán}. Hai văn bản gần giống nhau về nội dung có thể mang giá trị hoàn toàn khác nhau đối với việc chẩn đoán, tuỳ vào việc chúng là bài đúng hay bài sai, và tuỳ vào thời điểm xảy ra. Vì vậy hàm xếp hạng phải dùng đa tín hiệu, và phải xét thời gian.
+
+\subsection{Top-K và ràng buộc ngân sách}
+
+Trong bài toán này, đầu ra của bước truy xuất là một tập con có số phần tử bị chặn trên bởi tham số $K$. Việc giới hạn $K$ là bắt buộc, vì đầu ra truy xuất là một phần của ngữ cảnh đầu vào cho tầng sinh. Ba hệ quả thực tế nổi lên từ ràng buộc này.
+
+Một là \emph{ràng buộc ngân sách token}: ngoài $K$, cần một trần token cho phần bằng chứng, vì một tương tác dài có thể dùng hết ngân sách trước khi đủ $K$ tương tác được chọn. Hai là \emph{sự phụ thuộc tham số}: giá trị $K$ ảnh hưởng trực tiếp tới độ đo, vì tập vàng tham chiếu cũng thay đổi khi $K$ thay đổi. Ba là \emph{vị trí tranh chấp}: khi có nhiều ứng viên gần nhau về điểm, quyết định ở vị trí biên phụ thuộc vào tổng trọng số tín hiệu, chứ không phụ thuộc vào tín hiệu nào thắng tuyệt đối. Ba điểm này được kiểm chứng bằng số liệu ở Chương~\ref{chap:experiments}.
+
+\section{Theo dõi kiến thức}
+
+\subsection{Mô hình xác suất}
+
+Mô hình theo dõi kiến thức cổ điển ước lượng trạng thái tri thức ngầm bằng phương pháp Bayes. Mô hình Bayesian knowledge tracing~\cite{corbett1995knowledge} duy trì phân phối xác suất trên một tập các trạng thái kiến thức rời rạc, và cập nhật phân phối sau mỗi quan sát mới bằng quy tắc Bayes. Mô hình giả định rằng chuyển trạng thái tuân theo các xác suất cố định, trong đó có xác suất học, xác suất quên, xác suất trượt và xác suất đoán.
+
+Các mô hình tiếp theo thay thế không gian trạng thái rời rạc bằng biểu diễn liên tục. Phân tích phân tích yếu tố học tập~\cite{cen2006learning} và phân tích yếu tố hiệu năng~\cite{pavlik2009performance} dùng hồi quy logistic để mô tả nhiều kỹ năng đồng thời, và bổ sung ước lượng theo ngữ cảnh cho xác suất trượt và đoán~\cite{baker2008more}. Ưu điểm của hướng này là giảm số tham số và tránh nổi trạng thái. Pelánek~\cite{pelanek2017bayesian} tổng kết và phân loại các hướng mô hình hóa người học như vậy.
+
+\subsection{Mô hình hệ nơ-ron}
+
+Các mô hình hệ nơ-ron tái thiết biểu diễn trạng thái tri thức bằng vectơ ẩn thay vì phân phối rời rạc. Deep knowledge tracing~\cite{piech2015deep} dùng một đơn vị hồi quy để học biểu diễn vectơ trạng thái từ chuỗi tương tác, và dự đoán xác suất đúng sai ở bước kế tiếp. Attentive knowledge tracing~\cite{ghosh2020context} bổ sung cơ chế chú ý để gán trọng số cho các tương tác quá khứ, cho phép mô hình tập trung vào những tương tác có liên quan thay vì coi tất cả như nhau. Các hướng cải tiến gần đây tiếp tục cải thiện cấu trúc biểu diễn, ví dụ mô hình tự chú ý~\cite{pandey2019self}.
+
+Đánh giá tổng quan của Gervet và cộng sự~\cite{gervet2020deep} đặt câu hỏi quan trọng về hiệu quả tăng dần: với cùng lượng dữ liệu, mô hình phức tạp hơn có thực sự tốt hơn hay không. Khảo sát của Abdelrahman và cộng sự~\cite{abdelrahman2023knowledge} hệ thống hoá toàn bộ lĩnh vực và chỉ ra rằng việc ước lượng trạng thái tri thức ở mức khái niệm vẫn là hướng nghiên cứu chủ động.
+
+\subsection{Giới hạn khi dùng cho bài toán này}
+
+Có ba lý do khiến các mô hình theo dõi kiến thức không thể dùng trực tiếp làm lớp chẩn đoán trong khóa luận này.
+
+Một là đầu ra. Các mô hình này trả về một xác suất, không phải một danh sách bằng chứng có thể truy về. Chương~\ref{chap:experiments} cần một tập bằng chứng cụ thể để đo chất lượng truy xuất, và một danh sách khái niệm có thứ tự ưu tiên để chọn hành động dạy. Xác suất đơn không đủ để suy ra hai điều đó.
+
+Hai là huấn luyện. Các mô hình này cần khối lượng log rất lớn để huấn luyện, vượt xa quy mô nhật ký trong chuẩn ALOF.
+
+Ba là hành động dạy. Các mô hình này không sinh ra hành động dạy cụ thể. Đây không phải hạn chế về mặt lý thuyết, nhưng trong phạm vi khóa luận, việc sinh hành động dạy là một đầu ra cần được đo, và việc giao nó cho một tầng riêng có thể kiểm thử độc lập là một lựa chọn thiết kế có chủ ý.
+
+\section{Mô hình hoá yếu tố thời gian}
+
+\subsection{Đường cong quên}
+
+Nền tảng lý thuyết của mô hình hoá thời gian trong giáo dục là đường cong quên. Cepeda và cộng sự~\cite{cepeda2006distributed} tổng hợp định lượng lớn các nghiên cứu về luyện tập phân bố và chỉ ra rằng hiệu quả phụ thuộc mạnh vào khoảng cách giữa các lần luyện. Về mặt kỹ thuật, Settles và Meeder~\cite{settles2016trainable} biến đường cong quên thành công thức huấn luyện được, với thời gian bán rã $h$ và xác suất nhớ $p = 2^{-\Delta t/h}$. Công thức này là trường hợp riêng hóa hữu ích và ALOF dùng một biến thể của nó cho tín hiệu cường độ quên.
+
+\subsection{Mô hình chuyển trạng thái Markov}
+
+Mô hình chuyển trạng thái Markov cung cấp một cách tiếp cận khác: thay vì mô hình hoá cường độ quên, nó mô hình hoá xác suất chuyển từ trạng thái đúng ở quan sát trước sang trạng thái đúng ở quan sát sau. Ma trận chuyển $4 \times 4$ gồm các xác suất $P(CC), P(CW), P(WC), P(WW)$ cho ta một bức tranh xác suất về cấu trúc chuỗi. Trong mô hình theo dõi kiến thức, ma trận này được dùng để cập nhật phân phối trạng thái; trong ALOF, nó được dùng để ước lượng xác suất sai ở lượt kế tiếp, có điều kiện trên lượt vừa rồi.
+
+\subsection{Khoảng trống của mô hình hoá thời gian hiện tại}
+
+Các công trình kết hợp phân rã thời gian vào theo dõi kiến thức, gồm FoLiBi~\cite{im2023folibi} với thiên lệch tuyến tính, và CPF~\cite{wang2024cpf} với tốc độ quên cá nhân hoá cùng cấu trúc khái niệm phân cấp, đều dùng thời gian như \emph{hệ số giảm cường độ}: thời gian trả lời câu hỏi ``quan sát cũ này còn đáng tin bao nhiêu''. Thời gian không phải là đối tượng được phân tích để trả lời câu hỏi ``chuỗi lỗi của người học có hình dạng gì''.
+
+Đây là khoảng trống mà ALOF lấp. Trong kiến trúc ba tầng, thời gian vừa là đầu vào cho hàm xếp hạng (recency, time decay), vừa là đối tượng phân tích của bộ phát hiện mẫu lỗi (entropy chuẩn hoá của chuỗi chuyển, chuỗi lỗi, xu hướng hồi phục). Hai vai trò này cùng tồn tại và bổ trợ cho nhau, nhưng tách rời về mặt kỹ thuật.
+
+\section{Mô hình ngôn ngữ lớn}
+
+\subsection{Vai trò trong hệ thống gia sư}
+
+Mô hình ngôn ngữ lớn (LLM)~\cite{zhao2025surveylargelanguagemodels} là một bước tiến đột phá trong lĩnh vực xử lý ngôn ngữ tự nhiên, đại diện cho các mạng nơ-ron nhân tạo có khả năng hiểu, tổng hợp và sinh văn bản với độ trôi chảy gần như con người. Khác với các mô hình ngôn ngữ truyền thống như RNN gặp khó khăn trong việc ghi nhớ và liên kết các thông tin ngữ cảnh ở khoảng cách xa, LLM được xây dựng dựa trên kiến trúc \textit{transformer} với cơ chế \textit{self-attention}~\cite{vaswani2023attentionneed}, cho phép mô hình xử lý song song toàn bộ chuỗi đầu vào và nắm bắt các mối quan hệ ngữ nghĩa phức tạp trong văn bản dài.
+
+Trong giáo dục, LLM được dùng ở tầng giao tiếp: sinh phản hồi hội thoại, giải thích khái niệm, đặt câu hỏi gợi mở~\cite{kasneci2023chatgpt, tlili2023chatgpt, jeon2023large}. Ưu điểm nổi bật là khả năng diễn đạt linh hoạt và chi phí thấp hơn nhiều so với mô hình chuyên biệt, nhờ đó mở rộng được khả năng tiếp cận gia sư. Tuy nhiên, việc đưa mô hình vào quy trình giảng dạy đặt ra yêu cầu nghiêm ngặt về an toàn và minh bạch, đặc biệt là nguy cơ bịa đặt thông tin~\cite{ji2023survey} và xu hướng trả lời thẳng đáp án thay vì hướng dẫn người học~\cite{chen2024two}.
+
+\subsection{Ranh giới vai trò trong ALOF}
+
+Một trong những khác biệt kiến trúc quan trọng nhất của ALOF là ranh giới rõ ràng giữa tầng quyết định và tầng sinh. Tầng quyết định gồm ba tầng xác định không gọi mô hình ngôn ngữ. Tầng sinh chỉ nhận chẩn đoán và hành động dạy đã chốt từ ba tầng xác định, và nhiệm vụ của nó là thực thi phản hồi. Ranh giới này có hai hệ quả quan trọng.
+
+Hệ quả thứ nhất là khả năng tái lập. Ba tầng xác định có thể chạy lại trên cùng đầu vào và cho cùng đầu ra, nên có thể kiểm thử đơn vị độc lập. Khi phát hiện lỗi, có thể khoanh vùng chính xác tầng bị lỗi thay vì phải tìm trong toàn bộ chuỗi xử lý.
+
+Hệ quả thứ hai là cách ly lỗi. Lỗi của mô hình sinh, bao gồm ảo giác và lệch chủ đề, không lan tới phần quyết định. Vì phần quyết định đã được tách ra và cố định, các lỗi này chỉ ảnh hưởng tới cách diễn đạt, không ảnh hưởng tới hành động dạy hay chẩn đoán khái niệm.
+
+\section{Độ đo đánh giá}
+
+\subsection{Độ đo truy xuất}
+
+Hai độ đo chính cho tầng truy xuất là $F_1$ và nDCG. $F_1$ đo lường sự cân bằng giữa độ chính xác và độ phủ ở mức tập bằng chứng. nDCG đo lường chất lượng xếp hạng, có trọng số theo vị trí. Hai độ đo này bổ sung cho nhau: $F_1$ trả lời câu hỏi ``tập bằng chứng có đúng không'', còn nDCG trả lời câu hỏi ``bằng chứng tốt nhất có ở vị trí tốt nhất không''.
+
+Một điểm đáng lưu ý là cả hai độ đo phụ thuộc vào tập vàng tham chiếu. Trong bài toán này, tập vàng bộ nhớ được sinh từ chính runtime, nên phụ thuộc vào ngân sách truy xuất. Để đo công bằng, khóa luận sử dụng thêm một tập vàng độc lập với hàm xếp hạng, được gọi là \emph{tập vàng oracle} trong phần thực nghiệm.
+
+\subsection{Độ đo chẩn đoán và hành động}
+
+Đối với chẩn đoán, khóa luận sử dụng độ chính xác khớp cho từng trường: khái niệm chính, mức thành thạo, mức khó khác biệt, chiến lược dạy và tập khái niệm tập trung. Đây là các trường có cấu trúc, và mỗi trường có thể so sánh trực tiếp giữa dự đoán và vàng.
+
+Đối với hành động, khóa luận sử dụng cùng kiểu đo độ chính xác khớp, và bổ sung độ đo đối sánh \emph{chiến lược tương phản}, tức khả năng hệ thống chọn đúng chiến lược khi nhiệm vụ yêu cầu chiến lược khác với chiến lược mặc định.
+
+\subsection{Độ đo phản hồi}
+
+Đối với tầng sinh, khóa luận không đo trực tiếp chất lượng văn bản, vì phần này phụ thuộc vào mô hình sinh cụ thể và nằm ngoài phạm vi đánh giá kiến trúc. Thay vào đó, khóa luận giả định rằng một tầng quyết định tốt sẽ giúp tầng sinh làm việc tốt hơn, và kiểm chứng giả định này bằng cách so sánh phản hồi ở các cấu hình có và không có ba tầng xác định.
+
+\section{Kết chương}
+
+Chương này đã trình bày năm nhóm kiến thức nền tảng cần thiết cho phương pháp ALOF: biểu diễn lịch sử tương tác, các kỹ thuật truy xuất thông tin, mô hình theo dõi kiến thức, mô hình hoá yếu tố thời gian, và mô hình ngôn ngữ lớn. Mỗi nhóm đã được đặt trong mối liên hệ với bài toán của khóa luận, đồng thời chỉ ra điểm mà ALOF tiếp thu và điểm mà ALOF tách ra. Chương tiếp theo trình bày chi tiết phương pháp ALOF, từ phát biểu bài toán đến thuật toán tổng thể và các hằng số cụ thể.

@@ -1,0 +1,113 @@
+% Figure 5.W — Reachability of instability threshold 0.65
+% Trích từ temporal_pattern_discrimination.json: max_instability theo n_obs
+% Phát hiện: n_obs=3 không thể đạt ngưỡng 0.65 (max = 0.5)
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily,
+  pt/.style={
+    circle, draw=alofdark, thick,
+    minimum size=4pt, inner sep=0pt,
+    fill=alofaccent!75
+  },
+  ptbad/.style={
+    circle, draw=alofdark, very thick,
+    minimum size=5pt, inner sep=0pt,
+    fill=alofaccent!90
+  },
+  threshold/.style={alofdark, very thick, dashed}
+]
+
+% Trục
+\draw[alofdark, very thick, -{Latex[length=2mm,width=1.8mm]}]
+  (0, 0) -- (12.5, 0) node[right, font=\scriptsize\bfseries] {$n_{\text{obs}}$};
+\draw[alofdark, very thick, -{Latex[length=2mm,width=1.8mm]}]
+  (0, 0) -- (0, 6.0) node[above, font=\scriptsize\bfseries] {$\max S_{\textsf{inst}}$};
+
+% Vạch grid
+\foreach \y/\lbl in {1.5/0,2, 3.0/0,4, 4.5/0,6, 6.0/0,8} {
+  \draw[alofmuted, dashed, thin] (0, \y) -- (12.0, \y);
+  \node[font=\scriptsize, alofmuted, anchor=east] at (-0.1, \y) {\lbl};
+}
+\foreach \x in {1, 2, 4, 6, 8, 10, 12} {
+  \draw[alofdark, thin] (\x, -0.1) -- (\x, 0.1);
+  \node[font=\scriptsize, alofmuted] at (\x, -0.45) {\x};
+}
+\foreach \x in {3, 5, 7, 9, 11} {
+  \node[font=\scriptsize, alofmuted] at (\x, -0.45) {\x};
+}
+
+% Ngưỡng 0.65
+\draw[threshold] (0, 4.875) -- (12.5, 4.875);
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at (12.55, 4.875)
+  {ngưỡng $0{,}65$};
+
+% Các điểm dữ liệu (đã scale: n_obs từ 3..25, max từ 0.5..1.0, scale y = 6)
+% Hệ số: n_obs thực -> 0.5 đơn vị/trên trục (n_obs=3 -> 1.5, n_obs=25 -> 12.5)
+% y = max * 6
+\def\kx{0.5}
+\def\ky{6.0}
+
+% (n_obs=3, 0.5)  -> x=1.5, y=3.0  — KHÔNG ĐẠT
+\node[ptbad] at (3*\kx, 0.5*\ky) {};
+\node[font=\scriptsize\bfseries, alofaccent, anchor=west] at (3*\kx+0.15, 0.5*\ky+0.2) {$3$};
+
+% (4, 0.7925)
+\node[pt] at (4*\kx, 0.7925*\ky) {};
+\node[font=\scriptsize, anchor=west] at (4*\kx+0.15, 0.7925*\ky+0.15) {$4$};
+
+% (5, 1.0)
+\node[pt] at (5*\kx, 1.0*\ky) {};
+\node[font=\scriptsize, anchor=west] at (5*\kx+0.15, 1.0*\ky+0.15) {$5$};
+
+% (6, 0.961)
+\node[pt] at (6*\kx, 0.961*\ky) {};
+\node[font=\scriptsize, anchor=west] at (6*\kx+0.15, 0.961*\ky+0.15) {$6$};
+
+% (7, 0.9591)
+\node[pt] at (7*\kx, 0.9591*\ky) {};
+\node[font=\scriptsize, anchor=west] at (7*\kx+0.15, 0.9591*\ky+0.15) {$7$};
+
+% (8, 0.9751)
+\node[pt] at (8*\kx, 0.9751*\ky) {};
+\node[font=\scriptsize, anchor=west] at (8*\kx+0.15, 0.9751*\ky+0.15) {$8$};
+
+% (9, 1.0)
+\node[pt] at (9*\kx, 1.0*\ky) {};
+\node[font=\scriptsize, anchor=west] at (9*\kx+0.15, 1.0*\ky+0.15) {$9$};
+
+% (10, 0.9875)
+\node[pt] at (10*\kx, 0.9875*\ky) {};
+\node[font=\scriptsize, anchor=west] at (10*\kx+0.15, 0.9875*\ky+0.15) {$10$};
+
+% (11, 0.9855)
+\node[pt] at (11*\kx, 0.9855*\ky) {};
+\node[font=\scriptsize, anchor=west] at (11*\kx+0.15, 0.9855*\ky+0.15) {$11$};
+
+% (12, 0.9904)
+\node[pt] at (12*\kx, 0.9904*\ky) {};
+\node[font=\scriptsize, anchor=west] at (12*\kx+0.15, 0.9904*\ky+0.15) {$12$};
+
+% (15, 0.9926) - skip 13,14 to fit, draw as continuation
+\foreach \n/\m in {13/1.0, 14/0.9939, 15/0.9926, 17/1.0, 21/1.0, 25/1.0} {
+  \node[pt, fill=alofaccent!50] at (\n*\kx, \m*\ky) {};
+}
+% Light trend curve
+\draw[alofaccent, thick, opacity=0.4]
+  (3*\kx, 0.5*\ky) .. controls (4*\kx, 0.8*\ky) and (5*\kx, 1.0*\ky) ..
+  (25*\kx, 1.0*\ky);
+
+% Note
+\node[font=\scriptsize\bfseries, alofaccent, align=west] at (0.3, 5.5)
+  {$n_{\text{obs}} = 3$: chuỗi $WWW$ hoặc $CCC$ chỉ có 2 sự kiện chuyển,\\
+   nên $\max S_{\textsf{inst}} = 0{,}5 < 0{,}65$};
+
+\node[font=\scriptsize, alofmuted, align=center] at (6.0, 0.7)
+  {Đường ngang $0{,}65$ là ngưỡng phân loại\\
+   nhãn \textsf{unstable}. Điểm dưới ngưỡng\\
+   không bao giờ được gán nhãn đó.};
+
+\end{tikzpicture}
+\caption{Giá trị lớn nhất có thể đạt của chỉ số entropy chuẩn hoá $S_{\textsf{inst}}$ theo số quan sát $n_{\text{obs}}$, so với ngưỡng phân loại $0{,}65$ (đường nét đứt). Với $n_{\text{obs}} = 3$, ngưỡng này không thể đạt vì chuỗi ba quan sát chỉ có hai sự kiện chuyển, khiến entropy chuẩn hoá trên bốn loại sự kiện tối đa là $0{,}500$. Từ $n_{\text{obs}} = 4$ trở lên, ngưỡng $0{,}65$ trở nên khả thi, và hầu hết các điểm đều nằm trong vùng $[0{,}79,\ 1{,}00]$. Hình này cho thấy vấn đề của entropy chuẩn hoá không chỉ là đảo dấu ý nghĩa (đã nêu ở phần văn bản), mà còn là \emph{bất khả thi về mặt toán học} khi số quan sát nhỏ: bất kỳ chuỗi ba quan sát nào cũng không thể được gán nhãn \textsf{unstable} bằng chỉ số này. Trong chuẩn ALOF, trung bình $n = 1{,}74$ nên phần lớn chuỗi rơi vào vùng bất khả thi này.}
+\label{fig:rq3-reachability}
+\end{figure}

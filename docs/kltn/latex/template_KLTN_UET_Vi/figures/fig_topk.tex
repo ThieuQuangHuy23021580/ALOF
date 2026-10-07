@@ -1,0 +1,81 @@
+% Figure 4.3 — Top-K selection pipeline
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily,
+  pool/.style={
+    rectangle, rounded corners=2pt,
+    draw=alofdark, thick, dashed,
+    minimum width=3.4cm, minimum height=2.6cm,
+    align=left,
+    fill=aloflight
+  },
+  st/.style={
+    rectangle, rounded corners=2pt,
+    draw=alofaccent, thick,
+    minimum width=2.6cm, minimum height=0.9cm,
+    align=center,
+    fill=white
+  },
+  filt/.style={
+    diamond, draw=alofdark, thick,
+    aspect=2,
+    minimum width=2.4cm,
+    align=center,
+    fill=aloftint,
+    inner sep=0pt
+  },
+  out/.style={
+    rectangle, rounded corners=2pt,
+    draw=alofdark, very thick,
+    minimum width=2.8cm, minimum height=1.6cm,
+    align=center,
+    fill=alofaccent!30
+  },
+  arr/.style={-{Latex[length=2.5mm,width=2mm]}, thick, alofaccent}
+]
+
+% History input
+\node[pool] (hist) at (-0.4, 0) {%
+  $H$\\[2pt]
+  {\scriptsize $\bullet$ $q_i, a_i, c_i, t_i, r_i$}\\
+  {\scriptsize $\bullet$ $n$ tương tác (history)}
+};
+
+% Split into two streams
+\node[st] (rel) at (2.8, 1.3) {Relevant by\\concept};
+\node[st] (rec) at (2.8, -1.3) {Recency\\last 5};
+
+% Arrow from history
+\draw[arr] (hist.east |- rel.west) -- (rel.west);
+\draw[arr] (hist.east |- rec.west) -- (rec.west);
+
+% Union + dedupe
+\node[st] (uni) at (5.8, 0) {Union +\\dedupe};
+\draw[arr] (rel.east) -- (uni.north west);
+\draw[arr] (rec.east) -- (uni.south west);
+
+% Score
+\node[filt] (sc) at (8.4, 0) {Score\\$w_cS_c + w_rS_r$\\$+ w_eS_e + w_sS_s$};
+
+\draw[arr] (uni.east) -- (sc.west);
+
+% Sort + constraints
+\node[filt] (sort) at (11.2, 0) {Sort +\\Top-K=5,\\$\leq1200$ tok};
+\draw[arr] (sc.east) -- (sort.west);
+
+% Output
+\node[out] (out) at (13.8, 0) {%
+  $E$\\[2pt]
+  {\scriptsize 5 tương tác}\\
+  {\scriptsize $\leq 1200$ tok}
+};
+\draw[arr] (sort.east) -- (out.west);
+
+% Labels on the deduped pool size
+\node[font=\scriptsize, alofmuted] at (5.8, -1.6) {$|U|$ ứng viên};
+
+\end{tikzpicture}
+\caption{Quy trình truy xuất bằng chứng Top-K trong ALOF. Lịch sử $H$ được tách thành hai luồng: luồng liên quan khái niệm và luồng recency gồm năm tương tác mới nhất. Hai luồng được hợp nhất và khử trùng lặp theo \texttt{question\_id}, tạo thành tập ứng viên $U$. Mỗi ứng viên được chấm bằng hàm xếp hạng đa tín hiệu, sau đó được sắp xếp giảm dần. Tập $E$ được chọn bằng cách lần lượt thêm ứng viên cho đến khi đạt $K = 5$ hoặc tổng token vượt 1200. Đây là bước giải quyết VĐ1 vì nó khai thác đồng thời khái niệm, đúng sai, recency và ngữ nghĩa, thay vì chỉ dựa trên một tín hiệu đơn lẻ.}
+\label{fig:topk}
+\end{figure}

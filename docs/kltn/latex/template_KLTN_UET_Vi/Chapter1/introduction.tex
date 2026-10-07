@@ -1,0 +1,88 @@
+\chapter{Giới thiệu}\label{chap:intro}
+
+Học tập thích ứng là một trong những hướng nghiên cứu lâu đời và có ảnh hưởng sâu rộng nhất trong lĩnh vực trí tuệ nhân tạo giáo dục. Từ những hệ thống dạy kèm dựa trên luật đầu tiên cho đến các mô hình dự đoán xác suất thành thạo ngày nay, mục tiêu cốt lõi vẫn là \textit{cá nhân hoá} nội dung và chiến lược dạy theo trạng thái thực tế của từng người học, thay vì áp dụng một kịch bản cố định cho toàn bộ lớp~\cite{kulik2016effectiveness, vanlehn2011relative}. Trong bối cảnh mô hình ngôn ngữ lớn (LLM) đang dần thay thế các tầng giao tiếp truyền thống~\cite{kasneci2023chatgpt, lewis2020retrieval}, câu hỏi cốt lõi không còn nằm ở chỗ ``dùng mô hình nào để sinh phản hồi'', mà chuyển sang chỗ ``đưa gì vào mô hình để phản hồi đó có chất lượng''.
+
+\noindent Câu hỏi đó, trên thực tế, đã được cộng đồng nghiên cứu trả lời từ rất sớm. Mỗi tương tác trong lịch sử học tập vừa là bằng chứng về trạng thái tri thức, vừa là cơ sở để hệ thống quyết định nên dạy tiếp theo như thế nào. Vì vậy, việc chọn đúng bằng chứng từ lịch sử có giá trị quyết định: nó chi phối chất lượng chẩn đoán, và qua đó chi phối chất lượng hành động dạy, và qua đó chi phối chất lượng phản hồi cuối cùng. Một quyết định sai ở bước này không thể được sửa ở bất kỳ bước nào phía sau, bởi vì các bước phía sau chỉ có thể tốt bằng thông tin mà chúng nhận được.
+
+\noindent Chính vì lẽ đó, khóa luận này tập trung vào một câu hỏi có vẻ hẹp nhưng mang hệ quả rất rộng: \emph{làm thế nào để một hệ thống gia sư dựa trên LLM chọn đúng tập con lịch sử tương tác để đưa vào ngữ cảnh, khi lịch sử đó có thể dài hàng trăm lượt, nhiều khái niệm, và cần được phân tích với nhiều tín hiệu khác nhau cùng một lúc?} Câu hỏi này kéo theo một chuỗi các quyết định kỹ thuật: chọn tín hiệu nào, gán trọng số ra sao, giới hạn ngân sách ở đâu, và nếu có lỗi thì lỗi đó ảnh hưởng tới tầng nào. Mỗi quyết định trong chuỗi đó đều có một cách giải quyết hợp lý, nhưng không phải mọi cách đều đưa tới cùng một kiến trúc.
+
+\section{Bối cảnh nghiên cứu}
+
+Học tập thích ứng đặt mục tiêu cá nhân hoá nội dung và chiến lược dạy theo trạng thái thực tế của người học. Từ những hệ thống dạy kèm dựa trên luật đến các mô hình dự đoán xác suất thành thạo, cộng đồng nghiên cứu đã chứng minh được hiệu quả của học tập thích ứng so với dạy hàng loạt: meta-analysis của Kulik và Fletcher~\cite{kulik2016effectiveness} báo cáo hiệu quả dương của gia sư thông minh so với dạy thông thường, và VanLehn~\cite{vanlehn2011relative} xếp gia sư thông minh vào nhóm các hệ thống có hiệu quả gần bằng dạy trực tiếp có người.
+
+Trong các hệ thống này, lịch sử tương tác của người học là nguồn bằng chứng quan trọng nhất. Mỗi tương tác vừa mang đặc trưng nhiệm vụ, vừa mang tín hiệu đúng sai, và cả hai loại thông tin này đều cần thiết để ước lượng trạng thái tri thức. Mô hình hoá người học vì vậy trở thành một hướng nghiên cứu lâu đời và vẫn tiếp tục phát triển: từ các mô hình Bayesian đầu tiên~\cite{corbett1995knowledge} đến các mô hình hệ số hiệu năng và hồi quy logistic~\cite{pavlik2009performance, pelanek2017bayesian}, rồi đến các mô hình học sâu~\cite{piech2015deep, ghosh2020context}, và được tổng hợp trong khảo sát của Abdelrahman và cộng sự~\cite{abdelrahman2023knowledge}.
+
+Song song với đó, mô hình ngôn ngữ lớn (LLM) đã thay đổi bản chất của tầng giao tiếp với người học. Nghiên cứu của Kasneci và cộng sự~\cite{kasneci2023chatgpt} tổng quan cả cơ hội lẫn thách thức của LLM trong giáo dục, cho thấy khả năng sinh phản hồi tự nhiên và giải thích linh hoạt. Các hệ gia sư dựa trên LLM đã xuất hiện với độ tin cậy đáng kể, từ bộ dữ liệu hội thoại sư phạm toán~\cite{macina2023mathdial} đến các hệ thống hỗ trợ gia sư người trong thử nghiệm có đối chứng~\cite{wang2024tutor}. Để cung cấp ngữ cảnh cho các hệ thống này, kiến trúc truy xuất tăng cường cho sinh (RAG)~\cite{lewis2020retrieval} đã trở thành cách tiếp cận chuẩn: trước khi sinh câu trả lời, hệ thống truy xuất đoạn tài liệu liên quan rồi đưa vào ngữ cảnh.
+
+Trong bối cảnh tiếng Việt, khoảng trống này còn rõ nét hơn. Các chuẩn đối sánh công khai về theo dõi kiến thức chủ yếu dùng nhật ký tiếng Anh, không có nhãn hành động dạy và không mô phỏng đúng tình huống gia sư hội thoại. Nghiên cứu này xây dựng chuẩn đối sánh ALOF gồm các kịch bản tiếng Việt với lịch sử tương tác dài, nhiều khái niệm, và yêu cầu chẩn đoán chiến lược dạy, nhằm lấp khoảng trống đó.
+
+\section{Hạn chế của các cách tiếp cận hiện tại}
+
+Ba nhóm phương pháp phổ biến giải quyết bài toán thích ứng theo ba hướng khác nhau, và mỗi hướng bỏ sót một loại tín hiệu mà bài toán chẩn đoán đòi hỏi. Phần này trình bày cụ thể từng hướng và điểm yếu cốt lõi của nó, làm cơ sở để Mục~\ref{sec:research_problems} phát biểu chính xác hai vấn đề nghiên cứu của khóa luận.
+
+\noindent \textbf{Nhóm thứ nhất là theo dõi kiến thức} (knowledge tracing). Các mô hình tiên phong như deep knowledge tracing~\cite{piech2015deep} và attentive knowledge tracing~\cite{ghosh2020context} đạt độ chính xác dự đoán cao trên các chuẩn như ASSISTments. Tuy nhiên, đầu ra của chúng là một xác suất đúng sai, không phải một tập bằng chứng cụ thể có thể truy về. Hệ quả là khi cần giải thích cho người học hoặc cho người thiết kế bài, hệ thống không có cách chỉ ra rằng bài nào trong lịch sử thực sự gắn với khái niệm đang yếu. Ngoài ra, các mô hình này cần khối lượng log rất lớn để huấn luyện, và không sinh ra hành động dạy cụ thể.
+
+\noindent \textbf{Nhóm thứ hai là truy xuất tăng cường trong giáo dục}. RAG~\cite{lewis2020retrieval} giải quyết tốt bài toán truy xuất tri thức mở từ kho văn bản. Tuy nhiên, đối tượng truy xuất trong bài toán này không phải đoạn văn bản mà là \emph{nhật ký học tập có cấu trúc}: mỗi bản ghi vừa có nội dung nhiệm vụ, vừa có tập khái niệm, vừa có tín hiệu đúng sai, vừa có mốc thời gian. Các kỹ thuật RAG phổ thông xếp hạng theo độ tương đồng ngữ nghĩa giữa câu hỏi và đoạn văn bản, nên không khai thác được ba tín hiệu học tập còn lại. Hơn nữa, khi lịch sử dài được nhồi toàn bộ vào ngữ cảnh, mô hình ngôn ngữ có xu hướng bỏ sót thông tin ở vị trí giữa ngữ cảnh~\cite{liu2024lost}.
+
+\noindent \textbf{Nhóm thứ ba là gia sư LLM đơn lẻ}. Các hệ thống này thường chọn ngữ cảnh lịch sử theo một trong hai cách: lấy cửa sổ các lượt gần nhất, hoặc nhồi toàn bộ lịch sử vào prompt. Cả hai cách đều bỏ qua tín hiệu học tập. Cửa sổ gần nhất bỏ sót bằng chứng cũ nhưng còn liên quan khái niệm; còn nhồi toàn bộ lịch sử thì tăng nhiễu và vượt ngân sách ngữ cảnh. Đồng thời, khi được yêu cầu chẩn đoán, các hệ thống này cho nhận định tổng quát dựa trên kinh nghiệm ngôn ngữ, dễ dẫn tới trả lời thẳng đáp án thay vì đưa ra một chẩn đoán có cấu trúc có thể dùng để chọn hành động dạy~\cite{chen2024two}.
+
+\section{Hai vấn đề nghiên cứu}
+\label{sec:research_problems}
+
+Từ hạn chế chung nêu trên, khóa luận này tập trung vào hai vấn đề cụ thể, xuyên suốt từ đặt vấn đề đến phương pháp và thực nghiệm.
+
+\paragraph{Vấn đề 1 (VĐ1): truy xuất bằng chứng học tập bị nhiễu khi lịch sử dài và đa khái niệm.}
+Một tương tác có giá trị chẩn đoán không chỉ vì nó giống câu hỏi hiện tại, mà vì nó liên quan đến đúng khái niệm cần chẩn đoán, và vì tín hiệu đúng sai của nó cho biết người học đang yếu hay đang hồi phục. Các chiến lược chỉ dựa trên recency hoặc chỉ trên giao khái niệm đều bỏ sót một trong các tín hiệu này. Mục~\ref{sec:research_problems} sẽ chỉ ra bằng ví dụ cụ thể rằng hai chiến lược phổ biến này đưa ra quyết định ngược nhau ở vị trí tranh chấp trong Top-K, và rằng toàn bộ lịch sử lại làm tăng nhiễu. Đây là vấn đề cốt lõi cần một cơ chế truy xuất đa tín hiệu có ràng buộc ngân sách.
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_case_068.tex}
+\end{figure}
+
+\paragraph{Vấn đề 2 (VĐ2): chẩn đoán tri thức và chiến lược dạy thiếu tín hiệu thời gian.}
+Tỷ lệ đúng trên một khái niệm không đủ để phân biệt các tình huống khác nhau về mặt sư phạm. Người học sai liên tục ba lần rồi đúng hai lần đang ở tình huống khác hẳn với người học sai một lần, đúng một lần, rồi sai lại, dù tỷ lệ đúng có thể tương tự. Hệ quả là hành động dạy tiếp theo không có cơ sở để bám đuổi. Vấn đề này còn bao hàm yêu cầu chẩn đoán phải có cấu trúc và phải truy về được, để hành động dạy là đầu ra có thể kiểm chứng thay vì là kết quả tự do của mô hình sinh.
+
+Hình~\ref{fig:motivation-concept-graph} minh hoạ đồ thị khái niệm ALOF với sáu canonical concept và ba quan hệ prerequisite cùng một quan hệ related. Đồ thị này cho thấy một bài tập có gắn nhiều khái niệm có thể truy xuất ngược các khái niệm prerequisite, hỗ trợ chẩn đoán khi người học yếu ở một khái niệm nhưng đã nắm các khái niệm prerequisite. Hình~\ref{fig:motivation-temporal} tóm tắt bốn temporal error pattern và các chuyển trạng thái tương ứng.
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_concept_graph_motivation.tex}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_temporal_motivation.tex}
+\end{figure}
+
+\section{Mục tiêu nghiên cứu}
+
+Mục tiêu của khóa luận là xây dựng và đánh giá một cơ chế điều phối học tập thích ứng trong đó việc lựa chọn bằng chứng lịch sử, chẩn đoán tri thức và lựa chọn hành động dạy được thực hiện bằng ba tầng xác định, tách biệt khỏi tầng sinh ngôn ngữ.
+
+Cụ thể, khóa luận hướng tới bốn mục tiêu. Một là thiết kế cơ chế truy xuất bằng chứng lịch sử kết hợp đồng thời tín hiệu khái niệm, tín hiệu đúng sai, recency và độ tương đồng ngữ nghĩa, đặt trong ràng buộc số lượng bằng chứng và ngân sách token. Hai là xây dựng bộ phát hiện mẫu lỗi theo thời gian, đọc chuỗi đúng sai như một chuỗi quá khứ thay vì các quan sát độc lập, để phân biệt các tình huống dai dẳng, đang hồi phục, không ổn định và ổn định. Ba là ánh xạ chẩn đoán sang hành động dạy theo quy tắc xác định, để tầng mô hình ngôn ngữ chỉ thực thi chứ không tự quyết định. Bốn là xây dựng chuẩn đối sánh tiếng Việt để đo lường ba tầng này theo ba paradigm: ngữ cảnh dài, đa khái niệm và chiến lược dạy.
+
+\section{Câu hỏi nghiên cứu}
+
+Bốn câu hỏi nghiên cứu được thiết kế để trả lời trực tiếp hai vấn đề đã nêu. Tất cả đều được đo trên chuẩn đối sánh ALOF với cùng cấu hình hệ thống.
+
+\begin{itemize}
+\item \textbf{RQ1 (trụ).} Việc kết hợp tín hiệu khái niệm, tín hiệu đúng sai và recency có cải thiện khả năng truy xuất bằng chứng lịch sử so với chiến lược chỉ dùng một tín hiệu, và so với chiến lược cửa sổ recency không? Câu hỏi này nhắm trực tiếp VĐ1.
+\item \textbf{RQ2.} Các bằng chứng được truy xuất có làm tăng độ chính xác của chẩn đoán khái niệm và của lựa chọn chiến lược dạy so với chẩn đoán chỉ dựa trên trạng thái người học, và so với gia sư luôn chọn một chiến lược cố định? Câu hỏi này nhắm trực tiếp VĐ2.
+\item \textbf{RQ3.} Thành phần phân tích thời gian có phân biệt được các dạng diễn biến lỗi khác nhau và có đóng góp đo lường được vào chẩn đoán không?
+\item \textbf{RQ4.} Hiệu quả của phương pháp thay đổi như thế nào khi loại bỏ từng tín hiệu trong hàm xếp hạng, khi thay đổi số bằng chứng lấy từ Top-5, và khi thay đổi số lượng tương tác trong lịch sử?
+\end{itemize}
+
+\section{Đóng góp của khóa luận}
+
+Khóa luận này đưa ra bốn đóng góp.
+
+\noindent \textbf{Đóng góp 1: khung điều phối học tập thích ứng với ba tầng xác định.} ALOF tách quyết định truy xuất bằng chứng, chẩn đoán tri thức và lựa chọn hành động dạy thành ba tầng xác định, trong đó tầng mô hình ngôn ngữ chỉ đóng vai trò thực thi phản hồi. Ba tầng xác định không gọi mô hình ngôn ngữ, nên chẩn đoán và hành động dạy là đầu ra tái lập được và kiểm thử được độc lập, thay vì là kết quả không kiểm chứng của một lần sinh văn bản.
+
+\noindent \textbf{Đóng góp 2: cơ chế truy xuất đa tín hiệu và bộ phát hiện mẫu lỗi thời gian.} Đóng góp này gồm hàm xếp hạng kết hợp sáu tín hiệu với ràng buộc số lượng và ngân sách token, cùng bộ phát hiện mẫu lỗi theo thời gian dựa trên quy mô hình quên mũ và xác suất chuyển trạng thái. Cả hai đều hoạt động hoàn toàn xác định và không cần dữ liệu huấn luyện. Bên cạnh sáu tín hiệu chính, khóa luận còn xây dựng một tín hiệu cấu trúc khái niệm thứ bảy dưới dạng opt-in: tín hiệu này khai thác đồ thị khái niệm với các quan hệ prerequisite, related và similar, cùng năm thuật toán đồ thị (truy vấn lan truyền có suy giảm, PageRank, cụm prerequisite, topological order, strongly connected components) để bổ sung một bonus vào điểm baseline mà không thay đổi tập ứng viên hay ngân sách token; khi không bật, hàm xếp hạng rút gọn về đúng dạng sáu tín hiệu.
+
+\noindent \textbf{Đóng góp 3: chuẩn đối sánh tiếng Việt gồm 400 kịch bản theo ba paradigm.} Chuẩn ALOF gồm tám tập, mỗi tập 50 kịch bản, phủ ba paradigm ngữ cảnh dài, đa khái niệm và chiến lược dạy, với quy tắc sinh dữ liệu công khai và khái niệm chuẩn hoá. Quy mô thiết kế đầy đủ là 450 kịch bản; tập ngữ cảnh dài mức khó chưa có dữ liệu nên quy mô chấm hiện tại là 400.
+
+\noindent \textbf{Đóng góp 4: bằng chứng đo lường có kiểm soát về tính hợp lệ của gold.} Một phát hiện quan trọng của khóa luận là nhãn vàng bộ nhớ trong chuẩn, vốn được sinh từ chính runtime xác định, trở nên không còn dùng để so sánh công bằng ngay khi số lượng bằng chứng tham chiếu thay đổi. Khóa luận định lượng hiện tượng này và đánh giá lại cơ chế truy xuất trên một nhãn vàng độc lập với hàm xếp hạng, đồng thời báo cáo trung thực cả những tín hiệu không đóng góp đo lường được.
+
+\section{Tổ chức khóa luận}
+
+Phần còn lại của khóa luận được trình bày như sau. Mục~\ref{sec:research_problems} ngay dưới đây phát biểu hai vấn đề nghiên cứu của khóa luận: tại sao bài toán truy xuất lịch sử học tập cần nhiều loại tín hiệu khác nhau, và tại sao chuỗi chẩn đoán phải có cấu trúc. Chương~\ref{chap:background} trình bày kiến thức nền tảng cần thiết để hiểu phương pháp, gồm mô hình hóa lịch sử người học, truy xuất thông tin, theo dõi kiến thức, mô hình hóa thời gian, mô hình ngôn ngữ lớn và các độ đo. Chương~\ref{chap:method} mô tả chi tiết phương pháp ALOF từ phát biểu bài toán đến thuật toán tổng thể. Chương~\ref{chap:experiments} trình bày thiết kế thực nghiệm, kết quả theo bốn câu hỏi nghiên cứu, nghiên cứu loại bỏ thành phần và phân tích độ tin cậy. Chương~\ref{chap:related} khảo sát các hướng nghiên cứu liên quan và định vị đóng góp của ALOF. Chương~\ref{chap:conclusion} tổng kết đóng góp, nêu hạn chế và định hướng phát triển.

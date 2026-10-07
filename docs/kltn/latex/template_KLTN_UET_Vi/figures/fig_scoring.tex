@@ -1,0 +1,80 @@
+% Figure 4.2 — Hàm xếp hạng đa tín hiệu
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily,
+  signal/.style={
+    rectangle, rounded corners=2pt,
+    draw=alofaccent, thick,
+    minimum width=3.0cm, minimum height=1.0cm,
+    align=center,
+    fill=aloflight
+  },
+  weight/.style={
+    rectangle, draw=alofdark, thick,
+    minimum width=0.9cm, minimum height=0.9cm,
+    align=center,
+    fill=white
+  },
+  op/.style={
+    circle, draw=alofdark, very thick,
+    minimum size=0.55cm, inner sep=0pt,
+    fill=aloftint
+  },
+  sum/.style={
+    rectangle, draw=alofdark, very thick,
+    minimum width=1.6cm, minimum height=0.9cm,
+    align=center,
+    fill=aloftint
+  },
+  arr/.style={-{Latex[length=2mm,width=1.8mm]}, thick, alofaccent}
+]
+% Row labels on the left
+\node[signal] (sc) at (4.2, 3.6) {$S_c$ Concept\\ overlap};
+\node[signal] (se) at (4.2, 2.6) {$S_e$ Error\\ signal};
+\node[signal] (sr) at (4.2, 1.6) {$S_r$ Recency};
+\node[signal] (ss) at (4.2, 0.6) {$S_s$ Semantic};
+
+% Weights column
+\node[weight] at (8.0, 3.6) {\scriptsize$w_c{=}8$};
+\node[weight] at (8.0, 2.6) {\scriptsize$w_e{=}1$};
+\node[weight] at (8.0, 1.6) {\scriptsize$w_r{=}2$};
+\node[weight] at (8.0, 0.6) {\scriptsize$w_s{=}5$};
+
+% Multiply ops
+\node[op] at (6.4, 3.6) {$\times$};
+\node[op] at (6.4, 2.6) {$\times$};
+\node[op] at (6.4, 1.6) {$\times$};
+\node[op] at (6.4, 0.6) {$\times$};
+
+% Connections from signals to operators
+\draw[arr] (sc) -- (6.4, 3.6);
+\draw[arr] (se) -- (6.4, 2.6);
+\draw[arr] (sr) -- (6.4, 1.6);
+\draw[arr] (ss) -- (6.4, 0.6);
+
+% Connections from operators to weights
+\draw[arr] (6.4, 3.6) -- (8.0, 3.6);
+\draw[arr] (6.4, 2.6) -- (8.0, 2.6);
+\draw[arr] (6.4, 1.6) -- (8.0, 1.6);
+\draw[arr] (6.4, 0.6) -- (8.0, 0.6);
+
+% Sum
+\node[sum] (sum) at (10.4, 2.1) {$\sum$};
+
+% Four lines into sum
+\draw[arr] (8.0, 3.6) -- (8.6, 3.6) -- (8.6, 2.1) -- (sum.west);
+\draw[arr] (8.0, 2.6) -- (sum.west);
+\draw[arr] (8.0, 1.6) -- (sum.west);
+\draw[arr] (8.0, 0.6) -- (8.4, 0.6) -- (8.4, 2.1) -- (sum.west);
+
+% Output
+\draw[arr] (sum.east) -- ++(1.5, 0) node[right, font=\bfseries] {$\mathrm{score}(h, q)$};
+
+% Caption note: explains weights are fixed in implementation
+\node[font=\scriptsize, align=left, alofmuted] at (1.5, -0.5)
+  {Trọng số lấy từ \texttt{EvidenceSelector.\_score\_record}};
+\end{tikzpicture}
+\caption{Hàm xếp hạng đa tín hiệu trong ALOF. Bốn tín hiệu đầu vào gồm điểm khái niệm $S_c$, điểm đúng sai $S_e$, điểm recency $S_r$ và điểm ngữ nghĩa $S_s$. Mỗi tín hiệu được nhân với một trọng số cố định trước khi cộng vào điểm tổng. Trọng số thực tế trong hiện thực là $w_c = 8$ cho khái niệm, $w_s = 5$ cho ngữ nghĩa, $w_r = 2$ cho recency và $S_e$ cộng trực tiếp vào tổng. Trọng số khái niệm cao nhất phản ánh rằng bài có cùng khái niệm với truy vấn hiện tại thường mang nhiều tín hiệu học tập nhất. Hàm này giải quyết VĐ1 bằng cách kết hợp đồng thời các tín hiệu thay vì dựa trên một tín hiệu đơn lẻ.}
+\label{fig:scoring}
+\end{figure}

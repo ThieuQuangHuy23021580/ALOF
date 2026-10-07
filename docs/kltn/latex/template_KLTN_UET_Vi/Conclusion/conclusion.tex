@@ -1,0 +1,78 @@
+\chapter{Kết luận}
+\label{chap:conclusion}
+
+\section{Tóm tắt vấn đề}
+
+Khóa luận này xuất phát từ một quan sát đơn giản nhưng mang hệ quả thiết kế lớn: trong học tập thích ứng, lịch sử tương tác của người học không phải là một khối dữ liệu, mà là một \emph{kho bằng chứng} cần được chọn lọc. Và cách chọn không thể là tùy ý, bởi nó quyết định chất lượng của mọi quyết định phía sau.
+
+Từ quan sát này, khóa luận đặt ra hai vấn đề. VĐ1 là truy xuất bằng chứng bị nhiễu khi lịch sử dài và đa khái niệm: các chiến lược phổ biến hoặc chỉ dựa trên recency, hoặc chỉ dựa trên giao khái niệm, và mỗi cách đều bỏ sót một nhóm tín hiệu còn lại. VĐ2 là chẩn đoán tri thức và chiến lược dạy thiếu tín hiệu thời gian: tỷ lệ đúng trên một khái niệm không đủ để phân biệt một người học đang hồi phục với một người học đang dao động, dù hai người có thể có cùng tỷ lệ đúng.
+
+Hai vấn đề này không độc lập. Một tương tác chỉ có giá trị chẩn đoán khi ta biết nó thuộc khái niệm nào, người học trả lời đúng hay sai, và nó nằm ở đâu trong diễn biến. Đó là lý do chúng được giải quyết trong cùng một kiến trúc.
+
+\section{Tóm tắt phương pháp}
+
+ALOF tách quyết định thích ứng thành ba tầng xác định, đặt trước tầng mô hình ngôn ngữ.
+
+\noindent \textbf{Tầng 1, chọn bằng chứng.} Lịch sử được chuẩn hoá thành các tương tác có khái niệm, tín hiệu đúng sai và mốc thời gian. Mỗi tương tác được chấm điểm bằng sáu tín hiệu: số khái niệm giao với nhiệm vụ, khái niệm khớp trực tiếp, suy giảm theo khoảng cách thời gian, tương đồng từ vựng, tín hiệu đúng sai, và cờ gợi ý lặp lại. Tập bằng chứng cuối cùng bị ràng buộc đồng thời bởi số lượng $K$ và ngân sách token.
+
+\noindent \textbf{Tầng 2, chẩn đoán tri thức.} Với mỗi khái niệm có bằng chứng, bộ phát hiện mẫu lỗi thời gian đọc chuỗi đúng sai như một \emph{chuỗi quá khứ} thay vì các quan sát rời rạc, dùng mô hình quên mũ cho cường độ quên và xác suất chuyển trạng thái cho hình dạng chuỗi. Kết quả là một nhãn thuộc bốn mẫu: dai dẳng, đang hồi phục, không ổn định, và ổn định, kèm một độ tin cậy giảm nhẹ theo số quan sát. Tầng này cũng phân giải nhiệm vụ đa khái niệm thành các khái niệm con.
+
+\noindent \textbf{Tầng 3, chọn hành động dạy.} Chẩn đoán ở tầng 2 được ánh xạ sang một hành động dạy theo bảng luật xác định, trong đó mẫu lỗi quyết định nhánh hành động và mức thành thạo quyết định cường độ can thiệp.
+
+\noindent \textbf{Tầng sinh, sau cùng.} Mô hình ngôn ngữ chỉ nhận chẩn đoán và hành động đã chốt, và nhiệm vụ của nó là thực thi phản hồi, không phải quyết định. Ranh giới này là điểm mấu chốt của toàn bộ thiết kế, và lý do được kiểm chứng bằng thực nghiệm ở Chương~\ref{chap:experiments} là thay vì đặt tầng mô hình ngôn ngữ ở vị trí quyết định, phần lớn sai sót chẩn đoán tập trung ở tầng dưới và không liên quan tới mô hình sinh.
+
+\section{Trả lời câu hỏi nghiên cứu}
+
+\subsection{RQ1: kết hợp tín hiệu có cải thiện truy xuất bằng chứng không}
+
+Có, nhưng mức cải thiện phụ thuộc mạnh vào tín hiệu nào được thêm vào, và phần lớn giá trị nằm ở tín hiệu khái niệm chứ không ở tín hiệu thời gian.
+
+Trên tập vàng oracle, ALOF đầy đủ đạt $F_1 = 0{,}8161$ và nDCG $= 0{,}9950$. Loại bỏ tín hiệu khái niệm làm $F_1$ giảm xuống $0{,}7795$ và nDCG xuống $0{,}9002$. Chỉ dùng tín hiệu độ tương đồng từ vựng đạt $F_1 = 0{,}7891$, và chỉ dùng recency chỉ đạt $0{,}6106$, cho thấy recency là tín hiệu yếu nhất trong sáu tín hiệu.
+
+Điểm quan trọng nhất của RQ1 không phải là giá trị $0{,}8161$, mà là khoảng cách tới trần đạt. Với ngân sách $K = 5$, trần đạt lý thuyết trên tập vàng này là $F_1 = 0{,}8161$, và ALOF đạt đúng 100\% trần đạt. Sai số còn lại không phải do hàm xếp hạng, mà do việc các tập vàng khác nhau có kích thước khác nhau trong khi ngân sách là cố định. Đây là kết luận định lượng quan trọng, vì nó biến câu hỏi ``ALOF đạt bao nhiêu'' thành câu hỏi ``với ngân sách này, có thể đạt tối đa bao nhiêu''.
+
+\subsection{RQ2: bằng chứng truy xuất có cải thiện chẩn đoán không}
+
+Có, và đây là kết quả mạnh nhất của khóa luận.
+
+Trên toàn bộ 400 ca, ALOF đầy đủ khớp khái niệm chính, mức thành thạo, chiến lược, mức khó khác biệt và tập khái niệm tập trung ở tỷ lệ 1{,}00. Cấu hình không dùng bằng chứng vẫn khớp khái niệm ở 1{,}00 nhưng giảm chiến lược xuống 0{,}6725 và tập khái niệm tập trung xuống 0{,}8940. Gia sư hội thoại một lượt đạt 0{,}7025 ở khái niệm nhưng chỉ 0{,}2150 ở mức thành thạo, 0{,}3675 ở chiến lược và 0{,}0300 ở chiến lược tương phản.
+
+Chênh lệch 0{,}4875 giữa khái niệm và mức thành thạo của gia sư hội thoại là phát hiện đáng chú ý nhất. Nó cho thấy phần lớn thông tin chẩn đoán mà một hội thoại không có trạng thái mang lại nằm ở \emph{mức}, không phải ở \emph{khái niệm}. Nói cách khác, người học thường biết mình đang hỏi về cái gì, nhưng không biết mình giỏi bao nhiêu ở nó. Hệ quả thiết kế là chẩn đoán có cấu trúc bắt buộc phải trả lời cả hai câu hỏi, và chỉ trả lời một trong hai thì độ chính xác bị giới hạn ở khoảng 0{,}70.
+
+\subsection{RQ3: thành phần thời gian có phân biệt được dạng diễn biến lỗi không}
+
+Câu trả lời có hai tầng, và tầng thứ hai là kết quả thực nghiệm có giá trị nhất của toàn bộ khóa luận.
+
+\noindent \textbf{Tầng có. Thành phần thời gian tạo ra tín hiệu phân biệt được.} Trên bốn chuỗi kích thích được cân bằng về tỷ lệ đúng, nó phân biệt được chuỗi sai-tích-tụ-ở-đầu với chuỗi xen kẽ ở cùng tỷ lệ đúng 0{,}571, và chỉ số $S_{\textsf{pers}}$ phân biệt được chuỗi sai-kéo-dài-ở-cuối với chuỗi sai-tích-tụ-ở-đầu qua hai giá trị 0{,}609 và 0{,}391.
+
+\noindent \textbf{Tầng không, vì một lỗi định nghĩa được phát hiện và định lượng, rồi được khắc phục.} Bộ phát hiện ban đầu chỉ đúng một trên bốn chuỗi, tức độ chính xác 0{,}25, thấp hơn cả mức ngẫu nhiên. Nguyên nhân nằm ở định nghĩa của chỉ số bất ổn định $S_{\textsf{inst}}$ là entropy chuẩn hoá của bốn loại sự kiện chuyển $\{CC, CW, WC, WW\}$, trong khi nhãn \textsf{unstable} muốn mô tả tần suất đảo trạng thái. Hai đại lượng này biến đổi theo hướng ngược nhau: chuỗi xen kẽ thuần tuý chỉ dùng hai loại sự kiện nên đạt entropy 0{,}500, trong khi chuỗi khối dùng ba loại với phân bố lệch nên đạt 0{,}730.
+
+Khóa luận đã thay $S_{\textsf{inst}}$ bằng tỷ lệ đảo chuẩn hoá (NFR), giữ nguyên ngưỡng và thứ tự ưu tiên phân loại, nâng độ chính xác trên bộ kích thích từ 0{,}25 lên 1{,}00, và trên dữ liệu thật chỉ đổi 28 trong 1432 nhãn, tức 1{,}96\%. Phương án đã được triển khai trong mã nguồn của bộ phát hiện và mọi số liệu ở Chương~\ref{chap:experiments} đo với phiên bản đã sửa.
+
+\noindent \textbf{Kết quả ở tầng hành động là âm và được báo cáo thẳng.} Trên bộ dữ liệu này, tầng hành động dạy không phân biệt được các mẫu lỗi khác nhau, và toàn bộ phần biến thiên quan sát được của hành động dạy đến từ bằng chứng vừa truy xuất. Kết luận này thu hẹp đúng phần nào của thiết kế chưa được dữ liệu hiện tại hỗ trợ, và là cơ sở định lượng cho hướng sửa ở mục hạn chế.
+
+\subsection{RQ4: hiệu quả thay đổi thế nào khi loại bỏ tín hiệu}
+
+Ba phát hiện, xếp theo mức độ bất ngờ.
+
+\noindent Mục \emph{Loại bỏ tín hiệu khái niệm} ở phần trước đã phân tích tổng quát, và số liệu ở RQ4 cụ thể hoá luận điểm rằng bài toán học tập \emph{không phải} bài toán tương đồng văn bản thuần tuý.
+
+\noindent \emph{Loại bỏ hoàn toàn tín hiệu thời gian} và \emph{thay bằng recency thuần tuý} là hai cấu hình cho điểm số tương đương nhau, 0{,}6106, và cả hai đều thấp hơn nhiều so với cấu hình đầy đủ. Như vậy tín hiệu recency chỉ \emph{đơn độc} là yếu, trong khi \emph{kết hợp với} khái niệm và đúng sai thì đóng góp có giá trị.
+
+\noindent \emph{Top-K ablation} cho thấy $K = 5$ là điểm cân bằng giữa độ phủ và chi phí. \emph{Lịch sử con} cho thấy hàm xếp hạng hoạt động tốt ở nhiều độ dài lịch sử, không phụ thuộc vào giả định lịch sử phải đầy đủ.
+
+\section{Đóng góp tổng thể}
+
+Bốn đóng góp của khóa luận được tổng kết như sau. Đóng góp thứ nhất là khung điều phối học tập thích ứng với ba tầng xác định đặt trước tầng sinh, qua đó tách rời phần quyết định khỏi phần diễn đạt. Đóng góp thứ hai là cơ chế truy xuất đa tín hiệu với sáu tín hiệu có trọng số cố định và ràng buộc ngân sách, cùng bộ phát hiện mẫu lỗi thời gian dựa trên quên mũ và xác suất chuyển trạng thái. Đóng góp thứ ba là chuẩn đối sánh ALOF gồm 400 kịch bản tiếng Việt theo ba paradigm, với quy tắc sinh dữ liệu công khai. Đóng góp thứ tư là phát hiện và khắc phục lỗi định nghĩa chỉ số bất ổn định bằng NFR, nâng độ chính xác phân loại từ 0{,}25 lên 1{,}00 với chi phí thay đổi 1{,}96\% trên dữ liệu thật.
+
+\section{Hạn chế và hướng phát triển}
+
+Khóa luận có ba hạn chế chính cần được giải quyết trong nghiên cứu tiếp theo.
+
+\noindent \emph{Hạn chế thứ nhất, về tầng hành động dạy.} Kết quả ở RQ3 cho thấy tầng hành động dạy chưa phân biệt được các mẫu lỗi khác nhau trên bộ dữ liệu hiện tại. Hướng sửa là mở rộng bảng quy tắc theo hướng phân biệt rõ hơn giữa các mẫu lỗi, kết hợp với việc tăng kích thước chuẩn ở các paradigm có mẫu lỗi hiếm để có đủ dữ liệu đánh giá.
+
+\noindent \emph{Hạn chế thứ hai, về quy mô chuẩn.} Quy mô thiết kế đầy đủ là 450 kịch bản, và tập ngữ cảnh dài mức khó chưa có dữ liệu nên quy mô chấm hiện tại là 400. Hướng sửa là hoàn thiện tập còn lại, đồng thời bổ sung thêm các kịch bản đa ngôn ngữ và đa miền để tăng tính tổng quát.
+
+\noindent \emph{Hạn chế thứ ba, về tín hiệu đồ thị khái niệm.} Tín hiệu thứ bảy dựa trên đồ thị khái niệm đã được triển khai và kiểm thử đơn vị đầy đủ, nhưng chưa có số liệu ablation chính thức trong chuẩn. Hướng sửa là chạy ablation đầy đủ trên chuẩn mở rộng và so sánh với các mô hình dựa trên đồ thị khái niệm khác.
+
+Bên cạnh ba hạn chế trên, một số hướng phát triển tự nhiên có thể khai thác kiến trúc ba tầng. Một là mở rộng tập khái niệm chuẩn hoá sang nhiều miền tri thức khác nhau. Hai là tích hợp thêm các tín hiệu phong phú hơn cho mô hình hoá thời gian, ví dụ nhịp sinh học của người học. Ba là kết hợp ALOF với các hệ gia sư người trong thử nghiệm có đối chứng, để đo lường tác động thực tế trong lớp học.

@@ -1,0 +1,66 @@
+% Figure 5.1 — Pass count theo tập (dựa trên Bảng 5.1)
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  font=\sffamily\small,
+  width=15cm,
+  height=7.2cm,
+  ybar=2pt,
+  bar width=6pt,
+  ymin=0, ymax=58,
+  ylabel={Số case pass / 50},
+  xlabel={Tập},
+  symbolic x coords={%
+    long-E, long-M, long-H,%
+    multi-E, multi-M, multi-H,%
+    strat-E, strat-M, strat-H%
+  },
+  xtick=data,
+  x tick label style={rotate=30, anchor=east, font=\scriptsize},
+  legend style={at={(0.5,-0.30)}, anchor=north, legend columns=4,
+    font=\scriptsize, draw=alofdark, fill=aloflight},
+  legend image code/.code={
+    \draw[#1, draw=none] (0cm,-0.1cm) rectangle (0.3cm,0.15cm);
+  },
+  ymajorgrids=true,
+  grid style={dashed, alofmuted!40},
+  nodes near coords,
+  nodes near coords style={font=\scriptsize, alofdark},
+  every node near coord/.append style={/pgf/number format/.cd, fixed, fixed zerofill, precision=0},
+  enlarge x limits=0.10,
+]
+% Chỉ 8 tập có dữ liệu, long-H để trống
+\addplot[draw=alofdark, fill=alofaccent!60] coordinates {
+  (long-E, 50) (long-M, 50) (multi-E, 50)
+  (multi-M, 50) (multi-H, 50)
+  (strat-E, 50) (strat-M, 50) (strat-H, 50)
+};
+\addplot[draw=alofdark, fill=alofaccent!40] coordinates {
+  (long-E, 50) (long-M, 50) (multi-E, 50)
+  (multi-M, 50) (multi-H, 50)
+  (strat-E, 50) (strat-M, 50) (strat-H, 50)
+};
+\addplot[draw=alofdark, fill=alofaccent!30] coordinates {
+  (long-E, 50) (long-M, 50) (multi-E, 50)
+  (multi-M, 50) (multi-H, 50)
+  (strat-E, 50) (strat-M, 50) (strat-H, 50)
+};
+\addplot[draw=alofdark, fill=alofaccent!20] coordinates {
+  (long-E, 50) (long-M, 50) (multi-E, 50)
+  (multi-M, 50) (multi-H, 50)
+  (strat-E, 50) (strat-M, 50) (strat-H, 50)
+};
+
+\legend{Execution, Memory, Diagnosis, Strategy}
+
+% Highlight missing long-H
+\draw[alofmuted, thick, dashed]
+  (axis cs:long-H, 0) -- (axis cs:long-H, 50);
+\node[alofmuted, font=\scriptsize, align=center] at
+  (axis cs:long-H, 56) {chưa có\\dữ liệu};
+\end{axis}
+\end{tikzpicture}
+\caption{Số case pass theo từng tập và từng chiều đánh giá. Bốn màu cột ứng với bốn chiều \textit{Execution}, \textit{Memory}, \textit{Diagnosis} và \textit{Strategy}. Mọi tập đã chấm đều đạt 50/50, tức toàn bộ 400 kịch bản vượt qua từng chiều sau khi gold được đồng bộ với pipeline xác định. Đường nét đứt tại vị trí \textit{long-H} nhắc nhở rằng tập \textit{longcontext Hard} gồm 50 kịch bản được thiết kế nhưng chưa có dữ liệu, nên tổng quy mô chấm hiện tại là 400 thay vì 450. Trục tung giới hạn ở 58 để dành chỗ cho nhãn dữ liệu và cho dòng chú thích tập thiếu. Biểu đồ này minh hoạ trực quan Bảng 5.1 và giúp người đọc nhận ra ngay rằng tất cả tập đã chạy đều bão hoà ở ngưỡng trên, đồng thời thấy rõ khoảng trống của tập Hard chưa được lấp.}
+\label{fig:barchart-counts}
+\end{figure}

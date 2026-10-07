@@ -1,0 +1,39 @@
+% Figure 5.2 — Memory F1 theo tập
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  font=\sffamily\small,
+  width=14cm,
+  height=6.2cm,
+  ybar,
+  bar width=22pt,
+  ymin=0, ymax=1.18,
+  ylabel={Memory F1 (mean)},
+  xlabel={Tập},
+  symbolic x coords={%
+    long-E, long-M,%
+    multi-E, multi-M, multi-H,%
+    strat-E, strat-M, strat-H%
+  },
+  xtick=data,
+  x tick label style={rotate=25, anchor=east, font=\scriptsize},
+  ymajorgrids=true,
+  grid style={dashed, alofmuted!40},
+  nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=2]{\pgfplotspointmeta}},
+  nodes near coords style={font=\scriptsize\bfseries, alofdark},
+  enlarge x limits=0.10,
+]
+\addplot[draw=alofdark, fill=alofaccent!65] coordinates {
+  (long-E, 1.00) (long-M, 1.00)
+  (multi-E, 1.00) (multi-M, 1.00) (multi-H, 1.00)
+  (strat-E, 1.00) (strat-M, 1.00) (strat-H, 1.00)
+};
+\end{axis}
+% Note: long-H omitted, số tập là 7 (long-H chưa có data)
+\node[alofmuted, font=\scriptsize, align=center] at (1.5, -1.2) {%
+  Tập \textit{longcontext Hard} (50 case) đang thiếu dữ liệu, nên không xuất hiện trong biểu đồ.};
+\end{tikzpicture}
+\caption{Memory F1 trung bình theo từng tập. Trên tất cả tám tập đã chấm, Memory F1 trung bình đạt đúng 1.00, tức tập Top-K được chọn bởi ALOF trùng khớp hoàn toàn với gold \texttt{question\_id}. Tập \textit{longcontext Hard} được loại khỏi biểu đồ vì chưa có dữ liệu. Kết quả F1 bằng 1.00 phải được đọc cùng cảnh báo trong Chương 6: gold được sinh từ cùng pipeline xác định, nên đây là phép kiểm tra tính nhất quán giữa pipeline và gold chứ chưa chứng minh hiệu quả vượt trội so với baseline. Biểu đồ nhấn mạnh rằng tám tập đều nằm trên cùng mặt phẳng F1 = 1.00, không có khác biệt giữa các paradigm, nên phân tích sâu hơn cần dựa trên so sánh với baseline độc lập và trên gold được xây dựng ngoài pipeline.}
+\label{fig:barchart-f1}
+\end{figure}

@@ -11,9 +11,9 @@
         "persistence": 0.609,
         "recovery": 0.0,
         "recent_error_pressure": 0.6549,
-        "current_label": "unstable",
+        "current_label": "persistent",
         "fixed_label": "persistent",
-        "current_ok": false,
+        "current_ok": true,
         "fixed_ok": true
       },
       {
@@ -24,9 +24,9 @@
         "persistence": 0.391,
         "recovery": 0.5667,
         "recent_error_pressure": 0.3451,
-        "current_label": "unstable",
+        "current_label": "recovering",
         "fixed_label": "recovering",
-        "current_ok": false,
+        "current_ok": true,
         "fixed_ok": true
       },
       {
@@ -37,9 +37,9 @@
         "persistence": 0.2702,
         "recovery": 0.7667,
         "recent_error_pressure": 0.4257,
-        "current_label": "recovering",
+        "current_label": "unstable",
         "fixed_label": "unstable",
-        "current_ok": false,
+        "current_ok": true,
         "fixed_ok": true
       },
       {
@@ -56,22 +56,22 @@
         "fixed_ok": true
       }
     ],
-    "current_accuracy": 0.25,
+    "current_accuracy": 1.0,
     "fixed_accuracy": 1.0
   },
   "benchmark": {
     "n_concept_observations": 1432,
     "current_counts": {
       "stable": 1337,
-      "recovering": 35,
-      "unstable": 20,
-      "persistent": 40
+      "unstable": 49,
+      "recovering": 2,
+      "persistent": 44
     },
     "current_share": {
       "stable": 0.9337,
-      "recovering": 0.0244,
-      "unstable": 0.014,
-      "persistent": 0.0279
+      "unstable": 0.0342,
+      "recovering": 0.0014,
+      "persistent": 0.0307
     },
     "fixed_counts": {
       "stable": 1337,
@@ -85,9 +85,45 @@
       "unstable": 0.0147,
       "persistent": 0.0307
     },
-    "n_labels_changed": 13,
-    "share_labels_changed": 0.0091,
+    "n_labels_changed": 28,
+    "share_labels_changed": 0.0196,
     "examples": [
+      {
+        "concept": "velocity",
+        "n_obs": 3,
+        "sequence": "WCC",
+        "entropy_instability": 0.5,
+        "alternation": 0.5,
+        "current": "unstable",
+        "fixed": "recovering"
+      },
+      {
+        "concept": "molar_mass",
+        "n_obs": 3,
+        "sequence": "WCCC",
+        "entropy_instability": 0.4591,
+        "alternation": 0.3333,
+        "current": "unstable",
+        "fixed": "recovering"
+      },
+      {
+        "concept": "ionic_bond",
+        "n_obs": 3,
+        "sequence": "WCCC",
+        "entropy_instability": 0.4591,
+        "alternation": 0.3333,
+        "current": "unstable",
+        "fixed": "recovering"
+      },
+      {
+        "concept": "function",
+        "n_obs": 3,
+        "sequence": "WCCC",
+        "entropy_instability": 0.4591,
+        "alternation": 0.3333,
+        "current": "unstable",
+        "fixed": "recovering"
+      },
       {
         "concept": "sql_query",
         "n_obs": 4,
@@ -107,103 +143,130 @@
         "fixed": "recovering"
       },
       {
-        "concept": "ohms_law",
-        "n_obs": 3,
-        "sequence": "WCCWC",
-        "entropy_instability": 0.75,
-        "alternation": 0.75,
-        "current": "recovering",
-        "fixed": "unstable"
-      },
-      {
         "concept": "market_equilibrium",
         "n_obs": 3,
-        "sequence": "WCWC",
+        "sequence": "WCCC",
         "entropy_instability": 0.4591,
-        "alternation": 1.0,
-        "current": "recovering",
-        "fixed": "unstable"
+        "alternation": 0.3333,
+        "current": "unstable",
+        "fixed": "recovering"
       },
       {
-        "concept": "equivalent_fractions",
+        "concept": "chemical_formula",
         "n_obs": 3,
-        "sequence": "WCWC",
-        "entropy_instability": 0.4591,
-        "alternation": 1.0,
-        "current": "recovering",
-        "fixed": "unstable"
+        "sequence": "WWWCW",
+        "entropy_instability": 0.75,
+        "alternation": 0.5,
+        "current": "unstable",
+        "fixed": "recovering"
       },
       {
-        "concept": "proportion",
+        "concept": "mole_concept",
         "n_obs": 3,
-        "sequence": "WCWC",
-        "entropy_instability": 0.4591,
-        "alternation": 1.0,
-        "current": "recovering",
-        "fixed": "unstable"
+        "sequence": "WWWCW",
+        "entropy_instability": 0.75,
+        "alternation": 0.5,
+        "current": "unstable",
+        "fixed": "recovering"
       },
       {
-        "concept": "reaction_balancing",
+        "concept": "molar_mass",
         "n_obs": 3,
-        "sequence": "WCWC",
-        "entropy_instability": 0.4591,
-        "alternation": 1.0,
-        "current": "recovering",
-        "fixed": "unstable"
+        "sequence": "WWWCW",
+        "entropy_instability": 0.75,
+        "alternation": 0.5,
+        "current": "unstable",
+        "fixed": "recovering"
+      },
+      {
+        "concept": "ph_scale",
+        "n_obs": 3,
+        "sequence": "WWWCW",
+        "entropy_instability": 0.75,
+        "alternation": 0.5,
+        "current": "unstable",
+        "fixed": "recovering"
+      },
+      {
+        "concept": "chemical_equilibrium",
+        "n_obs": 3,
+        "sequence": "WWWCW",
+        "entropy_instability": 0.75,
+        "alternation": 0.5,
+        "current": "unstable",
+        "fixed": "recovering"
+      },
+      {
+        "concept": "cell_membrane",
+        "n_obs": 3,
+        "sequence": "WWWCW",
+        "entropy_instability": 0.75,
+        "alternation": 0.5,
+        "current": "unstable",
+        "fixed": "recovering"
       },
       {
         "concept": "cellular_transport",
         "n_obs": 3,
-        "sequence": "WCWC",
-        "entropy_instability": 0.4591,
-        "alternation": 1.0,
-        "current": "recovering",
-        "fixed": "unstable"
+        "sequence": "WWWCW",
+        "entropy_instability": 0.75,
+        "alternation": 0.5,
+        "current": "unstable",
+        "fixed": "recovering"
       },
       {
-        "concept": "genetics",
+        "concept": "dna_structure",
         "n_obs": 3,
-        "sequence": "WCWC",
-        "entropy_instability": 0.4591,
-        "alternation": 1.0,
-        "current": "recovering",
-        "fixed": "unstable"
+        "sequence": "WWWCW",
+        "entropy_instability": 0.75,
+        "alternation": 0.5,
+        "current": "unstable",
+        "fixed": "recovering"
       },
       {
-        "concept": "supply_demand",
+        "concept": "proportion",
         "n_obs": 5,
-        "sequence": "WWWCCWWW",
-        "entropy_instability": 0.8322,
-        "alternation": 0.2857,
+        "sequence": "WWWCCWCW",
+        "entropy_instability": 0.9751,
+        "alternation": 0.5714,
         "current": "unstable",
-        "fixed": "persistent"
+        "fixed": "recovering"
       },
       {
-        "concept": "reaction_balancing",
+        "concept": "chemical_formula",
         "n_obs": 5,
-        "sequence": "WWWCCWWW",
-        "entropy_instability": 0.8322,
-        "alternation": 0.2857,
+        "sequence": "WWWCCWCW",
+        "entropy_instability": 0.9751,
+        "alternation": 0.5714,
         "current": "unstable",
-        "fixed": "persistent"
+        "fixed": "recovering"
       },
       {
-        "concept": "acceleration",
+        "concept": "historical_perspective",
         "n_obs": 5,
-        "sequence": "WWWCCWWW",
-        "entropy_instability": 0.8322,
-        "alternation": 0.2857,
+        "sequence": "WWWCCWCW",
+        "entropy_instability": 0.9751,
+        "alternation": 0.5714,
         "current": "unstable",
-        "fixed": "persistent"
+        "fixed": "recovering"
       },
       {
-        "concept": "opportunity_cost",
+        "concept": "climate_patterns",
         "n_obs": 5,
-        "sequence": "WWWCCWWW",
-        "entropy_instability": 0.8322,
-        "alternation": 0.2857,
+        "sequence": "WWWCCWCW",
+        "entropy_instability": 0.9751,
+        "alternation": 0.5714,
         "current": "unstable",
-        "fixed": "persistent"
+        "fixed": "recovering"
+      },
+      {
+        "concept": "percentage",
+        "n_obs": 5,
+        "sequence": "WWWCCWCW",
+        "entropy_instability": 0.9751,
+        "alternation": 0.5714,
+        "current": "unstable",
+        "fixed": "recovering"
       }
     ]
   }

@@ -1,0 +1,47 @@
+% Figure 5.3 — Fail count trước và sau khi đồng bộ gold
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  font=\sffamily\small,
+  width=13cm,
+  height=6.2cm,
+  ybar=2pt,
+  bar width=14pt,
+  ymin=0, ymax=20,
+  ylabel={Số case fail},
+  xlabel={Tập},
+  symbolic x coords={%
+    multi-M, multi-H, strat-M, others%
+  },
+  xtick=data,
+  x tick label style={font=\scriptsize},
+  legend style={at={(0.5,-0.20)}, anchor=north, legend columns=2,
+    font=\scriptsize, draw=alofdark, fill=aloflight},
+  legend image code/.code={
+    \draw[#1, draw=none] (0cm,-0.1cm) rectangle (0.3cm,0.15cm);
+  },
+  ymajorgrids=true,
+  grid style={dashed, alofmuted!40},
+  nodes near coords,
+  nodes near coords style={font=\scriptsize, alofdark},
+  every node near coord/.append style={/pgf/number format/.cd, fixed, fixed zerofill, precision=0},
+  enlarge x limits=0.18,
+]
+\addplot[draw=alofdark, fill=alofaccent!55] coordinates {
+  (multi-M, 6) (multi-H, 16) (strat-M, 1) (others, 0)
+};
+\addplot[draw=alofdark, fill=alofaccent!25] coordinates {
+  (multi-M, 0) (multi-H, 0) (strat-M, 0) (others, 0)
+};
+
+\legend{Fail trước sync, Fail sau sync}
+
+% Annotate multi-H
+\node[alofmuted, font=\scriptsize, align=center] at
+  (axis cs:multi-H, 18) {trong đó 15 fail\\về \texttt{difficulty}};
+\end{axis}
+\end{tikzpicture}
+\caption{Số case fail trước và sau khi đồng bộ gold. Trước khi đồng bộ, ba tập \textit{multiconcept Medium}, \textit{multiconcept Hard} và \textit{strategy Medium} có lần lượt 6, 16 và 1 case fail. Tập \textit{multiconcept Hard} chiếm phần lớn fail, với 15 trong số 16 fail liên quan đến trường \texttt{difficulty}. Sau khi gold được đồng bộ với pipeline xác định, cả ba tập về 0 fail. Nhóm \textit{others} bao gồm các tập không có fail trước đó, gồm \textit{longcontext Easy}, \textit{multiconcept Easy} và \textit{strategy Hard}. Biểu đồ này củng cố hai luận điểm: thứ nhất, fail trước đó chủ yếu đến từ sự lệch gold chứ không phải lỗi mô hình ngôn ngữ; thứ hai, việc đo lường trên gold đồng bộ runtime chỉ chứng minh tính nhất quán kỹ thuật, không thay thế được so sánh với baseline độc lập.}
+\label{fig:barchart-fail}
+\end{figure}

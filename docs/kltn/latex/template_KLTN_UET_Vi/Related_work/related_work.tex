@@ -1,0 +1,94 @@
+\chapter{Nghiên cứu liên quan}
+
+Trong những năm gần đây, bài toán điều phối học tập thích ứng đã được tiếp cận từ nhiều hướng khác nhau, mỗi hướng phát triển một phần cụ thể của kiến trúc gia sư. Chương này hệ thống hoá năm hướng chính và chỉ ra điểm mà ALOF tiếp thu cũng như điểm mà ALOF tách ra, qua đó định vị đóng góp của khóa luận trong bức tranh chung.
+
+\section{Theo dõi kiến thức}
+
+\subsection{Mô hình xác suất}
+
+Nhánh theo dõi kiến thức có lịch sử lâu đời nhất, khởi đầu từ mô hình Bayesian knowledge tracing (BKT)~\cite{corbett1995knowledge}. BKT duy trì phân phối xác suất trên các trạng thái kiến thức ngầm và cập nhật theo quy tắc Bayes, với bốn tham số cốt lõi là xác suất học, xác suất quên, xác suất trượt và xác suất đoán. Các mô hình kế tiếp thay thế không gian trạng thái rời rạc bằng biểu diễn liên tục, gồm phân tích yếu tố học tập~\cite{cen2006learning}, phân tích yếu tố hiệu năng~\cite{pavlik2009performance}, và ước lượng theo ngữ cảnh cho trượt và đoán~\cite{baker2008more}. Pelánek~\cite{pelanek2017bayesian} tổng hợp toàn bộ hướng này thành một khung phân loại thống nhất.
+
+\subsection{Mô hình hệ nơ-ron}
+
+Từ năm 2015, các mô hình hệ nơ-ron chiếm vị trí trung tâm trong nhánh. Deep knowledge tracing~\cite{piech2015deep} dùng một đơn vị hồi quy để học biểu diễn vectơ trạng thái từ chuỗi tương tác. Attentive knowledge tracing~\cite{ghosh2020context} bổ sung cơ chế chú ý để gán trọng số cho các tương tác quá khứ. Các hướng cải tiến gần đây tiếp tục tinh chỉnh cấu trúc biểu diễn, ví dụ self-attentive model~\cite{pandey2019self}. Đánh giá tổng quan của Gervet và cộng sự~\cite{gervet2020deep} đặt câu hỏi quan trọng về hiệu quả tăng dần: với cùng lượng dữ liệu, mô hình phức tạp hơn có thực sự tốt hơn hay không. Khảo sát của Abdelrahman và cộng sự~\cite{abdelrahman2023knowledge} hệ thống hoá toàn bộ lĩnh vực và chỉ ra rằng việc ước lượng trạng thái tri thức ở mức khái niệm vẫn là hướng nghiên cứu chủ động.
+
+\subsection{Theo dõi kiến thức có yếu tố thời gian}
+
+Hai công trình gần đây đưa phân rã thời gian vào theo dõi kiến thức. FoLiBi~\cite{im2023folibi} dùng thiên lệch tuyến tính để giảm ảnh hưởng của quan sát cũ. CPF~\cite{wang2024cpf} cá nhân hoá tốc độ quên theo khái niệm và khai thác cấu trúc khái niệm phân cấp. Điểm chung của hai hướng này là thời gian được dùng để \emph{giảm cường độ tín hiệu quá khứ}, tức là thời gian tác động lên trọng số của quan sát cũ, chứ không trở thành đối tượng phân tích độc lập.
+
+\subsection{Khoảng trống còn lại}
+
+Hai khoảng trống của hướng theo dõi kiến thức liên quan trực tiếp đến ALOF. Khoảng trống thứ nhất là \emph{đầu ra}: các mô hình trả về một xác suất, không phải một tập bằng chứng có thể truy về. Khoảng trống thứ hai là \emph{huấn luyện}: cần khối lượng log rất lớn, vượt xa quy mô nhật ký trong chuẩn ALOF. ALOF không cạnh tranh với hướng này về mặt dự đoán, mà bổ sung bằng một tầng truy xuất bằng chứng không yêu cầu huấn luyện.
+
+\section{Truy xuất tăng cường trong giáo dục}
+
+Kiến trúc RAG~\cite{lewis2020retrieval} giải quyết tốt bài toán truy xuất tri thức mở từ kho văn bản, và đã trở thành cách tiếp cận chuẩn cho tầng cung cấp ngữ cảnh trong các hệ thống dựa trên LLM~\cite{gao2023ragsurvey}. Trong giáo dục, hướng này xuất hiện ở nhiều công trình với biến thể khác nhau: truy xuất bài giảng liên quan, truy xuất lịch sử tương tác, hoặc truy xuất bài tập tương tự.
+
+Điểm chung là đối tượng truy xuất là văn bản, và tín hiệu xếp hạng là độ tương đồng ngữ nghĩa giữa truy vấn và văn bản. Hệ quả là ba tín hiệu học tập cốt lõi, gồm tập khái niệm, tín hiệu đúng sai và mốc thời gian, không được khai thác. Hơn nữa, khi lịch sử dài được nhồi toàn bộ vào ngữ cảnh, mô hình ngôn ngữ có xu hướng bỏ sót thông tin ở vị trí giữa ngữ cảnh~\cite{liu2024lost}. ALOF thay thế tín hiệu tương đồng đơn lẻ bằng sáu tín hiệu có cấu trúc, qua đó biến truy xuất từ bài toán ngữ nghĩa thuần tuý thành bài toán xếp hạng đa tiêu chí.
+
+\section{Gia sư ngôn ngữ lớn}
+
+Các hệ gia sư dựa trên LLM đã xuất hiện với độ tin cậy đáng kể. Bộ dữ liệu hội thoại sư phạm toán MathDial~\cite{macina2023mathdial} cung cấp nền tảng cho việc đánh giá chất lượng phản hồi. Hệ thống hỗ trợ gia sư người trong thử nghiệm có đối chứng~\cite{wang2024tutor} chứng minh rằng LLM có thể hỗ trợ gia sư thật với chi phí thấp. Hệ thống TutorLLM~\cite{li2024tutorllm} kết hợp mô hình theo dõi kiến thức với RAG để cung cấp ngữ cảnh phong phú hơn.
+
+Khi lớp chẩn đoán được chuyển lên tầng mô hình sinh, bản chất của chẩn đoán thay đổi hoàn toàn. Thay vì tính toán từ luật hoặc từ mô hình, chẩn đoán trở thành một \emph{nhận định văn bản} do mô hình sinh ra, và vì vậy chịu đúng ba vấn đề: không có cấu trúc bắt buộc, không bảo đảm truy về được, và không bảo đảm nhất quán giữa các lần chạy. Nghiên cứu của Chen và cộng sự~\cite{chen2024two} chỉ ra rằng các mô hình ngôn ngữ trong vai trò gia sư có xu hướng trả lời thẳng đáp án thay vì hướng dẫn người học, một hành vi sư phạm không mong muốn. Đây chính là lý do ALOF giữ tầng chẩn đoán dưới dạng xác định và đặt mô hình sinh \emph{sau} nó, để phản hồi sinh ra có sẵn một chẩn đoán đã kiểm thử.
+
+\section{Hệ gia sư dựa trên luật và hệ thống cổ điển}
+
+Hệ gia sư luật có lịch sử lâu đời hơn cả mô hình theo dõi kiến thức, với hai ví dụ kinh điển là Cognitive Tutor~\cite{anderson1995cognitive} và AutoTutor~\cite{graesser2004autotutor}. Các hệ thống này có chẩn đoán có cấu trúc và hành động dạy cụ thể, nhưng thiếu ba tín hiệu quan trọng mà ALOF khai thác. Thứ nhất, chúng xử lý lịch sử như đầu vào ẩn của một mô hình, chứ không phải đối tượng được thao tác. Thứ hai, chúng không có khái niệm Top-K và ngân sách token. Thứ ba, thời gian trong các hệ thống này thường vắng mặt ở tầng ra quyết định, và sự hồi phục trong học tập được xử lý bằng cơ chế \emph{hỏi lại} chứ không phải bằng phân tích chuỗi.
+
+\section{Mô hình hoá yếu tố thời gian}
+
+\subsection{Đường cong quên và lịch lược ôn tập}
+
+Nền tảng lý thuyết của mô hình hoá thời gian trong giáo dục là đường cong quên. Cepeda và cộng sự~\cite{cepeda2006distributed} tổng hợp định lượng lớn các nghiên cứu về luyện tập phân bố và chỉ ra rằng hiệu quả phụ thuộc mạnh vào khoảng cách giữa các lần luyện. Về mặt kỹ thuật, Settles và Meeder~\cite{settles2016trainable} biến đường cong quên thành công thức huấn luyện được, với thời gian bán rã $h$ và xác suất nhớ $p = 2^{-\Delta t/h}$. Công thức này là trường hợp riêng hóa hữu ích và ALOF dùng một biến thể của nó cho tín hiệu cường độ quên.
+
+\subsection{Khoảng trống còn lại và vị trí của ALOF}
+
+Khoảng trống mà ALOF lấp là khác về \emph{bản chất đại lượng được mô hình hoá}. Thời gian trong các công trình trên là \emph{hệ số giảm cường độ}: nó trả lời câu hỏi ``quan sát cũ này còn đáng tin bao nhiêu''. Thời gian trong ALOF là \emph{đối tượng phân tích}: nó trả lời câu hỏi ``chuỗi lỗi của người học có hình dạng gì''. Sự khác biệt này không nhỏ về mặt thiết kế, vì nó quyết định hai điều: tầng truy xuất và tầng chẩn đoán có thể dùng chung một mô hình thời gian hay không, và một lỗi trong mô hình thời gian có ảnh hưởng tới ba tầng hay chỉ một tầng.
+
+Kết quả thực nghiệm ở Chương~\ref{chap:experiments} minh hoạ rõ hệ quả của lựa chọn thiết kế thứ hai. Vì bộ phát hiện mẫu lỗi là xác định và nằm ngoài đường truy xuất, một sai sót trong định nghĩa chỉ số bất ổn định làm sai \emph{diễn giải} nhãn mẫu lỗi mà không làm thay đổi \emph{độ đo truy xuất}. Nhờ tách lớp này, một phát hiện thực nghiệm về sai sót của bộ phát hiện vẫn được báo cáo như một phát hiện có giá trị thay vì làm hỏng toàn bộ kết quả của khóa luận.
+
+\section{So sánh với phương pháp đề xuất}
+
+Bảng~\ref{tab:related-compare} đặt ALOF cạnh năm hướng đã khảo sát trên sáu khía cạnh. Quy ước: $\bullet$ là hỗ trợ rõ ràng, $\circ$ là hỗ trợ hạn chế, $\xmark$ là không hỗ trợ.
+
+\begin{table}[H]
+\centering
+\caption{So sánh định tính ALOF với năm hướng nghiên cứu liên quan trên sáu khía cạnh của bài toán.}
+\label{tab:related-compare}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Hướng} & \textbf{Lịch sử} & \textbf{Khái niệm} & \textbf{Đúng sai} & \textbf{Thời gian} & \textbf{Truy xuất} & \textbf{Chẩn đoán} \\
+\midrule
+BKT và mô hình xác suất~\cite{corbett1995knowledge}
+  & $\bullet$ & $\circ$ & $\bullet$ & $\xmark$ & $\xmark$ & $\circ$ \\
+Theo dõi kiến thức học sâu~\cite{piech2015deep, ghosh2020context}
+  & $\bullet$ & $\bullet$ & $\bullet$ & $\circ$ & $\xmark$ & $\xmark$ \\
+Theo dõi kiến thức có quên~\cite{im2023folibi, wang2024cpf}
+  & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\xmark$ & $\xmark$ \\
+Gia sư luật (Cognitive Tutor, AutoTutor)~\cite{anderson1995cognitive, graesser2004autotutor}
+  & $\bullet$ & $\bullet$ & $\bullet$ & $\xmark$ & $\xmark$ & $\bullet$ \\
+RAG cho sinh văn bản~\cite{lewis2020retrieval, gao2023ragsurvey}
+  & $\xmark$ & $\xmark$ & $\xmark$ & $\xmark$ & $\bullet$ & $\xmark$ \\
+Gia sư LLM kết hợp KT--RAG~\cite{li2024tutorllm, wang2024tutor}
+  & $\bullet$ & $\circ$ & $\circ$ & $\circ$ & $\bullet$ & $\xmark$ \\
+\midrule
+ALOF (đề xuất)
+  & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cột \textbf{Lịch sử} cho thấy một sự phân hóa mà bảng cũ không nêu rõ. Các hệ gia sư luật có lịch sử vì trạng thái thành thạo được cập nhật từ lịch sử, nhưng lịch sử ở đó là \emph{đầu vào ẩn của một mô hình}, không phải \emph{đối tượng được thao tác}. ALOF là hàng duy nhất trong bảng coi lịch sử là đối tượng xếp hạng, tức là thứ được cắt, sắp xếp và đưa vào ngữ cảnh với ngân sách rõ ràng.
+
+Cột \textbf{Thời gian} tách ALOF khỏi cả ba hệ gia sư luật và khỏi RAG. Trong các hệ gia sư luật, thời gian hoàn toàn vắng mặt ở tầng ra quyết định, và sự hồi phục trong học tập được xử lý bằng cơ chế \emph{hỏi lại} chứ không phải bằng phân tích chuỗi. Trong RAG, thời gian vắng mặt hoàn toàn vì đơn vị truy xuất là văn bản tĩnh. Ba hàng theo dõi kiến thức có thời gian, nhưng ở đó thời gian là hệ số giảm cường độ chứ không phải đối tượng phân tích.
+
+Hai cột cuối là nơi khoảng cách lớn nhất. Cột \textbf{Truy xuất} chỉ có ba hàng đạt $\bullet$: RAG, gia sư LLM kết hợp KT--RAG, và ALOF. Nhưng hai hàng đầu truy xuất theo ngữ nghĩa trên văn bản, còn ALOF truy xuất theo sáu tín hiệu trên bản ghi có cấu trúc. Cột \textbf{Chẩn đoán} cho thấy nghịch lý: các hệ gia sư luật có chẩn đoán tốt nhất về mặt cấu trúc, trong khi các hệ dựa trên mô hình ngôn ngữ có chẩn đoán tệ nhất, vì chẩn đoán được sinh tự do. ALOF là hàng duy nhất có cả hai cột \textbf{Truy xuất} và \textbf{Chẩn đoán} đạt $\bullet$, và đó là định nghĩa vận hành của kiến trúc ba tầng.
+
+\section{Định vị chuẩn đối sánh}
+
+Một khoảng trống khác cần nêu, không nằm trong bảng trên vì nó mang tính hạ tầng: chưa có chuẩn đối sánh công khai nào cho bài toán này. Các chuẩn theo dõi kiến thức như ASSISTments hay EdNet dùng nhật ký tiếng Anh, không gán nhãn hành động dạy, và không mô phỏng tình huống gia sư hội thoại. Hệ quả là kết quả của bài toán truy xuất bằng chứng không thể so sánh với bất kỳ nghiên cứu nào khác, và các báo cáo hiện tại về bài toán này không có mốc so sánh chung. Chuẩn ALOF~\cite{alof2025rules} được xây dựng để lấp đúng khoảng trống này, với quy tắc sinh dữ liệu công khai và sổ đăng ký khái niệm chuẩn, nhờ đó kết quả trong khóa luận này có thể tái lập độc lập.
+
+\section{Nhận xét phê bình}
+
+Có ba nhận xét phê bình mà khóa luận này chấp nhận thay vì phòng thủ. Một, ALOF dùng hàm xếp hạng xác định với trọng số đặt tay, trong khi RAG hiện đại nghiêng về học trọng số từ dữ liệu. Đánh đổi này là có chủ ý: như Gervet và cộng sự~\cite{gervet2020deep} chỉ ra, lợi thế của học sâu cần dữ liệu lớn, và chuẩn ALOF không đủ lớn cho điều đó; đổi lại, hàm xác định tái lập được từng bit và không cần phân tách tập. Hai, ALOF chưa mô hình hoá đầy đủ quan hệ phân cấp giữa các khái niệm ở mức ablation chính thức, trong khi CPF~\cite{wang2024cpf} và các mô hình dựa trên đồ thị khái niệm có làm việc này. Đây là hướng mở rộng rõ ràng, được nêu ở mục hạn chế. Ba, và nghiêm trọng nhất, bộ phát hiện mẫu lỗi đã từng đo sai một đại lượng. Khóa luận báo cáo phát hiện này cùng phương án khắc phục đã định lượng thay vì giấu nhẹm, vì một chỉ số sai còn hữu ích hơn một chỉ số không ai kiểm tra.

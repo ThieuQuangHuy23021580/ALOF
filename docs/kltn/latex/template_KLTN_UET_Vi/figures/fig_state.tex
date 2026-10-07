@@ -1,0 +1,71 @@
+% Figure 3.2 — Learner state and pipeline inputs/outputs
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily,
+  var/.style={
+    ellipse, draw=alofdark, thick,
+    minimum width=2.6cm, minimum height=1.0cm,
+    align=center,
+    fill=aloflight
+  },
+  group/.style={
+    rectangle, rounded corners=3pt,
+    draw=alofdark, very thick,
+    inner sep=8pt,
+    fill=white
+  },
+  arr/.style={-{Latex[length=2.5mm,width=2mm]}, thick, alofaccent}
+]
+
+% Inputs group
+\begin{scope}[local bounding box=inputs]
+  \node[font=\bfseries\small] at (1.4, 2.7) {Inputs};
+  \node[var] (h) at (0, 1.4) {$H$\\\scriptsize history};
+  \node[var] (s) at (1.4, 0)   {$S$\\\scriptsize state};
+  \node[var] (c) at (2.8, 1.4) {$C_q$\\\scriptsize concepts};
+  \node[var] (q) at (1.4, 2.4) {$q$\\\scriptsize query};
+\end{scope}
+\node[group, fit=(inputs)] {};
+
+% ALOF box
+\node[draw=alofaccent, very thick, dashed,
+  rounded corners=3pt, minimum width=4.4cm, minimum height=2.4cm,
+  align=center, fill=aloftint]
+  (alof) at (6.5, 1.2)
+  {\textbf{ALOF}\\[2pt]
+   {\scriptsize B.1 Evidence $\rightarrow$ B.2 Diagnosis}\\[-1pt]
+   {\scriptsize $\rightarrow$ B.3 Action $\rightarrow$ B.4 LLM}};
+
+% Outputs group
+\begin{scope}[local bounding box=outputs]
+  \node[font=\bfseries\small] at (11.2, 2.7) {Outputs};
+  \node[var] (E) at (10.5, 2.0) {$E$\\\scriptsize evidence};
+  \node[var] (D) at (10.5, 0.8) {$D$\\\scriptsize diagnosis};
+  \node[var] (A) at (11.9, 2.0) {$A$\\\scriptsize action};
+  \node[var] (R) at (11.9, 0.8) {$R$\\\scriptsize response};
+\end{scope}
+\node[group, fit=(outputs)] {};
+
+% Arrows from inputs to ALOF
+\draw[arr] (h.east) -- (alof.west |- h);
+\draw[arr] (s.east) -- (alof.west);
+\draw[arr] (c.east) -- (alof.west |- c);
+\draw[arr] (q.east) -- (alof.west |- q);
+
+% Arrows from ALOF to outputs
+\draw[arr] (alof.east |- E.west) -- (E.west);
+\draw[arr] (alof.east |- D.west) -- (D.west);
+\draw[arr] (alof.east |- A.west) -- (A.west);
+\draw[arr] (alof.east |- R.west) -- (R.west);
+
+% Notation key
+\node[font=\scriptsize, alofmuted, align=left] at (6.5, -0.6)
+  {$H$ = learner history, $S$ = learner state\\
+   $C_q$ = concept set of query, $q$ = current query\\
+   $E$ = evidence, $D$ = diagnosis, $A$ = action, $R$ = response};
+
+\end{tikzpicture}
+\caption{Ký hiệu vào ra của ALOF. Đầu vào gồm bốn biến: lịch sử $H$, trạng thái người học $S$, tập khái niệm của truy vấn $C_q$ và truy vấn hiện tại $q$. Khố ALOF gồm bốn bước được nối bằng mũi tên xác định. Đầu ra gồm bốn biến: tập bằng chứng $E$, chẩn đoán $D$, hành động dạy $A$ và phản hồi $R$. Hình này tóm tắt ký hiệu được dùng xuyên suốt các chương và cho thấy rằng đầu vào được tách rõ với đầu ra có cấu trúc, giúp dễ tái lập và dễ kiểm thử từng bước.}
+\label{fig:state}
+\end{figure}

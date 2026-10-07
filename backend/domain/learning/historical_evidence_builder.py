@@ -92,6 +92,7 @@ class HistoricalEvidenceBuilder:
         self,
         recent_limit: int = 5,
         config: AdaptiveRetrievalConfig | None = None,
+        graph_ranker: object = None,
     ) -> None:
 
         if recent_limit <= 0:
@@ -106,6 +107,27 @@ class HistoricalEvidenceBuilder:
             if config is not None
             else load_adaptive_retrieval_config()
         )
+
+        # Opt-in concept-graph re-ranker.  Default ``None`` preserves
+        # the original baseline behaviour exactly.  The type is
+        # declared as ``object`` to avoid an import cycle with
+        # ``backend.application.retrieval``; callers that pass a
+        # non-None value must pass an instance of
+        # :class:`ConceptGraphEvidenceRanker`.
+        self._graph_ranker = graph_ranker
+
+    def set_graph_ranker(
+        self,
+        graph_ranker: object,
+    ) -> None:
+        """Inject (or remove) a graph re-ranker at runtime.
+
+        Pass ``None`` to disable the rerank; pass a
+        :class:`ConceptGraphEvidenceRanker` instance to enable it.
+        Existing tests and call sites that do not call this method
+        are unaffected because the default ranker is ``None``.
+        """
+        self._graph_ranker = graph_ranker
 
     def build(
         self,
@@ -204,6 +226,28 @@ class HistoricalEvidenceBuilder:
             current_question=current_question,
             relevant_concepts=relevant_concepts,
         )
+
+        # ==================================================
+        # Concept-graph re-ranking (opt-in)
+        # ==================================================
+        # When ``graph_ranker`` is supplied, both lists are
+        # re-ordered using the graph signal.  The ranker is
+        # constrained to add a *bonus* on top of the baseline
+        # score (``graph_weight`` controls the strength), so the
+        # baseline ordering is preserved by construction when the
+        # ranker is disabled (``graph_weight == 0``).
+
+        graph_rerank_applied = False
+        if self._graph_ranker is not None:
+            native_ranked = self._graph_ranker.rerank(
+                ranked=native_ranked,
+                query_concept_ids=relevant_concepts,
+            )
+            external_ranked = self._graph_ranker.rerank(
+                ranked=external_ranked,
+                query_concept_ids=relevant_concepts,
+            )
+            graph_rerank_applied = True
 
         if self._config.enabled:
 
@@ -380,6 +424,11 @@ class HistoricalEvidenceBuilder:
             dict(
                 self._normalized_weights()
             ),
+        )
+
+        evidence.set_metadata(
+            "graph_rerank_applied",
+            graph_rerank_applied,
         )
 
         if self._config.trace_enabled:

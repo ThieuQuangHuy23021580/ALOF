@@ -1,0 +1,69 @@
+% Figure 4.5 — Diagnosis action mapping matrix
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily,
+  hdr/.style={
+    rectangle, draw=alofdark, very thick,
+    minimum width=2.2cm, minimum height=0.7cm,
+    align=center,
+    fill=alofdark,
+    text=white,
+    font=\bfseries\small
+  },
+  cell/.style={
+    rectangle, draw=alofdark, thick,
+    minimum width=2.2cm, minimum height=0.9cm,
+    align=center,
+    fill=aloflight,
+    font=\scriptsize
+  },
+  cellhl/.style={
+    rectangle, draw=alofdark, thick,
+    minimum width=2.2cm, minimum height=0.9cm,
+    align=center,
+    fill=alofaccent!35,
+    font=\scriptsize\bfseries
+  }
+]
+
+% Column headers
+\node[hdr] (hp) at (-1.1, 3.3) {Pattern};
+\node[hdr] (hb) at (1.1, 3.3) {beginner};
+\node[hdr] (hi) at (3.3, 3.3) {intermediate};
+\node[hdr] (ha) at (5.5, 3.3) {advanced};
+
+% Row labels (in first column)
+\node[cell] (lper) at (-1.1, 2.4) {\textbf{persistent}};
+\node[cell] (lrec) at (-1.1, 1.5) {\textbf{recovering}};
+\node[cell] (luns) at (-1.1, 0.6) {\textbf{unstable}};
+\node[cell] (lsta) at (-1.1, -0.3) {\textbf{stable}};
+
+% Row persistent
+\node[cell] at (1.1, 2.4) {\scriptsize introduce\\{\scriptsize direct\_explanation}};
+\node[cellhl] at (3.3, 2.4) {\scriptsize scaffold\\{\scriptsize guided\_explanation}};
+\node[cellhl] at (5.5, 2.4) {\scriptsize practice\\{\scriptsize targeted\_practice}};
+
+% Row recovering
+\node[cell] at (1.1, 1.5) {\scriptsize explain\\{\scriptsize guided\_explanation}};
+\node[cellhl] at (3.3, 1.5) {\scriptsize review\\{\scriptsize spaced\_review}};
+\node[cell] at (5.5, 1.5) {\scriptsize challenge\\{\scriptsize deepening}};
+
+% Row unstable
+\node[cell] at (1.1, 0.6) {\scriptsize scaffold\\{\scriptsize step\_by\_step}};
+\node[cellhl] at (3.3, 0.6) {\scriptsize practice\\{\scriptsize targeted\_practice}};
+\node[cell] at (5.5, 0.6) {\scriptsize explain\\{\scriptsize guided\_explanation}};
+
+% Row stable
+\node[cell] at (1.1, -0.3) {\scriptsize explain\\{\scriptsize direct\_explanation}};
+\node[cell] at (3.3, -0.3) {\scriptsize review\\{\scriptsize spaced\_review}};
+\node[cellhl] at (5.5, -0.3) {\scriptsize challenge\\{\scriptsize deepening}};
+
+% Legend
+\node[font=\scriptsize, alofmuted] at (2.2, -1.4)
+  {Mỗi ô liệt kê kiểu hành động (trên) và chiến lược (dưới).};
+
+\end{tikzpicture}
+\caption{Bảng ánh xạ từ chẩn đoán sang hành động dạy. Hàng là bốn temporal pattern, cột là ba mức thành thạo. Mỗi ô chứa kiểu hành động và chiến lược tương ứng. Pattern \textit{persistent} ở mức beginner dẫn đến introduce, trong khi ở mức advanced dẫn đến practice. Pattern \textit{recovering} ở mức intermediate được đánh dấu nổi bật vì đây là tình huống điển hình mà một gia sư LLM đơn lẻ hay xử lý sai. Pattern \textit{stable} ở mức advanced dẫn đến challenge để duy trì thành thạo. Bảng này giải quyết nửa sau của VĐ2 vì nó đảm bảo hành động dạy phụ thuộc có cấu trúc vào chẩn đoán, thay vì được mô hình ngôn ngữ tự quyết định.}
+\label{fig:action-table}
+\end{figure}

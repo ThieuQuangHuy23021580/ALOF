@@ -1,0 +1,46 @@
+% Figure 3.1 — Concept graph với quan hệ prerequisite
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily,
+  concept/.style={
+    circle, draw=alofdark, very thick,
+    minimum size=1.5cm, inner sep=0pt,
+    fill=aloflight,
+    align=center
+  },
+  prereq/.style={
+    -{Latex[length=2.5mm,width=2mm]}, thick, alofaccent
+  },
+  label/.style={
+    font=\scriptsize, alofmuted,
+    midway, above, sloped
+  }
+]
+% Nodes
+\node[concept] (p1) at (0, 0)   {linear\\equation};
+\node[concept] (p2) at (3, 0.4) {quadratic\\equation};
+\node[concept] (p3) at (3, -1.6) {function};
+\node[concept] (p4) at (6, -0.6) {atomic\\structure};
+\node[concept] (p5) at (6, 1.4)  {periodic\\table};
+\node[concept] (p6) at (9, 0.4)   {chemical\\bond};
+
+% Prerequisites (linear -> quadratic, linear -> function, periodic -> atomic, atomic -> chemical bond)
+\draw[prereq] (p1) -- (p2) node[label] {prereq};
+\draw[prereq] (p1) -- (p3) node[label] {prereq};
+\draw[prereq] (p5) -- (p4) node[label] {prereq};
+\draw[prereq] (p4) -- (p6) node[label] {prereq};
+
+% Related (dashed)
+\draw[alofmuted, dashed, thick] (p2) to[bend left=20]
+  node[label, alofmuted] {related} (p3);
+
+% Legend
+\node[draw=alofmuted, rounded corners=2pt, font=\scriptsize,
+  align=left, fill=white, inner sep=4pt]
+  at (4.5, -3.0)
+  {---\textvisiblespace{} prerequisite (Solid arrow)\\---$\cdot$\textvisiblespace{} related (Solid arrow)};
+\end{tikzpicture}
+\caption{Đồ thị khái niệm ALOF với sáu canonical concept. Mỗi nút là một khái niệm có canonical ID cố định. Các mũi tên liền nét biểu thị quan hệ prerequisite, nghĩa là người học cần nắm khái niệm nguồn trước khi có thể tiến bộ ở khái niệm đích. Đường nét đứt biểu thị quan hệ liên quan không có ràng buộc prerequisite. Đồ thị này cho thấy rằng bài tập có gắn nhiều khái niệm có thể truy xuất ngược các khái niệm prerequisite, hỗ trợ chẩn đoán khi người học yếu ở một khái niệm nhưng đã nắm các khái niệm prerequisite. Khái niệm nằm ngoài registry được gán nhãn unknown và không dùng để tính điểm xếp hạng.}
+\label{fig:concept-graph}
+\end{figure}

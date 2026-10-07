@@ -1,0 +1,172 @@
+% Dùng \chapter* để ẩn chữ "Chương 8"
+\chapter*{Phụ lục}
+\addcontentsline{toc}{chapter}{Phụ lục}
+\setcounter{section}{0}
+\setcounter{figure}{0}
+
+
+\renewcommand{\thesection}{A.\arabic{section}}
+
+\renewcommand{\thefigure}{A.\arabic{figure}}
+
+% --- MỤC 1 ---
+\section{Prompt mô hình sinh phản hồi gia sư}
+\label{sec:tutor_prompt}
+
+ALOF tách hoàn toàn phần điều phối (truy xuất bằng chứng, chẩn đoán, chọn hành động dạy) ra khỏi tầng sinh ngôn ngữ. Tầng mô hình ngôn ngữ chỉ thực thi phản hồi dựa trên chẩn đoán và hành động dạy đã được quyết định xác định phía trên.
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Prompt mô hình gia sư}]
+\small
+
+\textbf{Role \& Context:} Bạn là gia sư học tập. Bạn nhận được \textbf{chẩn đoán tri thức có cấu trúc} và \textbf{hành động dạy được chỉ định} từ hệ thống. Bạn \emph{không} tự chẩn đoán và \emph{không} tự chọn hành động dạy; bạn chỉ diễn đạt lại điều đã quyết định cho người học.
+
+\vspace{0.2cm}
+\textbf{Yêu cầu:}
+\begin{itemize}[leftmargin=*, itemsep=0pt]
+  \item Nói tiếng Việt, văn phong thân thiện, dễ hiểu.
+  \item Tôn trọng nguyên văn chẩn đoán và hành động dạy trong input. Không bịa thêm chẩn đoán khác.
+  \item Không đề cập tới các bước xử lý nội bộ của hệ thống (truy xuất, xếp hạng, chẩn đoán).
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Input Data:} Câu hỏi: \{question\}; Khái niệm yếu: \{weak\_concepts\}; Mức thành thạo: \{mastery\_level\}; Mẫu lỗi thời gian: \{temporal\_pattern\}; Hành động dạy: \{teaching\_action\}.
+
+\vspace{0.2cm}
+\textbf{Constraint:} Phản hồi cuối cùng là văn bản trực tiếp cho người học.
+
+\end{tcolorbox}
+
+% --- MỤC 2 ---
+\section{Prompt sinh kịch bản chuẩn đối sánh}
+\label{sec:benchmark_gen_prompt}
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Prompt tạo kịch bản benchmark}]
+\small
+
+\textbf{Nhiệm vụ:} Sinh ra một kịch bản học tập tiếng Việt cho chuẩn đối sánh ALOF. Mỗi kịch bản gồm: danh sách khái niệm, lịch sử tương tác dạng chuỗi JSON, một câu hỏi hiện tại, và một tập bằng chứng vàng.
+
+\vspace{0.2cm}
+\textbf{Quy tắc:} Lịch sử tương tác phải dài từ 50 đến 200 lượt, phủ ít nhất 3 khái niệm, và phải có ít nhất một đoạn thể hiện một trong bốn mẫu lỗi (dai dẳng, đang hồi phục, không ổn định, ổn định). Tập bằng chứng vàng phải chứa đúng các lượt tương tác cần thiết để trả lời câu hỏi hiện tại, không nhiều hơn và không ít hơn.
+
+\vspace{0.2cm}
+\textbf{Yêu cầu:} Trả về JSON đúng cấu trúc dưới đây. Không kèm giải thích.
+
+\vspace{0.2cm}
+\texttt{\{"concept\_list": [...], "history": [...], "question": "...", "gold\_evidence": [...], "mastery\_level": "...", "teaching\_action": "..."\}}
+\end{tcolorbox}
+
+% --- MỤC 3 ---
+\section{Cấu trúc một tương tác trong lịch sử}
+\label{sec:interaction_schema}
+
+Mỗi phần tử trong lịch sử tương tác mà ALOF nhận vào có cấu trúc như sau:
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Schema của một tương tác}]
+\small
+\begin{verbatim}
+{
+  "interaction_id": "<string, định danh duy nhất>",
+  "timestamp":     "<ISO-8601, thời điểm xảy ra>",
+  "question_id":   "<string, mã câu hỏi>",
+  "concepts":      ["<khái niệm 1>", "..."],
+  "correct":       <bool>,
+  "response_time": <float, giây>,
+  "attempt_count": <int>,
+  "text":          "<nội dung câu hỏi hoặc tóm tắt nhiệm vụ>"
+}
+\end{verbatim}
+\end{tcolorbox}
+
+\noindent Sáu tín hiệu chính được suy ra từ trường này là \emph{khái niệm} (từ \texttt{concepts}), \emph{đúng sai} (từ \texttt{correct}), \emph{suy giảm thời gian} (từ \texttt{timestamp}), \emph{tương đồng từ vựng} (so với \texttt{text} của câu hiện tại), \emph{tín hiệu sai} (tổng hợp từ \texttt{correct} và \texttt{response\_time}), và \emph{cờ lặp} (từ \texttt{concepts} và \texttt{question\_id}).
+
+% --- MỤC 4 ---
+\section{Hằng số và siêu tham số}
+\label{sec:hyperparams}
+
+Bảng dưới tổng hợp các hằng số được dùng trong tất cả thực nghiệm của khóa luận. Mọi hằng số đều được khắc phục vì phương pháp là hoàn toàn xác định và không có bước học tham số.
+
+\begin{table}[H]
+\centering
+\caption{Hằng số và siêu tham số của ALOF}
+\label{tab:hyperparams}
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Ký hiệu} & \textbf{Ý nghĩa} & \textbf{Giá trị} \\ \hline
+$K$              & Số bằng chứng tối đa trong Top-$K$         & 5 \\ \hline
+$B$              & Ngân sách token cho ngữ cảnh               & 1\,800 \\ \hline
+$\tau_{0}$       & Mốc thời gian suy giảm cơ sở              & 7 ngày \\ \hline
+$\alpha$         & Tốc độ suy giảm thời gian                 & $\ln 2 / \tau_{0}$ \\ \hline
+$w_{\text{conc}}$& Trọng số tín hiệu khái niệm               & 0{,}30 \\ \hline
+$w_{\text{out}}$ & Trọng số tín hiệu đúng sai                & 0{,}30 \\ \hline
+$w_{\text{rec}}$  & Trọng số tín hiệu suy giảm                & 0{,}15 \\ \hline
+$w_{\text{sim}}$ & Trọng số tương đồng từ vựng               & 0{,}10 \\ \hline
+$w_{\text{wr}}$  & Trọng số tín hiệu sai                     & 0{,}10 \\ \hline
+$w_{\text{rep}}$ & Trọng số cờ lặp                           & 0{,}05 \\ \hline
+\end{tabular}
+\end{table}
+
+% --- MỤC 5 ---
+\section{Sơ đồ khối pipeline}
+\label{sec:pipeline}
+
+\noindent Pipeline ALOF gồm bốn bước theo thứ tự:
+
+\begin{enumerate}[label=\textbf{Bước \arabic*:}, leftmargin=*]
+  \item \textbf{Tiền xử lý lịch sử:} tính trước $H_c$, chuỗi đúng sai, và cờ lặp cho mỗi khái niệm $c$ xuất hiện trong lịch sử.
+  \item \textbf{Tầng truy xuất:} với mỗi tương tác $i$, tính điểm $S_i = \sum_{k=1}^{6} w_k \cdot s_{i,k}$; giữ Top-$K$ theo ràng buộc ngân sách token $B$.
+  \item \textbf{Tầng chẩn đoán:} tính $S_{\textsf{inst}}^{\textsf{NFR}}$ trên mỗi khái niệm yếu, chọn mẫu lỗi theo quy tắc bốn-trường-hợp.
+  \item \textbf{Tầng hành động dạy:} ánh xạ $P_c$ sang một trong các hành động \{lặp, luyện tập, nâng cao, giảm tải\} bằng bảng quy tắc xác định.
+\end{enumerate}
+
+\noindent Mô hình ngôn ngữ chỉ được gọi \emph{sau} bốn bước trên, để diễn đạt phản hồi cho người học.
+
+% --- MỤC 6 ---
+\section{Mã lệnh minh hoạ}
+\label{sec:code_pseudocode}
+
+Thuật toán tổng thể của tầng truy xuất và tầng chẩn đoán được trình bày dưới đây bằng Python-like Notation \texttt{pseudocode}.
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Algorithm: ALOF.Retrieve$\_$And$\_$Diagnose}]
+\small
+\begin{verbatim}
+Input:  question q, history H, learner state S, K, B
+Output: ranked evidence E_top, diagnosis D, action A
+
+# Tầng truy xuất
+scores = []
+for (i, h) in enumerate(H):
+    s_conc = jaccard(h.concepts, q.concepts)
+    s_out  = h.correct
+    s_rec  = exp(-alpha * (now - h.timestamp))
+    s_sim  = cosine(q.text, h.text)
+    s_wr   = 1 - h.correct and h.response_time < 5
+    s_rep  = 1 if h.concepts ∩ recently_used else 0
+    scores.append(w_conc*s_conc + w_out*s_out + w_rec*s_rec
+                  + w_sim*s_sim + w_wr*s_wr + w_rep*s_rep)
+
+# Lọc Top-K theo ngân sách token
+E_top = []
+budget = 0
+for idx in argsort(scores)[::-1]:
+    cost = tokens(H[idx].text)
+    if budget + cost > B or len(E_top) >= K: break
+    E_top.append(H[idx]); budget += cost
+
+# Tầng chẩn đoán
+weak_concepts = q.concepts
+D = {}
+for c in weak_concepts:
+    seq = correct_sequence_on_concept(H, c)
+    S_NFR = normalized_flip_rate(seq)
+    mastery = mean(seq[-5:]) if len(seq) >= 5 else 0.5
+    D[c] = {
+        "mastery":   mastery,
+        "temporal":  classify_temporal(S_NFR, seq),
+        "priority":  priority(mastery, S_NFR),
+    }
+
+# Tầng hành động dạy
+A = {c: action_lookup(D[c]["priority"]) for c in weak_concepts}
+return E_top, D, A
+\end{verbatim}
+\end{tcolorbox}

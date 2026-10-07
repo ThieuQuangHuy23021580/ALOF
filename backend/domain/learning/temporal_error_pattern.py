@@ -228,7 +228,14 @@ class TemporalErrorPatternDetector:
 
         transition_counts = self._transition_counts(correctness)
 
-        instability_score = self._transition_entropy(transition_counts)
+        # Instability is the normalised flip rate: the share of adjacent
+        # observations that differ.  This replaces the previous normalised
+        # transition-entropy signal, which measured how evenly the four
+        # transition types were spread rather than how often the learner
+        # oscillates -- giving a learner who is stable for days then wrong
+        # for days a *higher* instability score than one who alternates on
+        # every single attempt.
+        instability_score = self._alternation_rate(correctness)
 
         (
             next_error_risk,
@@ -543,6 +550,28 @@ class TemporalErrorPatternDetector:
             self._clamp(next_error_after_error),
             self._clamp(next_error_after_correct),
         )
+
+    @staticmethod
+    @staticmethod
+    def _alternation_rate(correctness: list[bool]) -> float:
+        """Share of adjacent observations that differ (normalised flip rate).
+
+        Returns 1.0 for pure alternation (every adjacent pair flips),
+        0.0 for a constant sequence, and values in [0, 1] otherwise.
+        With fewer than two observations the score is 0.0.
+        """
+        n = len(correctness)
+
+        if n < 2:
+            return 0.0
+
+        flips = sum(
+            1
+            for previous, current in zip(correctness, correctness[1:])
+            if previous != current
+        )
+
+        return TemporalErrorPatternDetector._clamp(flips / (n - 1))
 
     @staticmethod
     def _transition_entropy(

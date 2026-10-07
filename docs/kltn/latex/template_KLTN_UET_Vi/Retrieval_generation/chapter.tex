@@ -1,0 +1,290 @@
+\chapter{Phương pháp đề xuất}
+\label{chap:method}
+
+Chương này trình bày chi tiết phương pháp ALOF, từ phát biểu bài toán đến thuật toán tổng thể và các hằng số cụ thể. Mỗi mục được viết theo nguyên tắc: nêu định nghĩa, nêu công thức với ký hiệu và hằng số cụ thể, rồi chỉ ra mục đích thiết kế. Mọi thành phần thuộc ba tầng xác định đều không gọi mô hình ngôn ngữ, nên kết quả của chúng tái lập được và kiểm thử được độc lập.
+
+\section{Khái niệm và phát biểu bài toán}
+
+\subsection{Đầu vào và đầu ra}
+
+Cho một nhiệm vụ hiện tại $q$ với tập khái niệm $C_q \subseteq \mathcal{C}$, trạng thái người học $S$ và lịch sử tương tác $H$, ALOF nhận đầu vào là bộ $(q, H, S, C_q)$ và tạo ra bộ $(E, D, A, R)$ gồm bốn thành phần:
+
+\begin{itemize}
+\item $E$: tập bằng chứng lịch sử đã xếp hạng, với $|E| \le K$;
+\item $D$: chẩn đoán tri thức có cấu trúc;
+\item $A$: hành động dạy thích ứng;
+\item $R$: phản hồi ngôn ngữ tự nhiên, là đầu ra duy nhất phụ thuộc mô hình sinh.
+\end{itemize}
+
+Ba thành phần đầu là hàm xác định của $(q, H, S, C_q)$. Thành phần thứ tư là hàm của ba thành phần đầu cùng mô hình sinh. Hình~\ref{fig:pipeline} thể hiện ranh giới này: ba khố xác định B.1, B.2, B.3 nằm trên cùng hàng và được nối bằng mũi tên với các nhãn $E, D, A$ là đầu ra lần lượt của ba khố, khố B.4 là tầng mô hình ngôn ngữ được vẽ nét đứt.
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_pipeline.tex}
+\end{figure}
+
+Hình~\ref{fig:state} tóm tắt ký hiệu vào/ra xuyên suốt chương này. Đầu vào gồm bốn biến $H$, $S$, $C_q$ và $q$; đầu ra gồm bốn biến $E$, $D$, $A$ và $R$. Phần lớn các công thức phía dưới dùng một trong các ký hiệu này mà không nhắc lại định nghĩa.
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_state.tex}
+\end{figure}
+
+\subsection{Phân tầng trách nhiệm}
+
+Chia nhẩy ba tầng xác định theo loại quyết định mà mỗi tầng đưa ra:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Tầng & Quyết định & Vấn đề giải quyết \\
+\midrule
+B.1 Truy xuất bằng chứng & Bằng chứng nào cần đưa vào ngữ cảnh & VĐ1 \\
+B.2 Chẩn đoán tri thức & Người học yếu ở khái niệm nào, theo mẫu nào & VĐ2 \\
+B.3 Hành động dạy & Nên dạy theo cách nào, độ khó nào & VĐ2 \\
+\midrule
+B.4 Sinh phản hồi & Diễn đạt hành động đã chốt & Không thuộc hai vấn đề \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Ranh giới này là điểm khác biệt kiến trúc của ALOF: tầng sinh ngôn ngữ không tham gia vào bất kỳ quyết định thích ứng nào, mà chỉ thực thi quyết định đã có.
+
+\section{Tổng quan phương pháp}
+
+Thuật toán~\ref{alg:alof} mô tả toàn bộ chuỗi xử lý. Ba bước đầu là tầng xác định; bước cuối là tầng sinh.
+
+\begin{algorithm}[H]
+\caption{Quy trình điều phối học tập thích ứng của ALOF}
+\label{alg:alof}
+\begin{algorithmic}[1]
+\Require Truy vấn $q$, tập khái niệm $C_q$, lịch sử $H$, trạng thái $S$, ngân sách token $B$
+\Ensure Bằng chứng $E$, chẩn đoán $D$, hành động dạy $A$, phản hồi $R$
+\State $E \gets \textsc{EvidenceSelector}\bigl(H, q, C_q, K, B\bigr)$ \Comment{B.1, VĐ1}
+\State $D \gets \textsc{KnowledgeStateDiagnoser}\bigl(S, E, C_q\bigr)$ \Comment{B.2, VĐ2}
+\State $A \gets \textsc{TeachingActionSelector}\bigl(D\bigr)$ \Comment{B.3, VĐ2}
+\State $R \gets \textsc{ResponseGenerator}\bigl(q, D, A\bigr)$ \Comment{B.4}
+\end{algorithmic}
+\end{algorithm}
+
+\section{Tầng B.1: truy xuất bằng chứng}
+
+\subsection{Đơn vị bằng chứng}
+
+Mỗi bằng chứng là một tương tác lịch sử $h_i$, gồm nội dung nhiệm vụ $q_i$, câu trả lời $a_i$, tập khái niệm $c_i$, mốc thời gian $t_i$ và tín hiệu đúng sai $r_i$. Trước khi chấm điểm, các tương tác được chuẩn hoá về dạng phù hợp, gồm tách mã định danh khái niệm, chuẩn hoá mốc thời gian về UTC, và đánh dấu tín hiệu đúng sai thành ba giá trị: đúng, sai, hoặc không xác định (bỏ qua trong tính điểm).
+
+\subsection{Sáu tín hiệu chấm điểm}
+
+Mỗi ứng viên $h_i \in H$ được chấm điểm bằng sáu tín hiệu độc lập, mỗi tín hiệu nằm trong đoạn $[0, 1]$:
+
+\begin{equation}
+\mathrm{score}(h_i) = 1{,}60 \cdot C_1 + 0{,}35 \cdot C_2 + 0{,}10 \cdot R + 0{,}05 \cdot S + 0{,}25 \cdot E + 0{,}05 \cdot F
+\label{eq:score}
+\end{equation}
+
+trong đó $C_1$ là số khái niệm giao với $C_q$ chia cho số khái niệm trong $C_q$ (tín hiệu khái niệm trực tiếp), $C_2$ là cờ báo khái niệm khớp chính xác, $R$ là suy giảm theo khoảng cách thời gian, $S$ là tương đồng từ vựng giữa $q$ và $q_i$, $E$ là tín hiệu đúng sai, và $F$ là cờ gợi ý lặp lại.
+
+Trọng số không phải tổng không, mà là tỷ lệ đóng góp tương đối. Vì vậy, việc loại bỏ một thành phần làm điểm của các thành phần còn lại thay đổi tỷ lệ theo cách đó cạnh tranh với nhau. Chương~\ref{chap:experiments} đo tác dụng của từng thành phần trên cơ sở này. Hình~\ref{fig:scoring} minh hoạ hàm xếp hạng với sáu tín hiệu đầu vào và trọng số cố định.
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_scoring.tex}
+\end{figure}
+
+\subsection{Hai ràng buộc cứng}
+
+Tập bằng chứng đầu ra $E$ phải thoả mãn đồng thời hai ràng buộc:
+
+\begin{itemize}
+\item \emph{Số lượng}: $|E| \le K$, với $K$ là tham số do người dùng hoặc mặc định của hệ thống đặt.
+\item \emph{Ngân sách token}: tổng số token của các tương tác trong $E$ không vượt quá ngân sách $B$, một siêu tham số cố định.
+\end{itemize}
+
+Hai ràng buộc này cùng phải thoả mãn. Khi tập ứng viên đã xếp hạng có nhiều hơn $K$ phần tử, hệ thống cắt từ trên xuống theo điểm, rồi cắt tiếp từ dưới lên nếu vượt ngân sách token. Hình~\ref{fig:topk} minh hoạ quy trình Top-K hoàn chỉnh: tách lịch sử thành hai luồng theo khái niệm và theo recency, hợp nhất, chấm điểm, rồi chọn $E$ với ràng buộc $K = 5$ và trần token.
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_topk.tex}
+\end{figure}
+
+Khi hai ứng viên có điểm bằng nhau, quy tắc phá vỡ thế hoà là ưu tiên tương tác có thứ hạng recency nhỏ hơn, tức tương tác mới hơn; nếu vẫn bằng, ưu tiên theo thứ tự xuất hiện gốc. Quy tắc này đảm bảo kết quả không phụ thuộc vào thứ tự thực thi của thuật toán sắp xếp.
+
+\subsection{Vì sao dùng phép giao khái niệm thay cho tương đồng ngữ nghĩa}
+
+Điểm từ khoá và điểm ngày trong công thức~\eqref{eq:score} là tín hiệu yếu, và trong nhiều tập dữ liệu chúng không tạo ra khác biệt. Lý do là khái niệm đã là định danh chuẩn, nên phép giao trên tập định danh chính xác hơn và rẻ hơn nhiều so với nhúng câu hỏi rồi tính tương đồng cosin. Tín hiệu ngữ nghĩa vẫn được giữ lại vì nó bắt được trường hợp tương tác liên quan về mặt ngữ nghĩa mà không giao khái niệm, và vì tổng trọng số của nó rất nhỏ nên rủi ro gây nhiễu thấp.
+
+\section{Tầng B.2: chẩn đoán mẫu lỗi theo thời gian}
+
+\subsection{Khởi tạo và chuẩn hoá quan sát}
+
+Với mỗi khái niệm $c$, bộ phát hiện thu thập các tương tác chứa $c$ và có tín hiệu đúng sai khác rỗng, loại bỏ trùng lặp theo mã định danh, rồi sắp xếp tăng dần theo thời gian. Mốc thời gian tham chiếu $t_0$ là mốc lớn nhất trong các quan sát, nên mỗi phép tính khoảng cách thời gian đều không âm và không phụ thuộc vào đồng hồ hệ thống.
+
+\subsection{Các chỉ số thời gian}
+
+Bộ phát hiện tính năm chỉ số. Chỉ số thứ nhất là \emph{áp lực lỗi gần đây}, tức tỷ lệ lỗi có trọng số theo suy giảm mũ theo tuổi của quan sát:
+
+\begin{equation}
+P_{\textsf{rec}} = \frac{\sum_{j} w_j \cdot \mathbb{1}[r_j = \textsf{incorrect}]}{\sum_{j} w_j},
+\qquad
+w_j = \exp\left(-\lambda \cdot \frac{t_0 - t_j}{\Delta}\right)
+\label{eq:recent-error-pressure}
+\end{equation}
+
+với $\lambda = 0{,}1$ là hệ số suy giảm và $\Delta = 86400$ giây, tức một ngày. Chọn $\Delta$ theo ngày phản ánh chu kỳ học tập thực tế: một lỗi cách đây ba ngày vẫn có ảnh hưởng lớn hơn một lỗi cách đây ba tuần.
+
+Chỉ số thứ hai là \emph{độ dai dẳng}, kết hợp tỷ lệ chuỗi lỗi dài nhất với áp lực lỗi gần đây:
+
+\begin{equation}
+S_{\textsf{pers}} = 0{,}55 \cdot \frac{L_{\textsf{err}}}{|\mathcal{O}|} + 0{,}45 \cdot P_{\textsf{rec}}
+\label{eq:persistence}
+\end{equation}
+
+trong đó $L_{\textsf{err}}$ là độ dài chuỗi sai liên tiếp dài nhất và $|\mathcal{O}|$ là số quan sát. Hệ số $0{,}55$ và $0{,}45$ phản ánh rằng cả cấu trúc chuỗi lẫn vị trí thời gian đều quan trọng, và cấu trúc chuỗi được coi là trọng hơn một chút.
+
+Chỉ số thứ ba là \emph{độ hồi phục}, kết hợp tỷ lệ chuyển từ sai sang đúng với độ dài chuỗi đúng liên tiếp gần nhất:
+
+\begin{equation}
+S_{\textsf{rec}} = 0{,}65 \cdot \frac{N_{W \to C}}{N_{W}} + 0{,}35 \cdot \min\left(1, \frac{L_{\textsf{correct,recent}}}{3}\right)
+\label{eq:recovery}
+\end{equation}
+
+với quy ước $N_{W} = 0$ thì giá trị bằng không. Thành phần thứ hai của công thức, giới hạn ở ba lần đúng liên tiếp, là cơ chế nhớ về việc một lần đúng đơn lẻ không đủ bằng chứng cho thấy người học đã thoát khỏi lỗi.
+
+Chỉ số thứ tư là \emph{rủi ro chuyển trạng thái}, được tính bằng tỷ lệ đảo chuẩn hoá (Normalised Flip Rate, NFR) của chuỗi nhãn quan sát:
+
+\begin{equation}
+S_{\textsf{inst}}^{\textsf{NFR}} = \frac{\#\{i : y_i \neq y_{i+1}\}}{\max(0,\, n-1)}
+\label{eq:instability}
+\end{equation}
+
+trong đó $y_i \in \{\text{C}, \text{W}\}$ là nhãn đúng hay sai của quan sát thứ $i$ và $n$ là số quan sát có nhãn. Đại lượng này nằm trong đoạn $[0,1]$, đạt 1{,}000 cho chuỗi xen kẽ thuần tuý và gần 0 cho chuỗi khối không đảo; nó đo chính đại lượng mà nhãn \textsf{unstable} muốn đo là tần suất người học dao động giữa đúng và sai ở các quan sát liên tiếp. Trong quá trình nghiên cứu, một phiên bản entropy chuẩn hoá của bốn sự kiện chuyển $\{CC, CW, WC, WW\}$ đã được định nghĩa và thử nghiệm, nhưng bị loại vì nó đo \emph{độ đều của phân bố bốn loại sự kiện chuyển} chứ không đo tần suất đảo trạng thái, nên một chuỗi khối có thể nhận giá trị cao hơn chuỗi xen kẽ, đảo ngược ý nghĩa của nhãn \textsf{unstable}.
+
+Chỉ số thứ năm là \emph{rủi ro mất khả năng nhớ}, được trình bày ở mục kế tiếp.
+
+\subsection{Ước lượng thời gian bán rút và rủi ro quên}
+
+Bộ phát hiện ước lượng thời gian bán rút $H_c$ riêng cho từng khái niệm từ chính hành vi quan sát. Bước đầu, khoảng cách trung vị giữa các lần làm đúng liên tiếp, $\tilde{s}$, ước lượng nhịp ôn tập đặc trưng của khái niệm. Bước sau, độ ổn định thực hành $s_{\textsf{stab}}$ được suy ra từ tỷ lệ lần đúng và số lần đúng tích luỹ:
+
+\begin{equation}
+s_{\textsf{stab}} = \min\!\Bigl(1,\ \frac{N_{\textsf{correct}}}{5} \cdot \frac{1 + N_{\textsf{correct}}}{1 + N_{\textsf{incorrect}}}\Bigr)
+\label{eq:stability}
+\end{equation}
+
+Thời gian bán rút được ước lượng bằng:
+
+\begin{equation}
+H_c = \min\!\bigl(H_{\max},\ \max\!\bigl(H_{\min},\ \tilde{s} \cdot (0{,}5 + s_{\textsf{stab}})\bigr)\bigr)
+\label{eq:half-life}
+\end{equation}
+
+trong đó $H_{\min} = 0{,}5$ ngày và $H_{\max} = 60$ ngày là hai ràng buộc cứng. Rủi ro mất khả năng nhớ $R_{\textsf{ret}}$ ở thời điểm $t$ sau quan sát gần nhất được tính bằng:
+
+\begin{equation}
+R_{\textsf{ret}} = \bigl(1 - e^{-\ln(2)\, t / H_c}\bigr) \cdot \bigl(0{,}55 + 0{,}20 \cdot \tfrac{A_{\textsf{err}}}{1 + A_{\textsf{err}}} + 0{,}15 \cdot S_{\textsf{pers}} + 0{,}10 \cdot S_{\textsf{inst}}\bigr)
+\label{eq:retention-risk}
+\end{equation}
+
+Công thức này gồm hai phần: hệ số quên theo mô hình Ebbinghaus và hệ số phạt cho lỗi kéo dài. Hệ số $0{,}15$ cho $S_{\textsf{pers}}$ phản ánh rằng chuỗi lỗi dài làm tăng nguy cơ quên nhiều hơn một lỗi đơn lẻ, bất kể thời gian đã qua.
+
+\subsection{Xác suất lỗi kế tiếp}
+
+Cuối cùng, bộ phát hiện ước lượng xác suất người học sai ở lượt tiếp theo, theo mô hình chuyển trạng thái bậc nhất có làm trơn Laplace ở công thức~\eqref{eq:markov-smoothed}:
+
+\begin{equation}
+P_{\textsf{next,error}} = \mathbb{1}[\text{cuối sai}] \cdot \frac{N_{WW} + \alpha}{N_{WW} + N_{WC} + 2\alpha} + \mathbb{1}[\text{cuối đúng}] \cdot \frac{N_{CW} + \alpha}{N_{CW} + N_{CC} + 2\alpha}
+\label{eq:markov-smoothed}
+\end{equation}
+
+trong đó $\alpha = 1$ là tham số làm trơn. Tham số này đảm bảo rằng một chuỗi ngắn không tạo ra xác suất 0 hoặc 1 tuyệt đối, qua đó giữ được tín hiệu ổn định cho bước tiếp theo.
+
+\subsection{Quy tắc gán nhãn mẫu lỗi}
+
+Từ năm chỉ số trên, bộ phát hiện gán nhãn mẫu lỗi theo thứ tự ưu tiên:
+
+\begin{enumerate}
+\item \textsf{unstable} nếu $S_{\textsf{inst}} \ge 0{,}65$: chuỗi dao động, bất ổn định.
+\item \textsf{persistent} nếu $S_{\textsf{pers}} \ge 0{,}60$ \emph{và} $P_{\textsf{rec}} \ge 0{,}60$: lỗi dai dẳng và còn ở gần.
+\item \textsf{recovering} nếu $S_{\textsf{rec}} \ge 0{,}55$ \emph{và} $S_{\textsf{rec}} > S_{\textsf{pers}}$: đang hồi phục và hồi phục trội hơn dai dẳng.
+\item \textsf{stable} trong các trường hợp còn lại: ổn định.
+\end{enumerate}
+
+Thứ tự ưu tiên này có chủ đích. Một chuỗi vừa dao động vừa có xu hướng hồi phục vẫn phải được gọi là không ổn định, vì hành động phù hợp với một người học chưa ổn định là làm cho chuỗi ổn định trước, chứ không phải đẩy nhanh tiến độ. Điều kiện của \textsf{persistent} đòi hỏi cả hai ngưỡng, nên một chuỗi sai dài đã kết thúc tốt sẽ không bị gán nhãn dai dẳng. Hình~\ref{fig:temporal} tóm tắt bốn mẫu lỗi và các chuyển trạng thái tương ứng.
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_temporal.tex}
+\end{figure}
+
+Độ tin cậy của ước lượng được tính theo dạng co nén:
+
+\begin{equation}
+\text{conf} = \frac{n}{n + k}, \qquad k = 5
+\label{eq:confidence}
+\end{equation}
+
+trong đó $n$ là số quan sát có nhãn. Với $k = 5$ và trung bình $n \approx 1{,}74$ trong chuẩn, độ tin cậy trung bình chỉ đạt $0{,}24$, phản ánh đúng rằng phần lớn các ước lượng rơi vào vùng thiếu dữ liệu. Độ tin cậy này được dùng làm hệ số giảm nhẹ trong các công thức ưu tiên khái niệm ở mục kế tiếp.
+
+\section{Tầng B.2 (tiếp): điểm ưu tiên khái niệm và chẩn đoán nhiều khái niệm}
+
+\subsection{Điểm ưu tiên khái niệm}
+
+Với mỗi khái niệm $c$ trong $C_q$, hệ thống tính điểm ưu tiên $P_c$ tổng hợp nhiều tín hiệu:
+
+\begin{equation}
+P_c = \Bigl(0{,}18 \cdot \mathrm{gap}_{\textsf{mast}} + 0{,}13 \cdot \mathrm{gap}_{\textsf{acc}} + 0{,}16 \cdot S_{\textsf{pers}} + 0{,}10 \cdot S_{\textsf{inst}} + 0{,}13 \cdot R_{\textsf{ret}} + 0{,}12 \cdot P_{\textsf{next}} + 0{,}10 \cdot \mathbb{1}[\textsf{thiếu hụt}] + 0{,}08 \cdot (1 - S_{\textsf{rec}})\Bigr) \cdot \bigl(0{,}5 + 0{,}5 \cdot \text{conf}\bigr)
+\label{eq:priority}
+\end{equation}
+
+trong đó $\mathrm{gap}_{\textsf{mast}} = 1 - \mathrm{mastery}(c)$ và $\mathrm{gap}_{\textsf{acc}} = 1 - \hat{a}$. Hệ số nhân ở cuối biểu thị giảm nhẹ ảnh hưởng của ước lượng thiếu quan sát, theo đúng ý nghĩa của độ tin cậy ở công thức~\eqref{eq:confidence}.
+
+Điểm ưu tiên có ba hệ quả cần lưu ý. Thứ nhất, hệ số lớn nhất thuộc về khoảng cách mức thành thạo, nên khái niệm mà người học hoàn toàn chưa nắm luôn được ưu tiên cao. Thứ hai, ba tín hiệu thời gian, gồm $S_{\textsf{pers}}$, $R_{\textsf{ret}}$ và $P_{\textsf{next}}$, cộng lại chiếm tỷ trọng lớn hơn tín hiệu thời gian ở công thức~\eqref{eq:score}, cho thấy thời gian đóng vai trò lớn hơn ở tầng chẩn đoán so với tầng truy xuất. Thứ ba, tín hiệu thiếu hụt chuyển đổi có trọng số $0{,}10$, đủ để đưa một khái niệm vào nhóm dẫn đầu khi các tín hiệu khác tương đương.
+
+\subsection{Đầu ra chẩn đoán}
+
+Đầu ra của tầng chẩn đoán gồm: ánh xạ khái niệm sang chẩn đoán chi tiết, tập khái niệm chính, danh sách khái niệm yếu \emph{đã sắp xếp theo điểm ưu tiên giảm dần}, và danh sách khái niệm thiếu hụt chuyển đổi cũng theo thứ tự đó. Việc sắp xếp này quan trọng vì thứ tự được truyền xuống tầng hành động dạy và được đánh giá bằng độ đo có thứ tự.
+
+\section{Tầng B.3: hành động dạy}
+
+Chẩn đoán ở tầng B.2 được ánh xạ sang một hành động dạy thông qua bảng quy tắc xác định. Bảng~\ref{tab:action-rules} trình bày tập quy tắc chính.
+
+\begin{table}[H]
+\centering
+\caption{Một số quy tắc chính ánh xạ chẩn đoán sang hành động dạy. Các giá trị $a$, $d$ lần lượt là độ chính xác quan sát và mức khó khác biệt.}
+\label{tab:action-rules}
+\begin{tabular}{lll}
+\toprule
+Điều kiện & Hành động & Ghi chú \\
+\midrule
+mẫu persistent với $a \ge 0{,}4$ & gợi ý ôn lại & phạm vi khái niệm yếu \\
+mẫu persistent với $a < 0{,}4$ & gợi ý làm lại & quay lại khái niệm nền \\
+mẫu recovering với $S_{\textsf{rec}} \ge 0{,}7$ & đẩy nhanh tiến độ & tăng mức khó \\
+mẫu unstable với $S_{\textsf{inst}} \ge 0{,}8$ & ổn định trước & bài tập củng cố ngắn \\
+mẫu stable & duy trì nhịp & bài mới cùng mức khó \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hình~\ref{fig:action-table} trình bày bảng ánh xạ tổng thể giữa bốn temporal pattern và ba mức thành thạo.
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_action_table.tex}
+\end{figure}
+
+Đầu ra hành động dạy gồm bốn thành phần: kiểu hành động (một trong bốn giá trị: \emph{review}, \emph{practice}, \emph{accelerate}, \emph{stabilize}, \emph{maintain}), chiến lược dạy, độ khó khác biệt, và danh sách khái niệm tập trung.
+
+\section{Tầng B.4: sinh phản hồi}
+
+Tầng cuối cùng nhận ba đầu vào có cấu trúc: câu hỏi hiện tại, chẩn đoán có cấu trúc, và hành động dạy đã chốt. Mô hình ngôn ngữ chỉ có nhiệm vụ diễn đạt bằng ngôn ngữ tự nhiên, không tham gia vào bất kỳ quyết định thích ứng nào. Một prompt chuẩn được thiết kế để truyền tải đầy đủ chẩn đoán và hành động cho tầng sinh, đồng thời yêu cầu mô hình tuân thủ hành động đã chốt.
+
+Vì chẩn đoán và hành động đã là đầu ra có cấu trúc, việc thay đổi mô hình sinh hoặc tham số nhiệt độ không làm thay đổi ba tầng xác định phía trên. Tính tái lập của ba tầng đó là tiền đề để đo lường công bằng ở Chương~\ref{chap:experiments}.
+
+\section{Tín hiệu đồ thị khái niệm (opt-in)}
+
+Bên cạnh sáu tín hiệu chính, ALOF còn xây dựng một tín hiệu thứ bảy dưới dạng opt-in: \emph{tín hiệu đồ thị khái niệm}. Tín hiệu này khai thác đồ thị khái niệm với các quan hệ \emph{prerequisite}, \emph{related} và \emph{similar} thông qua năm thuật toán đồ thị: truy vấn lan truyền có suy giảm, PageRank, cụm prerequisite, topological order, và strongly connected components. Khi bật, tín hiệu bổ sung một bonus vào điểm baseline mà không thay đổi tập ứng viên hay ngân sách token; khi không bật, hàm xếp hạng rút gọn về đúng dạng sáu tín hiệu.
+
+Mô hình tín hiệu thứ bảy đã được triển khai và kiểm thử đơn vị đầy đủ ở cả năm thuật toán đồ thị, nhưng chưa có số liệu ablation trong chuẩn. Vị trí trong khảo sát tài liệu và chi tiết thuật toán được dành cho phần mở rộng sau khóa luận.
+
+\section{Kết chương}
+
+Chương này đã trình bày phương pháp ALOF từ phát biểu bài toán đến thuật toán tổng thể và các hằng số cụ thể. Ba tầng xác định có vai trò rõ ràng: tầng B.1 chọn bằng chứng, tầng B.2 chẩn đoán khái niệm và mẫu lỗi, tầng B.3 chọn hành động dạy, và tầng B.4 sinh phản hồi dựa trên ba đầu vào có cấu trúc. Mọi thành phần đều có thể truy vết và kiểm thử độc lập. Chương tiếp theo trình bày thiết kế thực nghiệm và kết quả đo lường trên chuẩn đối sánh ALOF.
