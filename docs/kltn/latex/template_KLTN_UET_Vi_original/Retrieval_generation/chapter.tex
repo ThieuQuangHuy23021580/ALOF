@@ -1,0 +1,48 @@
+\chapter{Kiến trúc truy xuất và sinh phản hồi dựa trên đồ thị tri thức}
+
+\section{Tổng quan kiến trúc hệ thống}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Retrieval_generation/image/pipeline.png}
+    \caption{Kiến trúc tổng thể của hệ thống hỏi đáp.}
+    \label{fig:pipelinere}
+\end{figure}
+
+Chương này đi sâu vào việc trình bày phương pháp và quy trình để khai thác đồ thị tri thức nhằm phục vụ bài toán hỏi đáp tự động. Thay vì sử dụng các phương pháp tìm kiếm văn bản thuần túy, nghiên cứu này đề xuất kiến trúc hệ thống được xây dựng dựa trên mô hình GraphRAG (Retrieval-Augmented Generation) \cite{edge2025localglobalgraphrag, han2025retrievalaugmentedgenerationgraphsgraphrag}. Điểm ưu việt của mô hình này nằm ở việc kết hợp khả năng suy luận ngôn ngữ mạnh mẽ của mô hình ngôn ngữ lớn với tính cấu trúc, chính xác và khả năng liên kết dữ liệu của đồ thị tri thức. Trong đó, LLM đóng vai trò trung tâm, đảm nhiệm hai nhiệm vụ kép: một là \textbf{người chuyển đổi} ngôn ngữ tự nhiên thành ngôn ngữ truy vấn cơ sở dữ liệu, hai là \textbf{người tổng hợp} để tạo ra câu trả lời cuối cùng từ kết quả đã truy xuất trước đó.
+
+%\noindent Quy trình xử lý thông tin của hệ thống không diễn ra đơn lẻ mà là một chuỗi các thao tác tuần tự, phối hợp chặt chẽ giữa ba thành phần cốt lõi được mô tả chi tiết trong Hình \ref{fig:pha2} (quy trình vận hành các bước sẽ được trình bày chi tiết ở phần su): 
+
+\noindent Quy trình xử lý thông tin của hệ thống được thiết kế thành một chuỗi thao tác tuần tự, dựa trên sự phối hợp chặt chẽ giữa ba thành phần kiến trúc cốt lõi như được minh họa tại Hình \ref{fig:pha2}. Nguyên lý vận hành cũng như sự tương tác giữa các thành phần này sẽ được trình bày cụ thể trong phần tiếp theo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Retrieval_generation/image/pha2.png}
+    \caption{Quy trình hỏi đáp sử dụng LLM kết hợp cơ sở dữ liệu đồ thị Neo4j.}
+    \label{fig:pha2}
+\end{figure}
+
+\subsection{Bộ chuyển đổi truy vấn}
+Đây là bước khởi đầu và cũng là bước quan trọng nhất quyết định độ chính xác của toàn bộ hệ thống. Tại đây, câu hỏi dưới dạng ngôn ngữ tự nhiên của người dùng (ví dụ: "Cây actisô dùng để chữa bệnh gì?") sẽ được đưa vào mô hình LLM để phân tích ngữ nghĩa. Thách thức lớn nhất của bước này là sự đa dạng trong cách diễn đạt của ngôn ngữ tự nhiên so với sự chặt chẽ về cú pháp của ngôn ngữ truy vấn cơ sở dữ liệu (Cypher). Hệ thống không thực hiện việc khớp từ khóa một cách máy móc, mà tận dụng khả năng "hiểu ngữ cảnh"\, của LLM để suy luận ý định thực sự của người dùng, từ đó xác định các thực thể và mối quan hệ cần truy vấn.
+
+\noindent Để giải quyết bài toán chuyển đổi từ ngôn ngữ tự nhiên sang truy vấn Cypher với độ chính xác cao, nghiên cứu áp dụng đồng thời các kỹ thuật:
+
+\begin{itemize}
+    \item \textbf{Cung cấp cấu trúc đồ thị tri thức:} Để mô hình nắm bắt được ngữ cảnh của miền dữ liệu y học cổ truyền, toàn bộ cấu trúc của đồ thị tri thức được đưa trực tiếp vào prompt (xem chi tiết tại Phụ lục \ref{sec:cypher_prompt}). Lược đồ này định nghĩa tường minh các loại \textit{nodes} như \textit{Cây thuốc}, \textit{Bài thuốc}, \textit{Bệnh} và các mối quan hệ như \textit{Điều trị}, \textit{Thuộc họ}, \textit{Chứa nguyên liệu}. Nhờ đó, LLM xác định chính xác các trường thông tin tồn tại trong cơ sở dữ liệu để xây dựng câu truy vấn hợp lệ.
+    
+  \item \textbf{Học qua ví dụ truy vấn khác:} Thay vì để mô hình tự xoay sở, hệ thống áp dụng kỹ thuật Few-shot prompting với \textbf{15 cặp ví dụ mẫu} "Hỏi - Đáp bằng Cypher" \, được cung cấp trong ngữ cảnh đầu vào (chi tiết xem tại Phụ lục \ref{sec:cypher_prompt}). Tập hợp 15 ví dụ này bao quát các dạng truy vấn đa dạng (tìm tên, công dụng, thành phần bài thuốc...), đóng vai trò như khuôn mẫu định hướng cho mô hình tuân thủ đúng cú pháp Cypher. Điều này giúp mô hình nắm vững cách phối hợp các mệnh đề cốt lõi: sử dụng \texttt{MATCH} để định hình cấu trúc tìm kiếm, \texttt{WHERE} để thiết lập các điều kiện lọc ngữ  nghĩa và \texttt{RETURN} để trích xuất chính xác trường thông tin cần thiết.
+    
+    \item \textbf{Chuẩn hóa và xử lý dữ liệu:} Để khắc phục vấn đề sai lệch do định dạng chữ hoa/thường trong dữ liệu văn bản, hệ thống áp dụng các quy tắc ràng buộc nghiêm ngặt trong quá trình sinh mã. Cụ thể, hàm \texttt{toLower()} luôn được sử dụng cho cả hai vế so sánh trong câu lệnh Cypher. Điều này đảm bảo rằng dù người dùng nhập "Actisô", "actiso" \, hay "ACTISO", hệ thống vẫn có thể ánh xạ chính xác vào dữ liệu trong cơ sở dữ liệu đồ thị Neo4j.
+\end{itemize}
+
+\subsection{Truy xuất dữ liệu đồ thị}
+Sau khi bộ chuyển đổi truy vấn sinh ra câu lệnh Cypher, hệ thống sẽ thiết lập kết nối đến cơ sở dữ liệu Neo4j thông qua driver để thực thi câu lệnh này. Khác với các phương pháp RAG truyền thống thường truy xuất các đoạn văn bản dựa trên độ tương đồng vector, Graph Retrieval trả về kết quả là một phân mảnh đồ thị (sub-graph) hoặc tập hợp các bản ghi có cấu trúc như ở Hình \ref{fig:pha2}.
+
+\noindent Kết quả trả về tại bước này chứa đựng thông tin xác thực và có tính liên kết cao. Ví dụ, với câu hỏi về một bài thuốc, dữ liệu truy xuất không chỉ là tên bài thuốc mà còn bao gồm danh sách các nguyên liệu cấu thành (thông qua quan hệ \texttt{CHỨA NGUYÊN LIỆU}), liều lượng, và các chứng bệnh mà bài thuốc đó điều trị thông qua quan hệ \texttt{ĐIỀU TRỊ}. Việc truy xuất trực tiếp từ đồ thị tri thức đảm bảo tính trung thực tuyệt đối của dữ liệu. Đây là yếu tố then chốt giúp loại bỏ hiện tượng "ảo giác"\, là một tình trạng mà LLM tự bịa đặt thông tin sai lệch khi không có đủ dữ liệu nền tảng.
+
+\subsection{Tổng hợp câu trả lời}
+Dữ liệu thô từ Neo4j, dù chính xác nhưng thường ở dạng danh sách hoặc cấu trúc JSON khó hiểu đối với người dùng phổ thông. Do đó, bước cuối cùng của quy trình là tổng hợp và chuyển hóa thông tin. Tại đây LLM tiếp tục được sử dụng nhưng với vai trò là một chuyên gia y học cổ truyền. Hệ thống kết hợp ngữ cảnh chính là câu hỏi ban đầu của người dùng với dữ liệu vừa truy xuất được để làm đầu vào cho mô hình sinh câu trả lời.
+
+\noindent Một câu lệnh prompt chuyên biệt được thiết kế để định hình phong cách trả lời của LLM, yêu cầu mô hình đóng vai trò là một "Chuyên gia trong lĩnh vực YHCT", sử dụng ngôn ngữ tiếng Việt tự nhiên, thân thiện và dễ hiểu, chi tiết prompt được trình bày tại Phụ lục \ref{sec:answer_gen_prompt}. Nhiệm vụ của LLM lúc này là diễn giải các dữ liệu rời rạc, xâu chuỗi chúng lại thành một câu trả lời hoàn chỉnh, cung cấp đầy đủ các thông tin cần thiết như công dụng, liều dùng, kiêng kỵ... Quá trình này đảm bảo rằng người dùng cuối nhận được một câu trả lời không chỉ chính xác về mặt chuyên môn mà còn mạch lạc và hữu ích trong thực~tế.
+
+\noindent\textbf{Tổng kết}, việc thiết kế kiến trúc tách biệt hai vai trò của LLM vừa là bộ chuyển đổi truy vấn, vừa là bộ tổng hợp và tạo câu trả lời giúp mang lại những lợi ích quan trọng cho hệ thống. Cụ thể, cách tiếp cận này giúp \textbf{tăng tính chính xác} do câu trả lời được sinh ra hoàn toàn dựa trên dữ liệu thực tế lưu trữ trong đồ thị tri thức, đảm bảo độ tin cậy cao và giảm thiểu hiện tượng ảo giác. Đồng thời, hệ thống cũng đạt được \textbf{tính linh hoạt} vượt trội với khả năng xử lý các câu hỏi phức tạp đòi hỏi suy luận đa bước (multi-hop reasoning) thông qua việc duyệt các mối quan hệ trong đồ thị, điều mà các phương pháp tìm kiếm văn bản truyền thống thường gặp khó khăn để thực hiện.

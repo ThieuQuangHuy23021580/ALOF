@@ -1,0 +1,14 @@
+\chapter*{Tóm tắt}
+{\fontsize{13}{16}\selectfont
+
+Báo cáo thực tập này trình bày kết quả của đợt thực tập tốt nghiệp với đề tài xây dựng khung điều phối học tập thích ứng đa tín hiệu cho gia sư mô hình ngôn ngữ lớn, đặt tên là ALOF. Đề tài xuất phát từ quan sát rằng trong học tập thích ứng, các gia sư LLM hiện nay hoặc dựa trên cửa sổ recency, hoặc đối sánh khái niệm đơn lẻ, dẫn đến bỏ sót tín hiệu học tập trong các tình huống lịch sử dài và đa khái niệm.
+
+Đóng góp chính của đợt thực tập là thiết kế và cài đặt hệ thống ALOF gồm bốn tầng: truy xuất bằng chứng, chẩn đoán mẫu lỗi theo thời gian, chọn hành động dạy, và sinh phản hồi. Ba tầng đầu hoàn toàn xác định và không phụ thuộc mô hình ngôn ngữ, nên kết quả tái lập được và kiểm thử được độc lập. Sinh viên cũng xây dựng một chuẩn đối sánh tiếng Việt gồm 400 kịch bản theo ba paradigm: ngữ cảnh dài, đa khái niệm, chiến lược dạy. Trong quá trình thực nghiệm, một lỗi định nghĩa trong chỉ số bất ổn định đã được phát hiện và khắc phục bằng tỷ lệ đảo chuẩn hoá.
+
+Kết quả thực nghiệm cho thấy ALOF đạt $F_1 = 0{,}8161$ và nDCG $= 0{,}9950$ trên tập vàng oracle, tương đương 100\% trần đạt lý thuyết dưới ràng buộc $K = 5$. Trên toàn bộ 400 kịch bản, ALOF đạt tỷ lệ khớp 1{,}00 ở cả khái niệm, mức thành thạo và chiến lược dạy, còn gia sư LLM hội thoại một lượt chỉ đạt 0{,}2150 ở mức thành thạo.
+
+\vspace{-0.5cm}
+\begin{flushleft}
+\textit{\textbf{Từ khóa:} ALOF, học tập thích ứng, mô hình ngôn ngữ lớn, truy xuất bằng chứng, chẩn đoán tri thức, mẫu lỗi thời gian, chuẩn đối sánh tiếng Việt.}
+\end{flushleft}
+}

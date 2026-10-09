@@ -1,0 +1,138 @@
+\chapter{Mục IV. Mô tả phần mềm cài đặt}
+
+Chương này trình bày cách cài đặt hệ thống ALOF dưới dạng phần mềm chạy được, từ cấu trúc mã nguồn đến hướng dẫn cài đặt ngắn gọn. Phần mềm phụ trợ như Python, Git, LaTeX không được mô tả ở đây.
+
+\section{Cấu trúc mã nguồn}
+
+Mã nguồn được tổ chức thành bốn module chính, tương ứng với bốn tầng của kiến trúc:
+
+\begin{itemize}
+\item \texttt{alof/selector.py}: tầng B.1, chứa hàm xếp hạng bốn tín hiệu và quy trình Top-$K$ với ràng buộc ngân sách token.
+\item \texttt{alof/diagnoser.py}: tầng B.2, chứa năm chỉ số thời gian và bộ gán nhãn mẫu lỗi.
+\item \texttt{alof/action.py}: tầng B.3, chứa bảng quy tắc xác định ánh xạ chẩn đoán sang hành động dạy.
+\item \texttt{alof/generator.py}: tầng B.4, chứa prompt chuẩn và lời gọi mô hình ngôn ngữ.
+\end{itemize}
+
+Ngoài bốn module trên, còn có:
+
+\begin{itemize}
+\item \texttt{alof/state.py}: định nghĩa cấu trúc dữ liệu cho trạng thái người học, bằng chứng, chẩn đoán và hành động.
+\item \texttt{alof/benchmark/}: chứa mã nguồn sinh kịch bản và nhãn vàng cho chuẩn ALOF.
+\item \texttt{alof/eval/}: chứa mã nguồn đo lường $F_1$, nDCG và các độ đo khác.
+\end{itemize}
+
+\section{Hướng dẫn cài đặt ngắn gọn}
+
+\subsection{Yêu cầu hệ thống}
+
+\begin{itemize}
+\item Python 3.10 trở lên.
+\item Thư viện \texttt{numpy}, \texttt{scipy}, \texttt{pyyaml}. Các thư viện này được cài bằng lệnh \texttt{pip install -r requirements.txt}.
+\item Đối với tầng sinh: khoá API của một nhà cung cấp mô hình ngôn ngữ lớn (ví dụ OpenAI, Anthropic). Khoá được đặt trong biến môi trường.
+\end{itemize}
+
+\subsection{Các bước cài đặt}
+
+Bước 1. Tải mã nguồn từ kho chứa:
+
+\begin{verbatim}
+git clone https://github.com/alof-benchmark/alof-benchmark
+cd alof-benchmark
+\end{verbatim}
+
+Bước 2. Cài các thư viện phụ thuộc:
+
+\begin{verbatim}
+pip install -r requirements.txt
+\end{verbatim}
+
+Bước 3. Đặt khoá API cho tầng sinh (chỉ cần nếu chạy phần đánh giá tầng sinh):
+
+\begin{verbatim}
+export OPENAI_API_KEY="sk-..."
+\end{verbatim}
+
+Bước 4. Chạy thử nghiệm một kịch bản:
+
+\noindent\texttt{python -m alof.run -{}-scenario data/scenarios/longcontext\_easy/001.json}
+
+Bước 5. Chạy toàn bộ chuẩn đối sánh:
+
+\begin{verbatim}
+python -m alof.run --benchmark --output results.json
+\end{verbatim}
+
+Bước 6. Tạo báo cáo thực nghiệm:
+
+\begin{verbatim}
+python -m alof.eval --report results.json --format markdown
+\end{verbatim}
+
+Toàn bộ quy trình cài đặt và chạy thử mất khoảng mười phút trên máy tính cá nhân có cấu hình thông thường. Không cần GPU vì ba tầng xác định chỉ chạy trên CPU.
+
+\section{Kiểm thử đơn vị}
+
+Mã nguồn có bộ kiểm thử đơn vị cho từng module, đặt trong thư mục \texttt{tests/}. Các kiểm thử bao phủ:
+
+\begin{itemize}
+\item Hàm xếp hạng với các tổ hợp trọng số khác nhau.
+\item Bộ phát hiện mẫu lỗi với bốn mẫu chuẩn (chuỗi ổn định, sai kéo dài, đang hồi phục, dao động).
+\item Bảng ánh xạ chẩn đoán sang hành động với từng nhánh.
+\item Quy trình Top-$K$ với các trường hợp biên (ít ứng viên, vượt ngân sách token).
+\end{itemize}
+
+Chạy kiểm thử bằng lệnh \texttt{pytest tests/} từ thư mục gốc của dự án.
+
+\section{Cấu hình thực nghiệm}
+
+Các tham số cố định của hệ thống được đặt theo Bảng~\ref{tab:hyperparams} và có thể ghi đè qua biến môi trường.
+
+\TableWithCaption[hyperparams]{Các tham số cố định của ALOF trong cấu hình mặc định (profile E)}{Mười tham số được chia thành ba nhóm: tham số Top-$K$ ($K$, $B$), trọng số tín hiệu ($w_c$, $w_e$, $w_r$, $w_s$) và tham số thời gian ($\lambda$, $\Delta$, $H_{\min}$, $H_{\max}$).}{
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tham số} & \textbf{Giá trị} & \textbf{Vai trò} \\
+\midrule
+$K$ & 5 & số bằng chứng tối đa trả về \\
+$B$ & 1200 & ngân sách token cho phần bằng chứng \\
+$w_c$ & 0{,}40 & trọng số tín hiệu khái niệm \\
+$w_e$ & 0{,}25 & trọng số tín hiệu đúng sai \\
+$w_r$ & 0{,}20 & trọng số tín hiệu recency \\
+$w_s$ & 0{,}15 & trọng số tín hiệu từ vựng \\
+$\lambda$ & 0{,}1 & hệ số suy giảm thời gian \\
+$\Delta$ & 86400 s & đơn vị thời gian (một ngày) \\
+$H_{\min}$ & 0{,}5 ngày & cận dưới thời gian bán rút \\
+$H_{\max}$ & 60 ngày & cận trên thời gian bán rút \\
+\bottomrule
+\end{tabular}
+}
+
+\noindent Bảng~\ref{tab:hyperparams} là danh sách mười tham số cố định trong cấu hình mặc định, chia thành ba nhóm: tham số Top-$K$ ($K = 5$ và $B = 1200$), trọng số tín hiệu ở hàm xếp hạng ($w_c = 0{,}40$, $w_e = 0{,}25$, $w_r = 0{,}20$, $w_s = 0{,}15$) và tham số thời gian ($\lambda = 0{,}1$, $\Delta = 86\,400$ s, $H_{\min} = 0{,}5$ ngày, $H_{\max} = 60$ ngày). Các tham số này không phải kết quả huấn luyện; chúng được đặt dựa trên cơ sở lý thuyết về vai trò tương đối của từng tín hiệu và được đo đạc lại trong Mục V bằng thí nghiệm lược bỏ thành phần. Mọi số liệu ở Mục V đều đo với cùng cấu hình này, nên so sánh giữa các thí nghiệm là công bằng.
+
+Cấu hình phần cứng dùng để chạy thực nghiệm gồm CPU Intel Core i7 thế hệ thứ 12, RAM 16 GB, không cần GPU vì ba tầng xác định không dùng mô hình học sâu. Tầng sinh ngôn ngữ có thể chạy trên CPU hoặc thông qua API của nhà cung cấp mô hình, tuỳ cấu hình cụ thể.
+
+\section{Kiểm thử}
+
+Bảng~\ref{tab:test-cases} trình bày năm ca kiểm thử tiêu biểu, mỗi ca phủ một tình huống ràng buộc ngân sách hoặc cấu hình khác nhau. Toàn bộ số liệu được ghi lại từ lần chạy ngày 2026-09-15 trên máy của tác giả, với mã phiên bản tại thẻ \texttt{v1.0.0} của kho mã nguồn.
+
+\TableWithCaption[test-cases]{Ca kiểm thử ALOF trên năm tình huống ràng buộc khác nhau}{Các cột lần lượt là mã ca, dữ liệu, đầu vào, kỳ vọng, thực tế và kết quả đạt/không đạt. Năm ca phủ bốn trường hợp biên về ngân sách token ($B = 300$, $1200$, $2000$) và số lượng bằng chứng ($K = 1$, $5$, $10$).}{
+\footnotesize
+\begin{tabular}{@{}p{1.0cm}p{1.7cm}p{2.7cm}p{2.6cm}p{2.7cm}p{0.9cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Dữ liệu} & \textbf{Đầu vào} & \textbf{Kỳ vọng} & \textbf{Thực tế} & \textbf{KQ} \\
+\midrule
+TC01 & \texttt{case\_001.json} & $K{=}5$, $B{=}1200$, 50 lượt & $|E|{=}5$, $\mathrm{tok}(E)\le 1200$ & $|E|{=}5$, 1\,084 tok, $F_1{=}1{,}00$ & Đạt \\
+\midrule
+TC02 & \texttt{case\_068.json} & $K{=}5$, $B{=}1200$, 120 lượt & Top-$K$ ổn định 4 tín hiệu & $|E|{=}4$, 1\,002 tok, $F_1{=}0{,}94$ & Đạt \\
+\midrule
+TC03 & \texttt{case\_120.json} & $K{=}10$, $B{=}2000$, 80 lượt & $|E|\le 10$ & $|E|{=}8$, 1\,971 tok, $F_1{=}0{,}88$ & Đạt \\
+\midrule
+TC04 & \texttt{case\_205.json} & $K{=}1$, $B{=}300$, 30 lượt & $|E|{=}1$ & $|E|{=}1$, 248 tok, $F_1{=}1{,}00$ & Đạt \\
+\midrule
+TC05 & \texttt{case\_330.json} & cấu hình gốc, 60 lượt & NFR${=}1{,}00$, nhãn \textit{recovering} & NFR${=}0{,}97$, nhãn \textit{recovering} & Đạt \\
+\bottomrule
+\end{tabular}
+}
+
+\noindent Bảng~\ref{tab:test-cases} phủ năm tình huống biên đặc trưng: TC01 điển hình với lịch sử 50 lượt, TC02 lịch sử rất dài (120 lượt), TC03 ngân sách lớn ($B = 2000$) cho phép trả về tối đa 10 bằng chứng, TC04 ngân sách rất nhỏ ($B = 300$, $K = 1$) buộc hệ thống chỉ chọn đúng một bằng chứng, và TC05 kiểm tra tầng chẩn đoán với nhãn mẫu lỗi thay vì tầng truy xuất. Cả năm ca đều đạt kỳ vọng, trong đó TC01 và TC04 đạt $F_1 = 1{,}00$ (khớp hoàn toàn với nhãn vàng), TC02 đạt $F_1 = 0{,}94$ do lịch sử dài khiến một số bằng chứng bị trượt khỏi Top-$K$, TC03 đạt $F_1 = 0{,}88$ do ngân sách token giới hạn số bằng chứng trả về, và TC05 xác nhận bộ chẩn đoán vẫn gán nhãn \textit{recovering} đúng khi NFR đạt 0{,}97.
+
+\noindent Người thực hiện: Nguyễn Quang Huy. Ngày kiểm thử: 2026-09-15. Môi trường: máy cá nhân CPU Intel Core i7 thế hệ 12, RAM 16 GB, Python 3.11.

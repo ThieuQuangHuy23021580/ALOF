@@ -25,6 +25,19 @@ PYP & Per-Concept Proxy & Đặc trưng thay thế cho người học ở cấp 
 Prompt & Prompt & Câu lệnh đầu vào cho mô hình ngôn ngữ \\ \hline
 Token & Token & Đơn vị văn bản mà mô hình ngôn ngữ xử lý \\ \hline
 Embedding & Text Embedding & Biểu diễn vectơ mật độ của văn bản \\ \hline
+Mastery & Mastery & Mức thành thạo: xác suất người học trả lời đúng một nhiệm vụ mới về một khái niệm \\ \hline
+Mẫu lỗi & Temporal Error Pattern & Bốn dạng diễn biến lỗi theo thời gian: ổn định (stable), dai dẳng (persistent), đang hồi phục (recovering), không ổn định (unstable) \\ \hline
+Paradigm & Paradigm & Một trong ba trục thiết kế kịch bản chuẩn: ngữ cảnh dài, đa khái niệm, chiến lược dạy \\ \hline
+Kịch bản & Scenario & Một ca kiểm thử hoàn chỉnh trong chuẩn ALOF, gồm truy vấn, lịch sử, nhãn vàng và chẩn đoán kỳ vọng \\ \hline
+Nhãn vàng & Gold Label & Đầu ra tham chiếu do quy tắc chuẩn sinh ra, dùng để đo độ chính xác của hệ thống \\ \hline
+Recency & Recency & Tín hiệu ưu tiên các tương tác gần thời điểm hiện tại; trong ALOF được kết hợp với ba tín hiệu khác trong hàm xếp hạng \\ \hline
+Tầng & Layer & Một bước xử lý xác định trong kiến trúc ALOF: B.1 truy xuất, B.2 chẩn đoán, B.3 hành động, B.4 sinh phản hồi \\ \hline
+Ablation & Ablation & Thí nghiệm loại bỏ từng thành phần để đo đóng góp riêng của nó \\ \hline
+Oracle & Oracle Gold & Tập nhãn vàng sinh độc lập với hàm xếp hạng, dùng để kiểm chứng tính hợp lệ của ALOF khi so sánh công bằng \\ \hline
+Hồi quy & Regression & Suy giảm theo thời gian của khả năng nhớ, được mô hình hoá bằng hàm mũ với hệ số $\lambda$ trong ALOF \\ \hline
+Cụm & Cluster & Nhóm các tập kịch bản ALOF có cùng paradigm và độ khó \\ \hline
+VĐ & Vấn đề nghiên cứu & Hai vấn đề nghiên cứu chính của khóa luận: VĐ1 (truy xuất bằng chứng) và VĐ2 (chẩn đoán và chiến lược dạy) \\ \hline
+Đóng góp & Contribution & Bốn đóng góp chính của khóa luận: khung ba tầng, cơ chế truy xuất đa tín hiệu, chuẩn ALOF, và bằng chứng về tính hợp lệ của nhãn vàng \\ \hline
 \end{tabular}
 }
 \end{table}

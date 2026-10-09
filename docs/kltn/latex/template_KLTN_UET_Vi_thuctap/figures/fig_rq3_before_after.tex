@@ -1,0 +1,99 @@
+% Figure 5.Z — Before/after fix: phân phối nhãn temporal trên 1432 quan sát
+% Trước fix: 1337 stable, 49 unstable, 2 recovering, 44 persistent
+% Sau fix:  1337 stable, 21 unstable, 30 recovering, 44 persistent
+
+\centering
+\scriptsize
+
+\begin{tikzpicture}[
+  font=\sffamily,
+  barlbl/.style={
+    rectangle, draw=alofdark, thick,
+    minimum width=0.7cm, minimum height=0.55cm,
+    inner sep=0pt
+  },
+  vline/.style={alofdark, thick},
+  arr/.style={-{Latex[length=2mm,width=1.8mm]}, thick, alofaccent}
+]
+
+% Trục X (đếm nhãn, max ~1400)
+\draw[vline, -{Latex[length=2mm,width=1.8mm]}] (0, 0) -- (15.5, 0)
+  node[right, font=\scriptsize\bfseries] {Số quan sát};
+
+% Vạch grid
+\foreach \x/\lbl in {2.5/200, 5.0/400, 7.5/600, 10.0/800, 12.5/1000, 15.0/1200} {
+  \draw[alofmuted, dashed] (\x, -0.1) -- (\x, 6.4);
+  \node[font=\scriptsize, alofmuted] at (\x, -0.45) {\lbl};
+}
+
+% Chiều ngang: stable là 1337 -> 13.37
+% Hệ số: 1 unit = 100 quan sát
+\def\kx{0.01}
+
+% --- TRƯỚC FIX (phía trên) ---
+\node[font=\bfseries, alofdark, anchor=west] at (0, 5.9) {Trước fix:};
+
+% stable: 1337
+\draw[fill=alofdark!70, draw=alofdark, very thick]
+  (0, 5.4) rectangle ({1337*\kx}, 6.0);
+\node[font=\scriptsize\bfseries, text=white, anchor=west] at (0.15, 5.7) {stable};
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at ({1337*\kx+0.1}, 5.7) {1337 (93{,}37\%)};
+
+% unstable: 49
+\draw[fill=alofaccent!75, draw=alofdark, thick]
+  (0, 4.8) rectangle ({49*\kx}, 5.4);
+\node[font=\scriptsize\bfseries, text=white, anchor=west] at (0.15, 5.1) {unstable};
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at ({49*\kx+0.1}, 5.1) {49 (3{,}42\%)};
+
+% persistent: 44
+\draw[fill=alofaccent!45, draw=alofdark, thick]
+  (0, 4.2) rectangle ({44*\kx}, 4.8);
+\node[font=\scriptsize\bfseries, text=white, anchor=west] at (0.15, 4.5) {persistent};
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at ({44*\kx+0.1}, 4.5) {44 (3{,}07\%)};
+
+% recovering: 2
+\draw[fill=alofaccent!15, draw=alofdark, thick]
+  (0, 3.6) rectangle ({2*\kx}, 4.2);
+\node[font=\scriptsize\bfseries, text=white, anchor=west] at (0.15, 3.9) {recovering};
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at ({2*\kx+0.1}, 3.9) {2 (0{,}14\%)};
+
+% --- SAU FIX (phía dưới) ---
+\node[font=\bfseries, alofdark, anchor=west] at (0, 3.0) {Sau fix (NFR):};
+
+% stable: 1337
+\draw[fill=alofdark!70, draw=alofdark, very thick]
+  (0, 2.5) rectangle ({1337*\kx}, 3.1);
+\node[font=\scriptsize\bfseries, text=white, anchor=west] at (0.15, 2.8) {stable};
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at ({1337*\kx+0.1}, 2.8) {1337 (93{,}37\%)};
+
+% recovering: 30
+\draw[fill=alofaccent!50, draw=alofdark, very thick]
+  (0, 1.9) rectangle ({30*\kx}, 2.5);
+\node[font=\scriptsize\bfseries, text=white, anchor=west] at (0.15, 2.2) {recovering};
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at ({30*\kx+0.1}, 2.2) {30 (2{,}09\%)};
+
+% persistent: 44
+\draw[fill=alofaccent!45, draw=alofdark, thick]
+  (0, 1.3) rectangle ({44*\kx}, 1.9);
+\node[font=\scriptsize\bfseries, text=white, anchor=west] at (0.15, 1.6) {persistent};
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at ({44*\kx+0.1}, 1.6) {44 (3{,}07\%)};
+
+% unstable: 21
+\draw[fill=alofaccent!75, draw=alofdark, thick]
+  (0, 0.7) rectangle ({21*\kx}, 1.3);
+\node[font=\scriptsize\bfseries, text=white, anchor=west] at (0.15, 1.0) {unstable};
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at ({21*\kx+0.1}, 1.0) {21 (1{,}47\%)};
+
+% Annotation: 28 nhãn đổi
+\draw[alofaccent, very thick, dashed] (0.49, 3.6) -- (0.49, 0.7);
+\node[font=\scriptsize\bfseries, alofaccent, align=center] at (1.5, 0.4)
+  {28 nhãn unstable\\chuyển sang recovering\\(1{,}96\% tổng số)};
+
+% Note
+\node[font=\scriptsize, alofmuted, align=center] at (8.5, -1.2)
+  {Tổng quan trên toàn bộ 1432 quan sát khái niệm. Trước fix, \emph{recovering} chỉ có 2 quan sát\\
+   (0{,}14\%) — gần như bị bỏ sót. Sau fix, tỷ lệ này tăng 15 lần lên 2{,}09\%.};
+
+\end{tikzpicture}
+
+

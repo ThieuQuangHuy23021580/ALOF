@@ -1,0 +1,64 @@
+% Figure 5.Y — RQ4 ablation: F1 và nDCG theo từng cấu hình loại bỏ tín hiệu
+% 4 cấu hình có số liệu trong tab:rq1, sắp xếp theo F1 giảm dần
+
+\centering
+\scriptsize
+
+\begin{tikzpicture}[
+  font=\sffamily,
+  barlbl/.style={
+    rectangle, draw=alofdark, thick,
+    minimum width=0.7cm, minimum height=0.55cm,
+    inner sep=0pt
+  },
+  vline/.style={alofdark, thick},
+  arr/.style={-{Latex[length=2mm,width=1.8mm]}, thick, alofaccent}
+]
+
+% Trục
+\draw[vline, -{Latex[length=2mm,width=1.8mm]}] (0, 0) -- (14.5, 0)
+  node[right, font=\scriptsize\bfseries] {$F_1$};
+
+% Vạch 0.5 và 1.0
+\foreach \x/\lbl in {2.0/0,4.0/0,2,6.0/0,4,8.0/0,6,10.0/0,8,12.0/1,0} {
+  \draw[alofmuted, dashed] (\x, -0.1) -- (\x, 4.6);
+  \node[font=\scriptsize, alofmuted] at (\x, -0.45) {\lbl};
+}
+
+% ALOF đầy đủ: F1 = 0.8161, nDCG = 0.9950
+% 0.8161 -> chiều dài 0.8161 * 12 = 9.79
+\draw[fill=alofaccent!85, draw=alofdark, very thick]
+  (0, 3.7) rectangle (9.79, 4.5);
+\node[font=\scriptsize\bfseries, text=white, anchor=west] at (0.15, 4.10) {ALOF đầy đủ};
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at (9.95, 4.10) {0{,}8161};
+
+% Chỉ dùng từ vựng: F1 = 0.7891 -> 9.47
+\draw[fill=alofaccent!65, draw=alofdark, thick]
+  (0, 2.8) rectangle (9.47, 3.6);
+\node[font=\scriptsize\bfseries, text=white, anchor=west] at (0.15, 3.20) {Chỉ dùng từ vựng};
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at (9.63, 3.20) {0{,}7891};
+
+% Không dùng tín hiệu khái niệm: F1 = 0.7795 -> 9.35
+\draw[fill=alofaccent!60, draw=alofdark, thick]
+  (0, 1.9) rectangle (9.35, 2.7);
+\node[font=\scriptsize\bfseries, text=white, anchor=west] at (0.15, 2.30) {Không dùng tín hiệu khái niệm};
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at (9.51, 2.30) {0{,}7795};
+
+% Chỉ dùng recency: F1 = 0.6106 -> 7.33
+\draw[fill=alofaccent!30, draw=alofdark, thick]
+  (0, 1.0) rectangle (7.33, 1.8);
+\node[font=\scriptsize\bfseries, text=white, anchor=west] at (0.15, 1.40) {Chỉ dùng recency};
+\node[font=\scriptsize\bfseries, alofdark, anchor=west] at (7.49, 1.40) {0{,}6106};
+
+% Đường baseline oracle
+\draw[alofdark, very thick, dashed] (12.0, 0) -- (12.0, 4.85);
+\node[font=\scriptsize, alofdark, anchor=west, align=left] at (12.1, 4.5)
+  {trần $K{=}5$\\$F_1{=}0{,}8161$};
+
+% Ghi chú về nDCG
+\node[font=\scriptsize, alofmuted, align=left] at (0.2, 0.4)
+  {Trục $F_1$: $0 \rightarrow 1{,}00$. nDCG đạt $0{,}9950$ đầy đủ, $0{,}9002$ bỏ khái niệm, $0{,}6840$ chỉ recency.};
+
+\end{tikzpicture}
+
+

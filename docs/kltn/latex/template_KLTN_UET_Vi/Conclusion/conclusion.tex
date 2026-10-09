@@ -13,7 +13,7 @@ Hai vấn đề này không độc lập. Một tương tác chỉ có giá tr�
 
 ALOF tách quyết định thích ứng thành ba tầng xác định, đặt trước tầng mô hình ngôn ngữ.
 
-\noindent \textbf{Tầng 1, chọn bằng chứng.} Lịch sử được chuẩn hoá thành các tương tác có khái niệm, tín hiệu đúng sai và mốc thời gian. Mỗi tương tác được chấm điểm bằng sáu tín hiệu: số khái niệm giao với nhiệm vụ, khái niệm khớp trực tiếp, suy giảm theo khoảng cách thời gian, tương đồng từ vựng, tín hiệu đúng sai, và cờ gợi ý lặp lại. Tập bằng chứng cuối cùng bị ràng buộc đồng thời bởi số lượng $K$ và ngân sách token.
+\noindent \textbf{Tầng 1, chọn bằng chứng.} Lịch sử được chuẩn hoá thành các tương tác có khái niệm, tín hiệu đúng sai và mốc thời gian. Mỗi tương tác được chấm điểm bằng bốn tín hiệu: khái niệm, đúng sai, suy giảm theo khoảng cách thời gian, và tương đồng từ vựng. Tập bằng chứng cuối cùng bị ràng buộc đồng thời bởi số lượng $K$ và ngân sách token.
 
 \noindent \textbf{Tầng 2, chẩn đoán tri thức.} Với mỗi khái niệm có bằng chứng, bộ phát hiện mẫu lỗi thời gian đọc chuỗi đúng sai như một \emph{chuỗi quá khứ} thay vì các quan sát rời rạc, dùng mô hình quên mũ cho cường độ quên và xác suất chuyển trạng thái cho hình dạng chuỗi. Kết quả là một nhãn thuộc bốn mẫu: dai dẳng, đang hồi phục, không ổn định, và ổn định, kèm một độ tin cậy giảm nhẹ theo số quan sát. Tầng này cũng phân giải nhiệm vụ đa khái niệm thành các khái niệm con.
 
@@ -27,7 +27,7 @@ ALOF tách quyết định thích ứng thành ba tầng xác định, đặt tr
 
 Có, nhưng mức cải thiện phụ thuộc mạnh vào tín hiệu nào được thêm vào, và phần lớn giá trị nằm ở tín hiệu khái niệm chứ không ở tín hiệu thời gian.
 
-Trên tập vàng oracle, ALOF đầy đủ đạt $F_1 = 0{,}8161$ và nDCG $= 0{,}9950$. Loại bỏ tín hiệu khái niệm làm $F_1$ giảm xuống $0{,}7795$ và nDCG xuống $0{,}9002$. Chỉ dùng tín hiệu độ tương đồng từ vựng đạt $F_1 = 0{,}7891$, và chỉ dùng recency chỉ đạt $0{,}6106$, cho thấy recency là tín hiệu yếu nhất trong sáu tín hiệu.
+Trên tập vàng oracle, ALOF đầy đủ đạt $F_1 = 0{,}8161$ và nDCG $= 0{,}9950$. Loại bỏ tín hiệu khái niệm làm $F_1$ giảm xuống $0{,}7795$ và nDCG xuống $0{,}9002$. Chỉ dùng tín hiệu độ tương đồng từ vựng đạt $F_1 = 0{,}7891$, và chỉ dùng recency chỉ đạt $0{,}6106$, cho thấy recency là tín hiệu yếu nhất trong bốn tín hiệu.
 
 Điểm quan trọng nhất của RQ1 không phải là giá trị $0{,}8161$, mà là khoảng cách tới trần đạt. Với ngân sách $K = 5$, trần đạt lý thuyết trên tập vàng này là $F_1 = 0{,}8161$, và ALOF đạt đúng 100\% trần đạt. Sai số còn lại không phải do hàm xếp hạng, mà do việc các tập vàng khác nhau có kích thước khác nhau trong khi ngân sách là cố định. Đây là kết luận định lượng quan trọng, vì nó biến câu hỏi ``ALOF đạt bao nhiêu'' thành câu hỏi ``với ngân sách này, có thể đạt tối đa bao nhiêu''.
 
@@ -63,7 +63,7 @@ Ba phát hiện, xếp theo mức độ bất ngờ.
 
 \section{Đóng góp tổng thể}
 
-Bốn đóng góp của khóa luận được tổng kết như sau. Đóng góp thứ nhất là khung điều phối học tập thích ứng với ba tầng xác định đặt trước tầng sinh, qua đó tách rời phần quyết định khỏi phần diễn đạt. Đóng góp thứ hai là cơ chế truy xuất đa tín hiệu với sáu tín hiệu có trọng số cố định và ràng buộc ngân sách, cùng bộ phát hiện mẫu lỗi thời gian dựa trên quên mũ và xác suất chuyển trạng thái. Đóng góp thứ ba là chuẩn đối sánh ALOF gồm 400 kịch bản tiếng Việt theo ba paradigm, với quy tắc sinh dữ liệu công khai. Đóng góp thứ tư là phát hiện và khắc phục lỗi định nghĩa chỉ số bất ổn định bằng NFR, nâng độ chính xác phân loại từ 0{,}25 lên 1{,}00 với chi phí thay đổi 1{,}96\% trên dữ liệu thật.
+Bốn đóng góp của khóa luận được tổng kết như sau. Đóng góp thứ nhất là khung điều phối học tập thích ứng với ba tầng xác định đặt trước tầng sinh, qua đó tách rời phần quyết định khỏi phần diễn đạt. Đóng góp thứ hai là cơ chế truy xuất đa tín hiệu với bốn tín hiệu có trọng số cố định và ràng buộc ngân sách, cùng bộ phát hiện mẫu lỗi thời gian dựa trên quên mũ và xác suất chuyển trạng thái. Đóng góp thứ ba là chuẩn đối sánh ALOF gồm 400 kịch bản tiếng Việt theo ba paradigm, với quy tắc sinh dữ liệu công khai. Đóng góp thứ tư là phát hiện và khắc phục lỗi định nghĩa chỉ số bất ổn định bằng NFR, nâng độ chính xác phân loại từ 0{,}25 lên 1{,}00 với chi phí thay đổi 1{,}96\% trên dữ liệu thật.
 
 \section{Hạn chế và hướng phát triển}
 

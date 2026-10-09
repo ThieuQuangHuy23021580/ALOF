@@ -1,0 +1,87 @@
+% Figure — Đồ thị khái niệm mở rộng với 4 loại cạnh và hệ số suy giảm
+% Đây là minh họa cho mục sec:graph-signal trong chương method.
+
+\centering
+\begin{tikzpicture}[
+  font=\sffamily,
+  node distance=1.6cm,
+  concept/.style={
+    circle, draw=alofdark, very thick,
+    minimum size=1.4cm, inner sep=0pt,
+    fill=aloflight,
+    align=center
+  },
+  target/.style={
+    circle, draw=alofaccent, very thick,
+    minimum size=1.4cm, inner sep=0pt,
+    fill=aloftint,
+    align=center
+  },
+  prereq/.style={
+    -{Latex[length=2.5mm,width=2mm]}, thick, alofaccent
+  },
+  related/.style={
+    -, thick, alofmuted, dashed
+  },
+  similar/.style={
+    -, thick, alofdark, dotted
+  },
+  parent/.style={
+    -{Latex[length=2.5mm,width=2mm]}, thick, alofdark
+  },
+  label/.style={
+    font=\scriptsize, alofmuted,
+    midway, above, sloped
+  },
+  weight/.style={
+    font=\scriptsize, alofaccent,
+    midway, below, sloped
+  }
+]
+% Seed: 3 prerequisite candidates
+\node[concept] (arithmetic) at (0, 2)   {arithmetic};
+\node[concept] (foundations) at (0, 0) {foundations};
+\node[concept] (geometry) at (0, -2)  {geometry};
+
+% Weak concepts in the centre
+\node[target] (frac) at (4, 1)   {fraction\\addition};
+\node[target] (ratio) at (4, -1)  {ratio};
+
+% Dependent concept
+\node[concept] (prop) at (7, 1)   {proportion};
+
+% Edges: prerequisites
+\draw[prereq] (arithmetic) -- (frac)
+  node[weight] {$\gamma^1$};
+\draw[prereq] (foundations) -- (frac)
+  node[weight, pos=0.3] {$\gamma^1$};
+\draw[prereq] (foundations) -- (ratio)
+  node[weight, pos=0.7] {$\gamma^1$};
+\draw[prereq] (geometry) -- (ratio)
+  node[weight] {$\gamma^1$};
+\draw[prereq] (ratio) -- (prop)
+  node[weight] {$\gamma^2$};
+
+% Related (dashed)
+\draw[related] (frac) to[bend left=15]
+  node[label] {related} (ratio);
+
+% Similar (dotted)
+\draw[similar] (arithmetic) to[bend right=15]
+  node[label] {similar} (foundations);
+
+% Legend
+\node[draw=alofmuted, rounded corners=2pt,
+  font=\scriptsize, align=left,
+  fill=white, inner sep=4pt]
+  at (3.5, -3.6)
+  {%
+    \textcolor{alofaccent}{$\rightarrow$}\ prerequisite\\
+    \textcolor{alofmuted}{-~-}\ related\\
+    \textcolor{alofdark}{$\cdots\cdots$}\ similar\\
+    \textcolor{alofaccent}{$\bullet$}\ weak concept\\
+    \textcolor{alofdark}{$\bullet$}\ not yet seen
+  };
+\end{tikzpicture}
+
+

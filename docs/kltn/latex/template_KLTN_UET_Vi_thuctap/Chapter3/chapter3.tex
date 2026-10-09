@@ -1,0 +1,282 @@
+\chapter{Mục III. Tóm tắt lý thuyết, giải pháp, thuật toán}
+
+\section{Kiến thức nền tảng}
+
+Trước khi đi vào giải pháp của ALOF, chương này trình bày các khối kiến thức nền tảng mà hệ thống dựa vào. Để tra cứu thuận tiện, toàn bộ thuật ngữ trong chương III dùng ký hiệu tầng xử lý theo quy ước thống nhất sau:
+
+\begin{itemize}
+\item \textbf{Tầng B.1 — Truy xuất bằng chứng} (xác định): nhận đầu vào $(H, S, C_q, q)$ và trả về tập bằng chứng $E$ gồm $K$ tương tác được đánh giá giàu chẩn đoán nhất, với ngân sách $\le 1200$ token.
+\item \textbf{Tầng B.2 — Chẩn đoán mẫu lỗi} (xác định): nhận $(H, S, C_q, q, E)$ và trả về chẩn đoán $D = (d_1, d_2, d_3, d_4)$, bộ bốn nhãn mẫu lỗi trên khái niệm hiện tại.
+\item \textbf{Tầng B.3 — Chọn hành động dạy} (xác định): nhận $(D, S, C_q)$ và trả về hành động $A \in \{\text{hint}, \text{remediate}, \text{review}, \text{advance}, \text{recover}, \text{challenge}\}$ theo bảng quy tắc.
+\item \textbf{Tầng B.4 — Sinh phản hồi} (ngẫu nhiên, dùng LLM): nhận $(E, D, A, q)$ và trả về phản hồi $R$ ở dạng ngôn ngữ tự nhiên tiếng Việt.
+\end{itemize}
+
+\noindent Ba tầng đầu (B.1, B.2, B.3) hoàn toàn xác định và là các hàm thuần, có thể kiểm thử đơn vị độc lập; chỉ tầng B.4 mới phụ thuộc mô hình ngôn ngữ và có tính ngẫu nhiên. Sơ đồ tổng quan bốn tầng cùng ranh giới xác định / ngẫu nhiên giữa chúng được minh hoạ ở Hình~\ref{fig:pipeline-intro} dưới đây. Các mục con tiếp theo trình bày lý thuyết nền tảng cho từng tầng theo đúng thứ tự: B.1 liên quan tới Mục III.1.2 và III.1.5 (đồ thị khái niệm), B.2 liên quan tới Mục III.1.3 và III.1.4 (KT và đường cong quên), B.3 và B.4 liên quan tới Mục III.1.1 (LLM).
+
+\FigureWithCaption[pipeline-intro]{Sơ đồ tổng quan bốn tầng xử lý B.1--B.4}{
+    \scalebox{0.85}{\input{figures/fig_pipeline.tex}}
+}{Ba khối xác định B.1, B.2, B.3 nằm ở phía trên (viền liền nét), khối sinh B.4 nằm phía dưới với nét đứt. Mũi tên giữa ba khối xác định mang các đầu ra có cấu trúc $E$, $D$, $A$; mũi tên vào B.4 mang bộ ba này cùng với prompt template. Đầu vào $q$, $H$, $S$ đi vào B.1, đầu ra $R$ đi ra từ B.4.}
+
+\noindent Hình~\ref{fig:pipeline-intro} thể hiện ranh giới kiến trúc quan trọng nhất của ALOF và sẽ được dùng làm tham chiếu xuyên suốt phần còn lại của chương này. Mỗi mục con dưới đây được viết theo phong cách giới thiệu từ cơ bản, kèm công thức nếu cần, để người đọc chưa quen với một lý thuyết vẫn có thể theo dõi.
+
+\subsection{Mô hình ngôn ngữ lớn}
+
+Mô hình ngôn ngữ lớn (Large Language Models - LLM)~\cite{ji2023survey} là các mạng nơ-ron nhân tạo có khả năng hiểu, tổng hợp và sinh văn bản với độ trôi chảy gần như con người. Khác với các mô hình ngôn ngữ truyền thống như RNN gặp khó khăn trong việc ghi nhớ và liên kết các thông tin ngữ cảnh ở khoảng cách xa, LLM được xây dựng dựa trên kiến trúc \textit{transformer} với cơ chế \textit{Self-Attention}, cho phép mô hình xử lý song song toàn bộ chuỗi đầu vào và nắm bắt các mối quan hệ ngữ nghĩa phức tạp trong văn bản dài.
+
+Về cơ bản, LLM hoạt động bằng cách học từ một kho dữ liệu văn bản khổng lồ. Trong giai đoạn tiền huấn luyện, mô hình làm quen với ngôn ngữ thông qua việc đoán từ tiếp theo hoặc điền vào chỗ trống trong câu; nhờ đó, nó nắm bắt được ngữ pháp, kiến thức xã hội và cả tư duy logic. Sau khi đã có nền tảng này, mô hình được tinh chỉnh thêm trên các tập dữ liệu nhỏ hơn để thành thạo những nhiệm vụ cụ thể, ví dụ như trả lời câu hỏi, tóm tắt văn bản hay đóng vai trò gia sư hội thoại~\cite{jeon2023large, wang2024tutor}.
+
+Sức mạnh của LLM nằm ở khả năng học chuyển giao (\textit{transfer learning}) và thực hiện nhiều tác vụ mà không cần ví dụ mẫu (zero-shot) hoặc chỉ cần rất ít ví dụ (few-shot)~\cite{brown2020languagemodelsfewshotlearners}. Kỹ thuật chuỗi suy nghĩ (Chain-of-Thought)~\cite{wei2022chain} còn cho thấy mô hình có thể cải thiện chất lượng trả lời bằng cách sinh ra các bước trung gian trước khi đưa ra đáp án cuối. Tuy nhiên, hai rào cản lớn nhất của công nghệ này là hiện tượng ``ảo giác'' (hallucination) — mô hình tự tin sinh ra thông tin sai lệch không có trong thực tế — và việc kiến thức bị đóng băng tại thời điểm huấn luyện, khiến LLM không có khả năng cập nhật thông tin mới theo thời gian thực. Hai rào cản này đặt ra thách thức lớn khi ứng dụng LLM vào gia sư học tập, vì sai lệch trong chẩn đoán hoặc phản hồi sẽ ảnh hưởng trực tiếp đến người học.
+
+ALOF tận dụng ưu điểm của LLM để sinh phản hồi tự nhiên bằng tiếng Việt ở tầng B.4, nhưng đồng thời cô lập ảnh hưởng của ảo giác bằng cách đẩy toàn bộ quyết định thích ứng sang ba tầng xác định phía trên (B.1--B.3).
+
+\subsection{Cơ sở lý thuyết về truy xuất tăng cường}
+
+Mô hình Retrieval-Augmented Generation (RAG)~\cite{lewis2020retrieval} là kiến trúc kết hợp giữa mô hình truy xuất (Retriever) và mô hình sinh (Generator), nhằm giải quyết hai vấn đề cốt lõi của LLM: thiếu hụt tri thức cập nhật và hiện tượng ảo giác. Về mặt toán học, RAG mô hình hoá xác suất sinh ra chuỗi văn bản đích $Y$ dựa trên đầu vào $X$ thông qua việc lấy mẫu từ các tài liệu tiềm năng $Z$ trong kho tri thức:
+\begin{equation}
+p(Y \mid X) = \sum_{z \in Z} p_{\eta}(z \mid X) \cdot p_{\theta}(Y \mid X, z)
+\end{equation}
+trong đó $p_{\eta}(z \mid X)$ là xác suất tài liệu $z$ được truy xuất bởi Retriever, và $p_{\theta}(Y \mid X, z)$ là xác suất sinh đáp án của Generator có điều kiện trên $(X, z)$.
+
+Quy trình truy xuất thường được thực hiện bằng kỹ thuật \textit{Dense Vector Retrieval}. Giả sử $E_q(\cdot)$ và $E_d(\cdot)$ lần lượt là các hàm mã hoá cho câu truy vấn $q$ và văn bản tài liệu $d$, đưa chúng vào không gian vector $d$-chiều $\mathbb{R}^d$. Khi đó, biểu diễn vector được xác định:
+\begin{equation}
+\mathbf{v}_q = E_q(q), \quad \mathbf{v}_d = E_d(d)
+\end{equation}
+
+Để đo lường mức độ liên quan ngữ nghĩa giữa truy vấn và tài liệu, hệ thống sử dụng các độ đo khoảng cách trong không gian vector. Phổ biến nhất là độ tương đồng Cosine, đo góc giữa hai vector thay vì độ lớn:
+\begin{equation}
+S(q, d) = \cos(\theta) = \frac{\mathbf{v}_q \cdot \mathbf{v}_d}{\|\mathbf{v}_q\| \, \|\mathbf{v}_d\|}
+= \frac{\sum_{i=1}^{n} v_{q,i} \, v_{d,i}}{\sqrt{\sum_{i=1}^{n} v_{q,i}^2} \, \sqrt{\sum_{i=1}^{n} v_{d,i}^2}}
+\end{equation}
+trong đó $\|\cdot\|$ là chuẩn Euclid (L2 norm). Dựa trên điểm số này, hệ thống trích xuất top-$k$ tài liệu $\mathcal{Z} = \{z_1, z_2, \ldots, z_k\}$ có điểm cao nhất để làm ngữ cảnh bổ sung cho Generator.
+
+Khác với các phương pháp tìm kiếm từ khoá truyền thống như BM25~\cite{robertson2009probabilistic}, dense retrieval nắm bắt được quan hệ ngữ nghĩa sâu, giải quyết bài toán bất đồng nhất về từ vựng (vocabulary mismatch) giữa câu hỏi và tài liệu nguồn. Tuy nhiên, phương pháp này cũng có giới hạn: vì dựa hoàn toàn vào tương đồng ngữ nghĩa toàn cục của câu, nó bỏ qua các tín hiệu cục bộ có cấu trúc như đúng/sai, thời gian hay quan hệ giữa các thực thể. Khảo sát gần đây~\cite{gao2023ragsurvey} chỉ ra rằng RAG truyền thống chưa tận dụng được các tín hiệu dạng này, và đó chính là cơ hội để ALOF đề xuất hàm xếp hạng bốn tín hiệu được trình bày ở Mục III.2.
+
+\subsection{Theo dõi kiến thức}
+
+Theo dõi kiến thức (Knowledge Tracing - KT)~\cite{corbett1995knowledge} là bài toán cổ điển trong lĩnh vực học tập thích ứng, với mục tiêu ước lượng trạng thái nắm vững kiến thức của người học từ chuỗi tương tác trong quá khứ. Phương pháp Bayes cổ điển Bayesian Knowledge Tracing (BKT)~\cite{corbett1995knowledge, pelanek2017bayesian} mô hình hoá xác suất người học đã nắm vững một khái niệm qua hai trạng thái ẩn (đã biết / chưa biết) và bốn tham số chuyển trạng thái:
+\begin{itemize}
+\item $P(L_0)$: xác suất khởi đầu đã biết.
+\item $P(T)$: xác suất chuyển từ chưa biết sang đã biết (học).
+\item $P(G)$: xác suất đoán đúng khi chưa biết (guess).
+\item $P(S)$: xác suất trượt khi đã biết (slip).
+\end{itemize}
+
+Trong mỗi lượt tương tác, BKT cập nhật xác suất đã biết $P(L_t)$ thông qua lọc Bayes rồi dùng giá trị này để dự đoán xác suất đúng ở lượt tiếp theo:
+\begin{equation}
+P(c_t = 1 \mid L_t) = P(L_t) \cdot (1 - P(S)) + (1 - P(L_t)) \cdot P(G)
+\end{equation}
+
+BKT có ưu điểm là dễ cài đặt, tham số ít và có thể diễn giải được; tuy nhiên, nó giả định độc lập giữa các khái niệm và không mô hình hoá yếu tố thời gian. Các phương pháp KT hiện đại như DKT~\cite{piech2015deep}, AKT~\cite{ghosh2020context} dùng mạng nơ-ron hồi quy hoặc transformer để nắm bắt phụ thuộc giữa các lượt tương tác, đạt độ chính xác cao hơn nhưng đánh đổi khả năng diễn giải. Một số hướng tiếp cận gần đây~\cite{im2023folibi, wang2024cpf} còn bổ sung yếu tố quên (forgetting) vào mô hình, cho phép mô phỏng đường cong quên theo thời gian.
+
+ALOF không trực tiếp dùng BKT hay DKT làm bộ chẩn đoán chính, vì các mô hình này yêu cầu huấn luyện và cho đầu ra là xác suất vô hướng, khó tích hợp với bảng quy tắc hành động dạy. Thay vào đó, ALOF thừa hưởng tinh thần ``ước lượng trạng thái người học từ chuỗi tương tác'' của KT nhưng cài đặt dưới dạng hàm thuần, có thể diễn giải được và trả về bộ bốn nhãn mẫu lỗi (chi tiết ở Mục III.2).
+
+\subsection{Đường cong quên và mô hình hoá thời gian}
+
+Một thành phần quan trọng trong chẩn đoán mẫu lỗi là yếu tố thời gian. Lý thuyết nổi tiếng nhất về sự quên là \textit{đường cong quên} của Ebbinghaus~\cite{ebbinghaus1885memory}, theo đó xác suất người học còn nhớ một khái niệm giảm theo hàm mũ khi khoảng cách thời gian tăng:
+\begin{equation}
+R(t) = e^{-t / S}
+\end{equation}
+trong đó $t$ là thời gian đã trôi qua kể từ lần cuối cùng gặp khái niệm, $S$ là độ bền nhớ (memory strength) phụ thuộc vào số lần lặp lại và chất lượng mã hoá ban đầu, và $R(t) \in [0, 1]$ là xác suất nhớ còn lại.
+
+Mô hình Ebbinghaus được ứng dụng rộng rãi trong các hệ thống spaced repetition~\cite{settles2016trainable} và KT có yếu tố thời gian~\cite{im2023folibi}. Trong ALOF, đường cong này được sử dụng theo hai cách: thứ nhất, ở tầng truy xuất, recency của một tương tác được tính bằng hàm suy giảm mũ trên chênh lệch thời gian giữa tương tác đó và truy vấn hiện tại; thứ nhất, ở tầng chẩn đoán, rủi ro mất khả năng nhớ $R_{\textsf{ret}}$ được tính trực tiếp từ công thức trên để đưa vào điểm ưu tiên khái niệm. Việc lồng ghép Ebbinghaus vào cả hai tầng là một quyết định thiết kế có chủ đích, nhằm làm cho ``tín hiệu thời gian'' xuất hiện nhất quán xuyên suốt pipeline chứ không phải chỉ ở một tầng đơn lẻ.
+
+\subsection{Đồ thị khái niệm}
+
+Trong phạm vi khóa luận, thay vì tổ chức dữ liệu bằng bảng hàng-cột truyền thống vốn rất cứng nhắc, ALOF tiếp cận bài toán bằng đồ thị khái niệm. Về bản chất, đây là một nỗ lực nhằm dạy cho máy tính cách tổ chức dữ liệu giống như bộ não con người: không phải là những dữ liệu rời rạc nằm trong các bảng, mà là một mạng lưới các khái niệm liên kết chặt chẽ với nhau theo các quan hệ có ngữ nghĩa~\cite{hogan2021knowledgegraphs}.
+
+Cấu trúc của đồ thị khái niệm được xây dựng từ các cặp \textit{(đỉnh, cạnh)} trong đó mỗi đỉnh là một khái niệm chuẩn hoá (canonical concept) và mỗi cạnh là một quan hệ giữa hai khái niệm. Trong ALOF, có bốn loại cạnh:
+\begin{itemize}
+\item \textit{Prerequisite}: khái niệm A là điều kiện tiên quyết để hiểu B (mũi tên liền nét).
+\item \textit{Related}: hai khái niệm thường xuất hiện cùng nhau trong cùng chủ đề (cạnh nét đứt).
+\item \textit{Similar}: hai khái niệm có đặc điểm dễ gây nhầm lẫn (cạnh nét chấm).
+\item \textit{Parent}: khái niệm A là khái niệm cha bao trùm B (mũi tên đậm).
+\end{itemize}
+
+Sức mạnh thực sự khiến đồ thị khái niệm trở nên khác biệt so với cơ sở dữ liệu truyền thống nằm ở khả năng \textbf{suy luận theo cấu trúc}. Dựa trên tính chất bắc cầu của các mối quan hệ, hệ thống có thể tự động kết nối các khái niệm rời rạc để tìm ra những mối liên kết tiềm ẩn mà người thiết kế chưa từng khai báo trực tiếp. Trong ALOF, khả năng này được khai thác ở tầng truy xuất: khi truy vấn chứa khái niệm nâng cao, hệ thống tự động truy ngược các prerequisite và bổ sung bằng chứng từ các khái niệm nền tảng, kể cả khi chúng không xuất hiện trong câu hỏi. Đây chính là cách ALOF khai thác \textit{prior knowledge} mà không cần nhờ LLM suy luận.
+
+\section{Cách giải quyết của sinh viên}
+
+\subsection{Ý tưởng cốt lõi}
+
+Ý tưởng cốt lõi của ALOF là \emph{tách phần quyết định thích ứng ra khỏi phần sinh ngôn ngữ}. Cụ thể, toàn bộ quyết định về \emph{bằng chứng nào cần đưa vào}, \emph{người học đang yếu ở đâu}, và \emph{nên dạy theo cách nào} được thực hiện bằng ba tầng xác định, hoàn toàn không phụ thuộc mô hình ngôn ngữ. Chỉ đến bước cuối cùng, mô hình ngôn ngữ mới được gọi để diễn đạt quyết định đã chốt.
+
+\FigureWithCaption[concept-graph]{Đồ thị khái niệm chuẩn hoá của ALOF}{
+    \input{figures/fig_concept_graph.tex}
+}{Sáu canonical concept, mỗi nút là một khái niệm có canonical ID cố định. Các cạnh liền nét biểu thị quan hệ \textit{prerequisite} và cạnh nét đứt biểu thị quan hệ \textit{related}; hai kiểu quan hệ này được khai thác trong tầng truy xuất bằng chứng để ưu tiên các khái niệm nền tảng khi người học yếu ở khái niệm nâng cao.}
+
+\noindent Hình~\ref{fig:concept-graph} mô tả dạng đồ thị khái niệm rút gọn mà ALOF dùng làm đầu vào cho tầng truy xuất bằng chứng. Sáu nút canonical tạo thành một chuỗi tuyến tính với một nhánh liên quan, mỗi nút mang định danh chuẩn không phụ thuộc ngôn ngữ. Khi một bài tập được gắn nhãn khái niệm \textit{chemical bond}, hệ thống tự động truy ngược hai prerequisite là \textit{atomic structure} và \textit{periodic table}, qua đó bổ sung bằng chứng từ các khái niệm nền tảng thay vì chỉ dựa vào recency hay tương đồng từ vựng.
+
+\FigureWithCaption[concept-graph-v2]{Phiên bản mở rộng của đồ thị khái niệm}{
+    \input{figures/fig_concept_graph_v2.tex}
+}{Mỗi nút được gắn thêm định danh chuẩn ($\gamma^k$) và tập bí danh ngôn ngữ. Đồ thị có bốn loại cạnh: \textit{prerequisite} (mũi tên liền nét), \textit{related} (nét đứt), \textit{similar} (nét chấm) và \textit{parent} (mũi tên đậm). Các nút đánh dấu đỏ là \textit{weak concept}, tức khái niệm mà người học đang yếu và cần được ưu tiên trong bằng chứng.}
+
+\noindent Hình~\ref{fig:concept-graph-v2} cho thấy phiên bản đầy đủ hơn của đồ thị khái niệm, trong đó hệ số $\gamma^k$ trên cạnh biểu thị mức suy giảm khi truy xuất bằng chứng gián tiếp qua prerequisite, còn các định danh chuẩn cho phép ánh xạ nhiều bí danh ngôn ngữ về cùng một khái niệm. Nhờ đó, khi người học hỏi về \emph{``phân số cộng''} hay \emph{``fraction addition''} hay bất kỳ biến thể nào khác, hệ thống đều quy về cùng canonical ID và truy xuất đúng prerequisite. Hai nút \textit{weak concept} được đánh dấu đỏ ở trung tâm chính là các khái niệm mà hàm xếp hạng ưu tiên bổ sung vào tập bằng chứng, kể cả khi chúng không xuất hiện trong truy vấn trực tiếp.
+
+\FigureWithCaption[pipeline]{Pipeline tổng quan của ALOF}{
+    \input{figures/fig_pipeline.tex}
+}{Ba khối xác định $B.1$, $B.2$, $B.3$ nằm ở phía trên (viền liền nét), khối sinh $B.4$ nằm phía dưới với nét đứt. Mũi tên giữa ba khối xác định mang các đầu ra có cấu trúc $E$, $D$, $A$ và mũi tên vào $B.4$ mang bộ ba này cùng với prompt template. Đầu vào $q$, $H$, $S$ đi vào $B.1$, đầu ra $R$ đi ra từ $B.4$.}
+
+\noindent Hình~\ref{fig:pipeline} thể hiện ranh giới kiến trúc quan trọng nhất của ALOF. Ba khối xác định nằm ở phía trên, khối sinh nằm phía dưới với nét đứt, và mũi tên giữa chúng mang các đầu ra có cấu trúc $E$, $D$, $A$. Nhờ vậy, mọi quyết định thích ứng đều có thể kiểm thử đơn vị độc lập, và chỉ tầng cuối cùng mới cần gọi mô hình ngôn ngữ — đây chính là điểm khác biệt kiến trúc so với các gia sư LLM hội thoại hiện có, vốn để mô hình ngôn ngữ tham gia vào toàn bộ chuỗi quyết định.
+
+\FigureWithCaption[state]{Ký hiệu vào/ra xuyên suốt quá trình xử lý của ALOF}{
+    \input{figures/fig_state.tex}
+}{Bên trái là bốn biến đầu vào $H$ (lịch sử), $S$ (trạng thái), $C_q$ (tập khái niệm của truy vấn) và $q$ (câu hỏi hiện tại); bên phải là bốn biến đầu ra $E$ (bằng chứng), $D$ (chẩn đoán), $A$ (hành động) và $R$ (phản hồi). Khối ALOF ở giữa thực hiện bốn tầng xử lý theo thứ tự từ trái sang phải.}
+
+\noindent Hình~\ref{fig:state} là sơ đồ tham chiếu nhanh cho phần còn lại của báo cáo: nó thống nhất ký hiệu vào/ra được dùng trong tất cả các phương trình và bảng. Đáng chú ý, ba biến $E$, $D$ và $A$ là đầu ra có cấu trúc — tức có kiểu dữ liệu cố định và có thể kiểm thử độc lập — trong khi $R$ là đầu ra ngôn ngữ tự nhiên do mô hình sinh. Việc tách rõ vai trò này giúp người đọc tra cứu nhanh ký hiệu khi đọc các phương trình ở các mục tiếp theo và kết quả ở Mục V.
+
+\subsection{Hàm xếp hạng bốn tín hiệu}
+
+Mỗi tương tác lịch sử $h_i$ được chấm điểm bằng tổ hợp tuyến tính của bốn tín hiệu:
+
+\begin{equation}
+\mathrm{score}(h_i) = w_c \cdot C + w_e \cdot E + w_r \cdot R + w_s \cdot S
+\label{eq:score}
+\end{equation}
+
+trong đó $C$ là tín hiệu khái niệm, $E$ là tín hiệu đúng sai, $R$ là suy giảm mũ theo thời gian, $S$ là tương đồng từ vựng. Bốn tín hiệu này được chuẩn hoá về $[0, 1]$ và trọng số mặc định $(w_c, w_e, w_r, w_s) = (0{,}40,\ 0{,}25,\ 0{,}20,\ 0{,}15)$.
+
+Điểm mới của sinh viên ở đây là việc đặt \emph{tín hiệu khái niệm làm tín hiệu chính}, với trọng số gấp đôi tín hiệu tương đồng từ vựng. Lý do là khái niệm đã là định danh chuẩn, nên phép giao trên tập định danh chính xác hơn nhiều so với nhúng câu hỏi rồi tính tương đồng cosin.
+
+\FigureWithCaption[scoring]{Hàm xếp hạng bốn tín hiệu của ALOF}{
+    \scalebox{0.92}{\input{figures/fig_scoring.tex}}
+}{Bốn tín hiệu $S_c$ (khái niệm), $S_e$ (đúng sai), $S_r$ (recency) và $S_s$ (từ vựng) được nhân với trọng số $w_c$, $w_e$, $w_r$, $w_s$ rồi cộng lại để ra điểm $\mathrm{score}(h, q)$. Bốn trọng số này là hằng số lấy từ hàm \texttt{EvidenceSelector.\_score\_record} trong mã nguồn.}
+
+\noindent Hình~\ref{fig:scoring} minh hoạ hàm xếp hạng bốn tín hiệu ở dạng sơ đồ khối, qua đó tách bạch vai trò của từng tín hiệu và trọng số tương ứng. Đáng chú ý, bốn tín hiệu đều chuẩn hoá về $[0, 1]$ nên có thể so sánh trực tiếp; trọng số khái niệm $w_c = 8$ lớn hơn trọng số từ vựng $w_s = 5$ ở thang mã nguồn, phản ánh đúng tỉ lệ $0{,}40 : 0{,}15$ trong cấu hình mặc định. Hàm này được gọi một lần cho mỗi cặp (history, query) và kết quả là danh sách điểm để tầng tiếp theo chọn Top-$K$.
+
+Hình~\ref{fig:topk} minh hoạ quy trình Top-K hoàn chỉnh: tách lịch sử thành hai luồng theo khái niệm và theo recency, hợp nhất, chấm điểm, rồi chọn $E$ với ràng buộc $K = 5$ và trần token.
+
+\FigureWithCaption[topk]{Quy trình Top-$K$ hoàn chỉnh của ALOF}{
+    \scalebox{0.92}{\input{figures/fig_topk.tex}}
+}{Lịch sử $H$ được tách thành hai luồng ứng viên (theo khái niệm và theo recency), hợp nhất và khử trùng lặp thành tập $U$ rồi chấm điểm bằng hàm bốn tín hiệu. Tập ứng viên sau đó được sắp xếp và cắt theo hai ràng buộc đồng thời: $K = 5$ bằng chứng và $\le 1200$ token, cho ra đầu ra $E$.}
+
+\noindent Hình~\ref{fig:topk} cho thấy toàn bộ pipeline Top-$K$ từ đầu vào $H$ (lịch sử tương tác) đến đầu ra $E$ (tập bằng chứng). Hai luồng ứng viên — \textit{relevant by concept} và \textit{recency last 5} — đảm bảo tín hiệu khái niệm và recency đều có mặt trước khi chấm điểm, kể cả khi một trong hai luồng trả về rỗng. Bước \textit{union + dedupe} cũng chính là chỗ hai tín hiệu đầu vào còn lại ($E$ đúng sai, $S$ từ vựng) được tính, bởi điểm tổng hợp cần đủ bốn tín hiệu cho từng ứng viên. Hai ràng buộc $K$ và budget token được áp dụng đồng thời ở bước cuối để đảm bảo $E$ vừa đủ nhỏ vừa không vượt ngân sách prompt.
+
+\subsection{Bộ phát hiện mẫu lỗi theo thời gian}
+
+Bộ phát hiện mẫu lỗi đọc chuỗi đúng sai của người học trên một khái niệm như một \emph{chuỗi quá khứ}, không phải các quan sát rời rạc. Nó tính năm chỉ số:
+
+\begin{enumerate}
+\item Áp lực lỗi gần đây $P_{\textsf{rec}}$: tỷ lệ lỗi có trọng số theo suy giảm mũ theo tuổi quan sát.
+\item Độ dai dẳng $S_{\textsf{pers}}$: kết hợp tỷ lệ chuỗi lỗi dài nhất với $P_{\textsf{rec}}$.
+\item Độ hồi phục $S_{\textsf{rec}}$: kết hợp tỷ lệ chuyển từ sai sang đúng với độ dài chuỗi đúng gần nhất.
+\item Tỷ lệ đảo chuẩn hoá $S_{\textsf{inst}}$: tần suất đảo trạng thái trong chuỗi.
+\item Rủi ro mất khả năng nhớ $R_{\textsf{ret}}$: dựa trên mô hình Ebbinghaus.
+\end{enumerate}
+
+Từ năm chỉ số trên, bộ phát hiện gán nhãn mẫu lỗi theo thứ tự ưu tiên: \textsf{unstable} nếu $S_{\textsf{inst}} \ge 0{,}65$, \textsf{persistent} nếu $S_{\textsf{pers}} \ge 0{,}60$ và $P_{\textsf{rec}} \ge 0{,}60$, \textsf{recovering} nếu $S_{\textsf{rec}} \ge 0{,}55$ và $S_{\textsf{rec}} > S_{\textsf{pers}}$, và \textsf{stable} trong các trường hợp còn lại.
+
+Điểm mới quan trọng ở đây là việc \emph{phát hiện và sửa một lỗi định nghĩa} trong quá trình thực nghiệm: chỉ số bất ổn định ban đầu dùng entropy chuẩn hoá của bốn sự kiện chuyển, nhưng chỉ số này đo độ đều của phân bố chứ không đo tần suất đảo, dẫn đến chuỗi khối bị gán nhãn dao động sai. Sinh viên đã thay bằng tỷ lệ đảo chuẩn hoá và định lượng hiệu quả thay đổi.
+
+\FigureWithCaption[temporal]{Sơ đồ trạng thái đầy đủ bốn mẫu lỗi theo thời gian}{
+    \input{figures/fig_temporal.tex}
+}{Bốn mẫu lỗi cùng bốn chuyển trạng thái với điều kiện canh gác: \textit{persistent} $\to$ \textit{recovering} khi có đúng mới; \textit{recovering} $\to$ \textit{stable} khi chuỗi đúng đạt ngưỡng $w$; \textit{stable} $\to$ \textit{unstable} khi có sai mới; \textit{unstable} $\to$ \textit{persistent} khi có $\ge 3$ sai. Hai chuỗi ví dụ minh hoạ đặc trưng của từng mẫu.}
+
+\noindent Hình~\ref{fig:temporal} là phiên bản đầy đủ hơn của Hình~\ref{fig:motivation-temporal} trong Mục I, có bổ sung hai chuỗi nhị phân ví dụ và chú thích ký hiệu $w$ (số quan sát tối thiểu). Sơ đồ này chính là máy trạng thái mà bộ chẩn đoán duyệt qua khi xử lý một khái niệm, dù thứ tự ưu tiên nhãn cuối cùng vẫn do năm chỉ số định lượng quyết định. Việc mô tả cả bốn chuyển trạng thái cùng điều kiện canh gác giúp người đọc kiểm tra tính hợp lý của ngưỡng bằng tay, trước khi tin vào kết quả tự động ở Mục V.
+
+\subsection{Bảng ánh xạ chẩn đoán sang hành động dạy}
+
+Bảng~\ref{tab:action-rules} là bảng quy tắc xác định ánh xạ chẩn đoán sang một trong sáu hành động dạy. Bảng này được thiết kế thủ công, có thứ tự ưu tiên, và hoàn toàn tái lập được.
+
+\TableWithCaption[action-rules]{Một số quy tắc chính ánh xạ chẩn đoán sang hành động dạy}{Sáu hành động \emph{introduce}, \emph{explain}, \emph{scaffold}, \emph{practice}, \emph{review}, \emph{exam} được chọn theo thứ tự ưu tiên từ trên xuống.}{
+\begin{tabular}{@{}p{4.5cm}p{3.2cm}p{6.0cm}@{}}
+\toprule
+\textbf{Điều kiện chẩn đoán} & \textbf{Hành động} & \textbf{Ghi chú} \\
+\midrule
+chưa có tương tác nào & \emph{introduce} & giới thiệu khái niệm mới \\
+mức thành thạo thấp & \emph{explain} & giải thích lại có hướng dẫn \\
+thiếu khái niệm tiên quyết & \emph{scaffold} & quay lại khái niệm nền \\
+mức thành thạo trung bình & \emph{practice} & luyện tập có định hướng \\
+mức thành thạo cao & \emph{review} & ôn tập trước khi tiếp tục \\
+vượt trội & \emph{exam} & mở rộng sang mức khó cao hơn \\
+\bottomrule
+\end{tabular}
+}
+
+\noindent Bảng~\ref{tab:action-rules} liệt kê sáu quy tắc chính theo thứ tự ưu tiên từ trên xuống: nếu người học chưa có tương tác nào, hệ thống ưu tiên \emph{introduce}; nếu mức thành thạo thấp thì \emph{explain}; nếu thiếu khái niệm tiên quyết thì \emph{scaffold}; với mức trung bình là \emph{practice}, mức cao là \emph{review}, và vượt trội là \emph{exam}. Bảng này là phần cốt lõi của tầng B.3, được cài đặt cứng trong \texttt{alof/action.py} và có thể chỉnh sửa mà không ảnh hưởng đến ba tầng còn lại.
+
+Hình~\ref{fig:action-table} trình bày bảng ánh xạ tổng thể giữa các trạng thái chẩn đoán và sáu kiểu hành động.
+
+\FigureWithCaption[action-table]{Bảng ánh xạ hai chiều giữa mẫu lỗi, mức thành thạo và hành động dạy}{
+    \input{figures/fig_action_table.tex}
+}{Bốn mẫu lỗi (hàng) và ba mức thành thạo (cột) ánh xạ sang sáu kiểu hành động dạy (mỗi ô liệt kê kiểu hành động và chiến lược diễn đạt). Tổng cộng mười hai tổ hợp, trong đó các ô in đậm nền hồng là tổ hợp được khuyến nghị mặc định cho cấu hình E.}
+
+\noindent Hình~\ref{fig:action-table} mở rộng Bảng~\ref{tab:action-rules} thành dạng ma trận, giúp đọc nhanh ánh xạ từ cặp (mẫu lỗi, mức thành thạo) sang hành động. Chẳng hạn, \textit{persistent} kết hợp \textit{intermediate} ánh xạ sang \emph{scaffold} (cải tổ từ khái niệm nền), còn \textit{stable} kết hợp \textit{advanced} ánh xạ sang \emph{challenge}. Mười hai ô trong bảng tương ứng với mười hai tổ hợp khả thi; trong thực nghiệm, năm tổ hợp in đậm nền hồng là các tổ hợp thường xuất hiện nhất trên chuẩn ALOF.
+
+\subsection{Phân tầng trách nhiệm}
+
+Để làm rõ quyết định nào thuộc tầng nào, sinh viên lập bảng phân tầng sau:
+
+\TableWithCaption[layer-tasks]{Phân tầng trách nhiệm: mỗi tầng B.1--B.3 giải quyết một vấn đề nghiên cứu cụ thể, trong khi tầng B.4 chỉ thực thi quyết định đã có}{Mỗi tầng B.1--B.3 giải quyết một vấn đề nghiên cứu cụ thể, trong khi tầng B.4 chỉ thực thi quyết định đã có chứ không tham gia vào hai vấn đề nghiên cứu chính.}{
+\begin{tabular}{@{}p{4.0cm}p{6.5cm}p{3.2cm}@{}}
+\toprule
+\textbf{Tầng} & \textbf{Quyết định} & \textbf{Vấn đề giải quyết} \\
+\midrule
+B.1 Truy xuất bằng chứng & Bằng chứng nào cần đưa vào ngữ cảnh & VĐ1 \\
+B.2 Chẩn đoán tri thức & Người học yếu ở khái niệm nào, theo mẫu nào & VĐ2 \\
+B.3 Hành động dạy & Nên dạy theo cách nào, độ khó nào & VĐ2 \\
+\midrule
+B.4 Sinh phản hồi & Diễn đạt hành động đã chốt & Không thuộc hai vấn đề \\
+\bottomrule
+\end{tabular}
+}
+
+\noindent Bảng~\ref{tab:layer-tasks} cho thấy ranh giới giữa hai vấn đề nghiên cứu: VĐ1 (truy xuất) thuộc về tầng B.1, còn VĐ2 (chẩn đoán và lựa chọn hành động) thuộc về hai tầng B.2 và B.3. Tầng B.4 không thuộc hai vấn đề nào vì nó chỉ diễn đạt quyết định đã chốt. Sự tách bạch này cho phép đánh giá độc lập: thay đổi trọng số ở B.1 chỉ ảnh hưởng đến kết quả VĐ1, còn thay đổi ngưỡng ở B.2 chỉ ảnh hưởng đến VĐ2, không có hiệu ứng chéo. Đây chính là ý nghĩa thực tiễn của ranh giới \emph{quyết định / sinh} mà Mục I.1 đã nêu.
+
+\subsection{Xác suất lỗi kế tiếp}
+
+Bộ phát hiện ước lượng xác suất người học sai ở lượt tiếp theo, theo mô hình chuyển trạng thái bậc nhất có làm trơn Laplace:
+
+\begin{equation}
+P_{\textsf{next,error}} = \mathbb{1}[\text{cuối sai}] \cdot \frac{N_{WW} + \alpha}{N_{WW} + N_{WC} + 2\alpha} + \mathbb{1}[\text{cuối đúng}] \cdot \frac{N_{CW} + \alpha}{N_{CW} + N_{CC} + 2\alpha}
+\end{equation}
+
+trong đó $\alpha = 1$ là tham số làm trơn. Tham số này đảm bảo rằng một chuỗi ngắn không tạo ra xác suất 0 hoặc 1 tuyệt đối, qua đó giữ được tín hiệu ổn định cho bước tiếp theo.
+
+\subsection{Điểm ưu tiên khái niệm}
+
+Với mỗi khái niệm $c$ trong truy vấn, hệ thống tính điểm ưu tiên tổng hợp nhiều tín hiệu:
+
+\begin{equation}
+\begin{aligned}
+P_c ={}& \bigl(0{,}18 \cdot \mathrm{gap}_{\textsf{mast}} + 0{,}13 \cdot \mathrm{gap}_{\textsf{acc}} + 0{,}16 \cdot S_{\textsf{pers}} + 0{,}10 \cdot S_{\textsf{inst}} \\
+& + 0{,}13 \cdot R_{\textsf{ret}} + 0{,}12 \cdot P_{\textsf{next}} + 0{,}10 \cdot \mathbb{1}[\textsf{thiếu hụt}] + 0{,}08 \cdot (1 - S_{\textsf{rec}})\bigr) \\
+& \cdot (0{,}5 + 0{,}5 \cdot \text{conf})
+\end{aligned}
+\end{equation}
+
+trong đó $\mathrm{gap}_{\textsf{mast}} = 1 - \mathrm{mastery}(c)$ và $\mathrm{gap}_{\textsf{acc}} = 1 - \hat{a}$. Hệ số nhân ở cuối thể hiện giảm nhẹ ảnh hưởng của ước lượng thiếu quan sát. Ba tín hiệu thời gian ($S_{\textsf{pers}}$, $R_{\textsf{ret}}$, $P_{\textsf{next}}$) cộng lại chiếm tỷ trọng lớn hơn tín hiệu thời gian ở tầng truy xuất, cho thấy thời gian đóng vai trò lớn hơn ở tầng chẩn đoán so với tầng truy xuất.
+
+\section{Liên hệ và so sánh với các cách đã có}
+
+So với các hệ thống theo dõi kiến thức truyền thống như BKT~\cite{corbett1995knowledge} và DKT~\cite{piech2015deep}, ALOF khác ở chỗ \emph{không cần huấn luyện} và trả về tập bằng chứng cụ thể thay vì xác suất. So với RAG~\cite{lewis2020retrieval}, ALOF sử dụng \emph{bốn tín hiệu} thay vì chỉ tương đồng ngữ nghĩa, nên có thể khai thác tín hiệu khái niệm và đúng sai. So với gia sư LLM một lượt, ALOF có \emph{ba tầng xác định} đặt trước tầng sinh, nên chẩn đoán là đầu ra có cấu trúc thay vì nhận định văn bản.
+
+Điểm khác biệt quan trọng nhất so với tất cả các cách đã có là ranh giới giữa quyết định và sinh: ALOF tách hoàn toàn hai phần này, trong khi các hệ thống trước đây thường để mô hình ngôn ngữ tham gia vào quyết định.
+
+Bảng~\ref{tab:related-compare} đặt ALOF cạnh sáu hướng nghiên cứu và hệ thống đã có trên sáu khía cạnh của bài toán. Quy ước: $\bullet$ là hỗ trợ rõ ràng, $\circ$ là hỗ trợ hạn chế, $\times$ là không hỗ trợ.
+
+\TableWithCaption[related-compare]{So sánh định tính ALOF với sáu hướng nghiên cứu liên quan trên sáu khía cạnh}{ALOF là hàng duy nhất đạt $\bullet$ trên cả sáu cột.}{
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Hướng} & \textbf{Lịch sử} & \textbf{Khái niệm} & \textbf{Đúng sai} & \textbf{Thời gian} & \textbf{Truy xuất} & \textbf{Chẩn đoán} \\
+\midrule
+BKT~\cite{corbett1995knowledge}
+  & $\bullet$ & $\circ$ & $\bullet$ & $\times$ & $\times$ & $\circ$ \\
+DKT, AKT~\cite{piech2015deep, ghosh2020context}
+  & $\bullet$ & $\bullet$ & $\bullet$ & $\circ$ & $\times$ & $\times$ \\
+KT có quên~\cite{im2023folibi, wang2024cpf}
+  & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\times$ & $\times$ \\
+Cognitive Tutor, AutoTutor~\cite{anderson1995cognitive, graesser2004autotutor}
+  & $\bullet$ & $\bullet$ & $\bullet$ & $\times$ & $\times$ & $\bullet$ \\
+RAG~\cite{lewis2020retrieval, gao2023ragsurvey}
+  & $\times$ & $\times$ & $\times$ & $\times$ & $\bullet$ & $\times$ \\
+Gia sư LLM~\cite{li2024tutorllm, wang2024tutor}
+  & $\bullet$ & $\circ$ & $\circ$ & $\circ$ & $\bullet$ & $\times$ \\
+\midrule
+\textbf{ALOF (đề xuất)}
+  & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+\bottomrule
+\end{tabular}
+}
+
+\noindent Bảng~\ref{tab:related-compare} cho thấy ALOF là hàng duy nhất trong bảng đạt $\bullet$ trên cả sáu cột. Đặc biệt, ALOF là hệ thống duy nhất vừa có truy xuất bằng chứng có cấu trúc (cột \textbf{Truy xuất}), vừa có chẩn đoán có cấu trúc (cột \textbf{Chẩn đoán}). Các hệ gia sư LLM chỉ truy xuất theo ngữ nghĩa văn bản và để chẩn đoán do mô hình sinh tự do, trong khi các hệ theo dõi kiến thức có chẩn đoán tốt nhưng không có tầng truy xuất bằng chứng. Khoảng trống ở góc phải dưới của bảng chính là vùng mà ALOF lấp đầy.

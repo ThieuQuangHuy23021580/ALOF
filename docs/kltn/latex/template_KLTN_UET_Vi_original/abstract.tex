@@ -1,0 +1,12 @@
+\chapter*{Tóm tắt}
+%\addcontentsline{toc}{chapter}{Tóm tắt}
+\changefontsizes[16pt]{13pt}
+
+Khóa luận này tập trung giải quyết bài toán xây dựng đồ thị tri thức cho lĩnh vực y học cổ truyền, một miền dữ liệu đặc thù nhưng hiện còn thiếu vắng các nguồn tài nguyên số hóa để phục vụ cho các ứng dụng trí tuệ nhân tạo.
+Đóng góp chính của khóa luận là đề xuất kiến trúc \textbf{VieKGMed}. Đây là quy trình xây dựng đồ thị tri thức được thực hiện qua hai giai đoạn chặt chẽ. Đầu tiên, hệ thống khai thác khả năng đọc hiểu của mô hình ngôn ngữ lớn để tự động phân tích văn bản thổ, bóc tách thực thể và chuyển đổi chúng về dạng dữ liệu có cấu trúc đã được chuẩn hóa. Sau đó, từ chính nguồn dữ liệu sạch này, hệ thống mới tiến hành khởi tạo các node và liên kết để hình thành nên đồ thị tri thức hoàn chỉnh. Cách tiếp cận này giúp kiểm soát tốt chất lượng dữ liệu đầu vào và đảm bảo tính nhất quán cho đồ thị tri thức.
+Bên cạnh phương pháp luận, khóa luận cũng xây dựng và đóng góp bộ dữ liệu \textbf{VieMedQA}, bao gồm tập hợp các câu hỏi được phân loại từ \textbf{đơn bước (1-hop) đến đa bước (2-hop)}, nhằm phục vụ cho việc đánh giá khả năng truy xuất và suy luận của mô hình khi áp dụng đồ thị tri thức. Cuối cùng, để kiểm chứng hiệu quả của kiến trúc VieKGMed và chất lượng bộ dữ liệu, phương pháp đã xây dựng một hệ thống hỏi đáp minh họa. Kết quả thực nghiệm chứng minh tính ưu việt vượt trội của phương pháp đề xuất so với mô hình Baseline RAG. Cụ thể, hệ thống đạt chỉ số \textbf{Hit Rate@1 là 92.14\%} và \textbf{MRR là 0.936}, cải thiện đáng kể so với mức 21.12\% và 0.264 của mô hình cơ sở. Về chất lượng sinh câu trả lời, phương pháp đề xuất đạt hiệu số thắng lên tới \textbf{+81.7\%} cho các câu hỏi đơn bước và duy trì mức \textbf{+25.8\%} đối với các tác vụ suy luận phức tạp. Những số liệu này khẳng định tính khả thi và độ tin cậy cao của hệ thống khi áp dụng vào thực tiễn hỗ trợ tra cứu và chẩn đoán.
+
+\vspace{-0.5cm}
+\begin{flushleft}
+  \textit{\textbf{Từ khóa:} y học cổ truyền, đồ thị tri thức, hệ thống hỏi đáp, mô hình ngôn ngữ lớn.  }
+\end{flushleft}

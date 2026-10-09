@@ -1,0 +1,14 @@
+\chapter{Kết luận}\label{chap:conclusion}
+Khóa luận đã giải quyết thành công bài toán số hóa và khai thác tri thức y học cổ truyền Việt Nam thông qua kiến trúc VieKGMed, khắc phục các hạn chế về dữ liệu và ngữ cảnh của các phương pháp cũ. 
+Cụ thể, đóng góp của nghiên cứu được thể hiện qua ba kết quả chính. 
+Thứ nhất, phương pháp đã xây dựng quy trình trích xuất thực thể từ tài liệu y học cổ truyền để tạo lập đồ thị tri thức chuẩn hóa, thay vì phụ thuộc vào dữ liệu dịch thuật. 
+Thứ hai, bộ dữ liệu VieMedQA được phát triển và chuẩn hóa bao gồm các phân loại từ câu hỏi đơn bước đến suy luận đa bước, phục vụ hiệu quả cho việc đánh giá năng lực mô hình. 
+Thứ ba, hệ thống hỏi đáp tích hợp kỹ thuật GraphRAG đã được hiện thực hóa thành công, cho phép truy xuất thông tin chính xác và giảm thiểu hiện tượng ảo giác trong tư vấn y học cổ truyền.
+
+\noindent Các kết quả thực nghiệm đã chứng minh tính ưu việt vượt trội của phương pháp đề xuất. Cụ thể, GraphRAG đạt tỷ lệ Hit Rate@1 lên tới 92.14\% và chỉ số MRR đạt 0.936, vượt xa mức 21.12\% và 0.264 của Baseline RAG truyền thống. Về chất lượng câu trả lời, hệ thống đạt hiệu số thắng áp đảo +81.7\% cho các câu hỏi đơn bước và duy trì mức cải thiện +25.8\% ở các tác vụ suy luận phức tạp. Những số liệu này khẳng định tính khả thi và độ tin cậy cao của hệ thống trong thực tiễn.
+
+\noindent Tuy nhiên, phương pháp đề xuất vẫn tồn tại một số hạn chế nhất định về quy trình xử lý dữ liệu và phạm vi ứng dụng cần được khắc phục. 
+Nghiên cứu kế tiếp sẽ tập trung giải quyết các vấn đề này theo ba hướng phát triển chính. 
+Thứ nhất, quy trình trích xuất sẽ được tối ưu hóa thông qua việc tinh chỉnh tham số kích thước phân đoạn văn bản và kiểm soát mô hình để đảm bảo tính toàn vẹn thông tin. 
+Thứ hai, phạm vi nguồn dữ liệu sẽ được mở rộng sang các tài liệu phi cấu trúc phức tạp hơn thông qua việc tích hợp các mô-đun nhận dạng quang học (OCR) và xử lý bố cục chuyên sâu. 
+Thứ ba, các mô hình ngôn ngữ chuyên biệt sẽ được thực hiện tinh chỉnh (fine-tuning) trên tập dữ liệu gán nhãn thủ công nhằm nâng cao độ hiểu biết ngữ nghĩa nội tại cho miền dữ liệu y học cổ~truyền.

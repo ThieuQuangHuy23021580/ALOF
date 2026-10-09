@@ -1,0 +1,77 @@
+% Figure 2.1 — Case adaptive_st_068 timeline
+
+\centering
+\begin{tikzpicture}[
+  font=\sffamily,
+  tick/.style={
+    rectangle, draw=alofdark, thick,
+    minimum width=1.0cm, minimum height=0.7cm,
+    align=center,
+    fill=aloflight,
+    font=\scriptsize
+  },
+  tighthl/.style={
+    rectangle, draw=alofdark, very thick,
+    minimum width=1.0cm, minimum height=0.7cm,
+    align=center,
+    fill=alofaccent!35,
+    font=\scriptsize\bfseries
+  },
+  gap/.style={
+    rectangle, draw=alofdark, dashed,
+    minimum width=0.5cm, minimum height=0.5cm,
+    align=center,
+    font=\scriptsize,
+    fill=white
+  },
+  arr/.style={-{Latex[length=2mm,width=1.8mm]}, thick, alofaccent}
+]
+
+% Timeline axis
+\draw[alofdark, very thick, -{Latex[length=2mm,width=1.8mm]}]
+  (-0.5, 0) -- (12.5, 0)
+  node[right, font=\scriptsize] {time};
+
+% Markers
+\foreach \x/\lbl in
+  {0/h1, 1.5/h2, 3/h3, 4.5/h4, 6/h5, 7.5/h6, 9/h7, 10.5/h8}
+  \node[tick] at (\x, 0) {\lbl};
+
+% Highlight competing pair
+\node[tighthl] at (10.5, 0) {h8};
+\node[tighthl] at (10.5, 1.3) {score 5.81};
+
+% Show h7 with the winning score
+\node[tighthl] at (9, 0) {h7};
+\node[tighthl] at (9, 1.3) {score 5.90};
+
+% Draw bracket for K=5 selection
+\draw[alofaccent, very thick, decorate,
+  decoration={mirror, brace, amplitude=5pt}]
+  (10.7, -1.0) -- (8.8, -1.0)
+  node[midway, below=8pt, font=\scriptsize\bfseries]
+  {Top-K=5};
+
+% Recency window visualization
+\draw[alofmuted, thick, decorate,
+  decoration={brace, amplitude=4pt}]
+  (10.7, -0.6) -- (9.3, -0.6)
+  node[midway, below=2pt, font=\scriptsize, alofmuted]
+  {recency-only: h8 thắng};
+
+% Concept signal visualization
+\draw[alofdark, thick, decorate,
+  decoration={brace, amplitude=4pt, mirror}]
+  (8.7, 0.6) -- (10.3, 0.6)
+  node[midway, above=2pt, font=\scriptsize, alofmuted]
+  {concept: h7 thắng};
+
+% Legend
+\node[font=\scriptsize, alofmuted, align=left] at (4, -1.6)
+  {$h_i$: tương tác thứ $i$ theo thời gian\\[-1pt]
+   $h7, h8$: cạnh tranh nhau ở vị trí thứ 5\\[-1pt]
+   Điểm 5.90 vs 5.81 (BENCHMARK\_REPORT.md)};
+
+\end{tikzpicture}
+
+

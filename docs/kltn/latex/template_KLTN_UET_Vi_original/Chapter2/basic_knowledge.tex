@@ -1,0 +1,50 @@
+\chapter{Kiến thức nền tảng}\label{chap:background}
+
+\section{Mô hình ngôn ngữ lớn}
+Mô hình ngôn ngữ lớn (Large Language Models - LLM) \cite{zhao2025surveylargelanguagemodels} là một bước tiến đột phá trong lĩnh vực xử lý ngôn ngữ tự nhiên, đại diện cho các mạng nơ-ron nhân tạo có khả năng hiểu, tổng hợp và sinh văn bản với độ trôi chảy gần như con người. Khác với các mô hình ngôn ngữ truyền thống như RNN gặp khó khăn trong việc ghi nhớ và liên kết các thông tin ngữ cảnh ở khoảng cách xa, LLM được xây dựng dựa trên kiến trúc \textit{transformer} với cơ chế \textit{Self-Attention} \cite{vaswani2023attentionneed}, cho phép mô hình xử lý song song toàn bộ chuỗi đầu vào và nắm bắt các mối quan hệ ngữ nghĩa phức tạp trong văn bản dài.
+
+\noindent Về cơ bản thì LLM hoạt động bằng cách học từ một kho dữ liệu văn bản khổng lồ. Trong giai đoạn đầu tiền huấn luyện, mô hình sẽ tập làm quen với ngôn ngữ thông qua việc đoán từ tiếp theo hoặc điền vào chỗ trống trong câu. Nhờ đó, nó nắm bắt được ngữ pháp, kiến thức xã hội và cả tư duy logic. Sau khi đã có nền tảng này, mô hình sẽ được dạy chuyên sâu thêm trên các tập dữ liệu nhỏ hơn để thành thạo những nhiệm vụ cụ thể, ví dụ như tư vấn y tế hay tóm tắt văn bản.
+
+\noindent Sự ưu việt của LLM nằm ở khả năng \textit{transfer learning} và thực hiện các tác vụ mà không cần \textit{zero-shot} hoặc chỉ cần rất ít ví dụ mẫu (few-shot). Tuy nhiên, rào cản lớn nhất của công nghệ này là hiện tượng "ảo giác"\, là khi mô hình tự tin sinh ra các thông tin sai lệch không có trong thực tế. Ngoài ra, do kiến thức của mô hình bị đóng băng tại thời điểm huấn luyện, LLM không có khả năng cập nhật các thông tin mới theo thời gian thực, đặt ra thách thức lớn khi ứng dụng trong các lĩnh vực đòi hỏi tính chính xác cao như y học.
+
+\section{Cơ sở lý thuyết về Retrieval-Augmented Generation}
+
+Mô hình Retrieval-Augmented Generation (RAG) được Lewis và cộng sự đề xuất \cite{lewis2021retrievalaugmentedgenerationknowledgeintensivenlp}, là một kiến trúc kết hợp giữa mô hình truy xuất (Retriever) và mô hình sinh (Generator) nhằm giải quyết vấn đề thiếu hụt tri thức và ảo giác trong các mô hình ngôn ngữ lớn. Về mặt toán học, RAG mô hình hóa xác suất sinh ra chuỗi văn bản đích $Y$ dựa trên đầu vào $X$ thông qua việc lấy mẫu từ các tài liệu tiềm năng $Z$ trong kho tri thức.
+
+\noindent Quy trình truy xuất đóng vai trò then chốt trong kiến trúc này, thường được thực hiện thông qua kỹ thuật Dense Vector Retrieval. Giả sử $E_q(\cdot)$ và $E_d(\cdot)$ lần lượt là các hàm mã hóa (Encoder) cho câu truy vấn $q$ và văn bản tài liệu $d$ để chuyển đổi chúng vào một không gian vector $d$-chiều $\mathbb{R}^d$. Khi đó, biểu diễn vector của truy vấn và tài liệu được xác định như sau:
+\begin{equation}
+    \mathbf{v}_q = E_q(q), \quad \mathbf{v}_d = E_d(d)
+\end{equation}
+
+\noindent Để xác định mức độ liên quan ngữ nghĩa giữa truy vấn và tài liệu, hệ thống sử dụng các độ đo khoảng cách trong không gian vector. Phổ biến nhất là độ tương đồng Cosine, đo lường góc giữa hai vector thay vì độ lớn của chúng. Điểm số tương đồng $S(q, d)$ được tính toán theo công thức:
+
+\begin{equation}
+    S(q, d) = \cos(\theta) = \frac{\mathbf{v}_q \cdot \mathbf{v}_d}{\|\mathbf{v}_q\| \|\mathbf{v}_d\|} = \frac{\sum_{i=1}^{n} v_{q,i} v_{d,i}}{\sqrt{\sum_{i=1}^{n} v_{q,i}^2} \sqrt{\sum_{i=1}^{n} v_{d,i}^2}}
+\end{equation}
+
+\noindent Trong đó, $\|\cdot\|$ biểu thị chuẩn Euclid (L2 norm) của vector. Dựa trên điểm số này, hệ thống sẽ trích xuất top-$k$ tài liệu có điểm tương đồng cao nhất $\mathcal{Z} = \{z_1, z_2, ..., z_k\}$ để làm ngữ cảnh bổ sung.
+
+\noindent Khác với các phương pháp tìm kiếm từ khóa truyền thống như BM25, phương pháp này cho phép nắm bắt các mối quan hệ ngữ nghĩa sâu, giải quyết bài toán bất đồng nhất về từ vựng giữa câu hỏi và tài liệu nguồn.
+
+\section{Đồ thị tri thức}
+
+Trong phạm vi khóa luận này, thay vì sử dụng các cấu trúc bảng hàng-cột truyền thống vốn rất cứng nhắc, phương pháp lựa chọn tiếp cận bài toán bằng đồ thị tri thức hay Knowledge Graph \cite{Hogan_2021}. Về bản chất, đây là một nỗ lực nhằm dạy cho máy tính cách tổ chức dữ liệu giống như bộ não con người, không phải là những dữ liệu rời rạc nằm trong các ô excel, mà là một mạng lưới các khái niệm liên kết chặt chẽ với nhau.
+
+\noindent Cấu trúc của một đồ thị tri thức thực ra rất đơn giản, nó được xây dựng từ hàng triệu \textit{triples} mang cấu trúc ngữ pháp cơ bản: \textit{Chủ ngữ} - \textit{Động từ} - \textit{Vị ngữ}. Ví dụ, thay vì lưu một dòng dữ liệu vô hồn, hệ thống sẽ lưu một mệnh đề có nghĩa như: \textit{Gừng}, \textit{chữa trị}, \textit{Cảm lạnh}. Khi hàng triệu mệnh đề như vậy được kết nối lại, chúng ta không chỉ có một kho dữ liệu, mà có một ``tấm bản đồ'' tri thức khổng lồ, nơi các thực thể được nối liền với nhau bởi các mối quan hệ định nghĩa rõ ràng.
+
+\noindent Sức mạnh thực sự khiến đồ thị tri thức trở nên khác biệt so với các cơ sở dữ liệu truyền thống nằm ở khả năng \textbf{suy luận}. Thay vì chỉ đơn thuần là nơi lưu trữ và trả lại đúng những dữ liệu đã được nạp vào, đồ thị tri thức hoạt động như một hệ thống tư duy có khả năng tự sản sinh tri thức mới. Dựa trên tính chất bắc cầu của các mối quan hệ, hệ thống có thể tự động kết nối các dữ liệu rời rạc để tìm ra những mối liên kết tiềm ẩn mà người thiết kế chưa từng khai báo trực tiếp. Khả năng này biến kho dữ liệu thô thành một mạng lưới thông tin sống động, cho phép máy tính không chỉ ``nhớ'' mà còn thực sự ``hiểu'' được ngữ cảnh và mối liên hệ sâu sắc giữa các đối tượng dữ liệu.
+
+\section{Phương pháp GraphRAG}
+
+Nếu RAG truyền thống là việc tìm kiếm các mảnh ghép rời rạc dựa trên sự tương đồng về mặt câu chữ, thì GraphRAG ({Graph-based Retrieval Augmented Generation) \cite{edge2025localglobalgraphrag, han2025retrievalaugmentedgenerationgraphsgraphrag} là bước tiến giúp hệ thống nhìn thấy bức tranh toàn cảnh thông qua các mối liên kết. Trong phương pháp này, dữ liệu văn bản phi cấu trúc được thay thế hoặc bổ trợ bởi cấu trúc đồ thị tri thức, cho phép thuật toán không chỉ tìm thấy dữ liệu mà còn hiểu được vị trí và vai trò của dữ liệu đó trong mạng lưới thông tin chung.
+
+\noindent Cơ chế hoạt động cốt lõi tạo nên sức mạnh của GraphRAG nằm ở khả năng \textbf{duyệt đồ thị}. Khi nhận được một câu hỏi, thay vì chỉ dừng lại ở việc tìm ra các thực thể được nhắc tên, hệ thống sẽ thực hiện cơ chế lan truyền sang các node lân cận để thu thập thêm ngữ cảnh. Điều này mở ra khả năng \textbf{suy luận đa bước} vô cùng quan trọng: để trả lời một câu hỏi phức tạp, hệ thống có thể tự động dẫn hướng từ điểm A, đi qua node trung gian B để tìm đến đích C. Đây là điều mà các phương pháp tìm kiếm văn bản thuần túy thường thất bại, do các mối liên kết logic thường bị đứt gãy khi văn bản bị cắt nhỏ thành các đoạn.
+
+\noindent Giá trị lớn nhất mà sự kết hợp này mang lại là khả năng \textbf{nắm bắt ngữ cảnh}. Hệ thống không chỉ trả về thông tin chính xác mà còn cung cấp được các tri thức bao quanh, giúp câu trả lời trở nên đầy đủ và có chiều sâu hơn. Tuy nhiên, sự ưu việt này đi kèm với một sự đánh đổi về mặt tài nguyên. Việc phải duyệt qua các đồ thị quy mô lớn với hàng triệu node và cạnh trong thời gian thực đòi hỏi năng lực tính toán mạnh mẽ và các thuật toán tối ưu hóa chuyên sâu, dẫn đến độ trễ xử lý thường cao hơn so với các phương pháp truy xuất vector đơn giản.
+
+\section{Cơ sở dữ liệu đồ thị Neo4j}
+
+Để giải quyết bài toán lưu trữ và quản lý đồ thị tri thức, khóa luận lựa chọn sử dụng Neo4j là một hệ quản trị cơ sở dữ liệu đồ thị phổ biến nhất hiện nay. Quyết định này không chỉ dựa trên mức độ phổ biến mà xuất phát từ sự phù hợp tuyệt đối của kiến trúc \textit{Native Graph Storage} đối với dữ liệu y học cổ truyền. Khác với các cơ sở dữ liệu quan hệ truyền thống là nơi dữ liệu bị chia cắt vào các bảng rời rạc và phải tốn rất nhiều tài nguyên để liên kết lại bằng phép nối \textit{JOIN}, còn khi truy vấn Neo4j lưu trữ mối quan hệ như một thực thể vật lý gắn liền với dữ liệu. Hãy tưởng tượng thay vì phải tra cứu mục lục để tìm mối liên hệ giữa các trang sách, Neo4j thiết lập sẵn một liên kết trực tiếp giữa chúng. Điều này giúp loại bỏ hoàn toàn gánh nặng tính toán khi hệ thống cần di chuyển liên tục giữa các thực thể thuốc, bệnh và triệu chứng.
+
+\noindent Về mặt vận hành, tốc độ truy vấn vượt trội của Neo4j đến từ cơ chế \textit{Index-free Adjacency}. Mỗi node trong cơ sở dữ liệu đều nắm giữ trực tiếp địa chỉ bộ nhớ của các node hàng xóm. Nhờ đó, khi truy vấn có thể duyệt qua hàng triệu mối quan hệ cực nhanh bằng cách nhảy trực tiếp từ node này sang node khác mà không cần mất thời gian tra cứu qua các bảng chỉ mục trung gian. Để tương tác với dữ liệu, khóa luận sử dụng ngôn ngữ truy vấn \textbf{Cypher}. Đây là ngôn ngữ được thiết kế rất trực quan theo dạng \href{https://neo4j.com/docs/cypher-manual/current/introduction/cypher-overview/}{ASCII-art}, mô phỏng lại các kết nối thực tế của các node (ví dụ: \texttt{(Thuốc)-[:CHỮA]->(Bệnh)}), giúp việc biểu diễn và đọc hiểu các câu lệnh truy vấn phức tạp trở nên đơn giản và tự nhiên hơn nhiều so với cú pháp SQL.
+Neo4j mang lại hai lợi thế cốt lõi cho đề tài với hiệu suất ổn định khi xử lý các truy vấn sâu và tính linh hoạt, cho phép dễ dàng điều chỉnh cấu trúc dữ liệu trong quá trình nghiên cứu mà không làm gián đoạn hệ thống.

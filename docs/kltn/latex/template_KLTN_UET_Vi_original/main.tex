@@ -1,0 +1,127 @@
+\documentclass[12pt,a4paper,oneside]{book}
+\usepackage{float}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{mathptmx} 
+\usepackage[scaled=.90]{helvet} 
+\usepackage{courier} 
+\usepackage{amssymb}
+% --- CÁC GÓI KHÁC ---
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{listings}
+\usepackage[bookmarks=true]{hyperref}
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{varwidth}
+\usepackage{float}
+\usepackage{color}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage[numbers]{natbib}
+\usepackage[linesnumbered,lined,ruled,resetcount,algochapter,procnumbered]{algorithm2e}
+\usepackage{svg}
+\usepackage{nomencl}
+\usepackage{scrfontsizes}
+\usepackage{longtable}
+\usepackage{multicol}
+\usepackage[nottoc,notlof,notlot]{tocbibind}
+\usepackage{adjustbox}
+\usepackage{makecell}
+\usepackage{setting/bkthesis} % Giả sử file này bạn có
+\usepackage[toc]{appendix}
+\usepackage{bm}
+\usepackage{dirtytalk}
+\usepackage{slashbox}
+\usepackage{subcaption}
+\usepackage{glossaries}
+\usepackage{array} % đặt ở preamble
+\usepackage{makecell}
+\usepackage[table]{xcolor}   % hỗ trợ tô màu bảng
+\usepackage{colortbl}        % hỗ trợ \rowcolor
+\definecolor{lightgray}{gray}{0.95}
+
+
+
+\setcitestyle{square}
+\counterwithin{figure}{chapter}
+
+\setlength{\parskip}{6pt}
+\usetikzlibrary{calc}
+\setlength{\parindent}{10mm}
+\renewcommand{\baselinestretch}{1.3}
+
+% --- ĐỊNH NGHĨA LẠI TÊN (Việt hóa) ---
+\graphicspath{{images/}}
+\renewcommand{\listalgorithmcfname}{Danh sách thuật toán}
+\renewcommand{\algorithmcfname}{Thuật toán}
+\renewcommand{\nomname}{Danh sách ký hiệu, viết tắt}
+\renewcommand\appendixtocname{Phụ lục}
+\renewcommand{\lstlistingname}{Mã nguồn} % Source -> Mã nguồn
+
+% --- CẤU HÌNH CHƯƠNG (Chapter) ---
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries}
+  {\chaptertitlename\ \thechapter}
+  {0pt}
+  {\LARGE}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+
+% --- BẮT ĐẦU VĂN BẢN ---
+\begin{document}
+
+\pagestyle{plain}
+\frontmatter
+
+% Input các file bìa (Đảm bảo file tồn tại)
+\input{coverpage1}
+\input{coverpage2}
+\input{notions}
+\input{thanks}
+\input{assurance}
+
+\renewcommand{\contentsname}{Mục lục}
+\tableofcontents
+
+\input{abstract}
+\thispagestyle{empty}
+
+\renewcommand{\listfigurename}{Danh sách hình vẽ}
+\listoffigures
+\renewcommand{\listtablename}{Danh sách bảng}
+\listoftables
+
+\input{glossary}
+
+\clearpage
+\mainmatter
+% \changefontsizes[16pt]{13pt} % Tạm tắt nếu gây lỗi font
+\pagestyle{plain}
+\pagenumbering{arabic}
+
+% --- NỘI DUNG CHÍNH ---
+\input{Chapter1/introduction}
+\input{Chapter2/basic_knowledge}
+\input{Chapter3/chapter}
+\input{Retrieval_generation/chapter}
+\input{Chapter4/experiment}
+\input{Related_work/related_work}
+\input{Conclusion/conclusion}
+
+% --- TÀI LIỆU THAM KHẢO ---
+\renewcommand{\bibname}{Danh mục tham khảo}
+{\small
+    \bibliographystyle{unsrt}
+    \bibliography{references}
+}
+
+\newpage
+\input{Appendix/chapter}
+\end{document}

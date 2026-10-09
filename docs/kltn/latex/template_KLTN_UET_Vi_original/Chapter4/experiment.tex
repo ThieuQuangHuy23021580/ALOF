@@ -1,0 +1,371 @@
+\chapter{Thực nghiệm và đánh giá kết quả}
+\label{chap:experiments}
+
+Chương này trình bày chi tiết về quá trình thực nghiệm nhằm kiểm chứng tính hiệu quả và khả năng ứng dụng thực tế của phương pháp đề xuất. Các thí nghiệm được thiết kế chặt chẽ để trả lời ba câu hỏi nghiên cứu trọng tâm:
+
+\begin{itemize}
+    \item \textbf{RQ1 - Hiệu quả truy xuất:} So sánh hiệu năng của phương pháp đề xuất GraphRAG với phương pháp cơ sở baseline RAG trên các thước đo tiêu chuẩn về độ chính xác và độ phủ.
+    \item \textbf{RQ2 - Chất lượng sinh câu trả lời:} So sánh chất lượng câu trả lời của GraphRAG với các mô hình ngôn ngữ lớn.
+    \item \textbf{RQ3 - Hiệu năng và chi phí hệ thống:} Đánh giá về thời gian xử lý và chi phí vận hành của phương pháp đề xuất.
+    \item \textbf{RQ4 - Phân tích lược bỏ thành phần:} Định lượng mức độ đóng góp của từng loại thực thể và quan hệ cốt lõi trong đồ thị tri thức đối với hiệu năng suy luận tổng thể của hệ thống.
+\end{itemize}
+
+\noindent Thực nghiệm được triển khai và đánh giá trên hệ thống với cấu hình phần cứng bao gồm RAM 16GB, CPU AMD Ryzen 5 5600H và GPU NVIDIA GeForce RTX 3050 Ti. Trong khuôn khổ nghiên cứu, mục tiêu của RQ1 là đánh giá mức độ chính xác của bước truy xuất thông tin để chứng minh tính ưu việt của truy vấn đồ thị so với tìm kiếm vector truyền thống. Tiếp nối kết quả đó, RQ2 tập trung kiểm định chất lượng ngữ nghĩa của câu trả lời cuối cùng được sinh ra bởi mô hình, đảm bảo tính trung thực với tri thức y học. Cuối cùng, RQ3 xem xét khía cạnh hiệu quả vận hành thông qua các chỉ số về thời gian phản hồi và chi phí tính toán thực tế.
+
+
+\section{Cấu hình thực nghiệm}
+\label{sec:configuration}
+
+\subsection{Mô hình LLM sử dụng}
+\label{subsec:llm_model}
+
+Để đảm bảo tính tổng quát của phương pháp đề xuất và tối ưu hóa hiệu năng cho từng loại tác vụ chuyên biệt, hệ thống được thiết kế theo hướng module hóa, tích hợp đa dạng các kiến trúc mô hình ngôn ngữ lớn tiên tiến nhất hiện nay. Việc lựa chọn các mô hình này không chỉ dựa trên điểm số benchmark mà còn được cân nhắc kỹ lưỡng dựa trên ba yếu tố cốt lõi: đặc thù kiến trúc, hiệu quả chi phí vận hành và khả năng xử lý ngữ cảnh dài nhằm đáp ứng các yêu cầu khác nhau của bài toán truy vấn và đánh giá.
+
+\noindent Đối với các tác vụ yêu cầu tuân thủ cấu trúc nghiêm ngặt như chuyển đổi ngôn ngữ tự nhiên sang truy vấn đồ thị (Text-to-Cypher), nghiên cứu sử dụng mô hình \textbf{Llama-3.3-70B-Instruct} \cite{llama33}. Đây là mô hình tối ưu cho các tác vụ đa ngôn ngữ với kiến trúc Transformer gồm 70 tỷ tham số, nổi bật với khả năng xử lý cửa sổ ngữ cảnh (\textit{context length}) lên tới 128k token. Đặc điểm này giải quyết triệt để vấn đề giới hạn độ dài khi cần nạp toàn bộ lược đồ đồ thị tri thức và các ví dụ mẫu (Few-shot learning) vào trong một prompt duy nhất. Bên cạnh đó, với chi phí vận hành khoảng 0.44 USD cho 1 triệu token đầu vào và 0.88 USD cho 1 triệu token đầu ra, mô hình đảm bảo sự cân bằng tốt giữa hiệu năng tuân thủ chỉ dẫn và tài nguyên tính toán.
+
+\noindent Trong các thực nghiệm xử lý truy vấn phức tạp và đánh giá chất lượng câu trả lời, hệ thống sử dụng mô hình \textbf{DeepSeek-V3} \cite{deepseekv3} vận hành hoàn toàn ở chế độ \textit{inference} để đảm bảo tính khách quan và tránh hiện tượng quá khớp dữ liệu. DeepSeek-V3 sở hữu kiến trúc \textit{Mixture-of-Experts} (MoE) với tổng cộng 671 tỷ tham số, nhưng chỉ kích hoạt 37 tỷ tham số cho mỗi token nhờ cơ chế định tuyến chuyên gia, giúp tối ưu hóa khả năng suy luận ngữ nghĩa. Hơn nữa, mô hình mang lại lợi thế kinh tế vượt trội với chi phí chỉ khoảng 0.27 USD (đầu vào) và 1.10 USD (đầu ra) cho một triệu token, lượng thấp hơn rất nhiều so với mức 30 USD và 60 USD tương ứng của GPT-4, cho phép mở rộng quy mô đánh giá mà không gặp trở ngại về ngân sách.
+
+\subsection{Các cấu hình so sánh}
+\label{subsec:baselines}
+
+Để kiểm chứng toàn diện hiệu quả của phương pháp đề xuất trên cả hai khía cạnh là khả năng truy xuất và chất lượng sinh văn bản, nghiên cứu thiết lập hệ thống các phương pháp cơ sở tương ứng với từng câu hỏi nghiên cứu. Việc lựa chọn các cấu hình so sánh này được cân nhắc kỹ lưỡng nhằm đảm bảo tính công bằng, khách quan và thể hiện rõ sự đóng góp thực tế của kỹ thuật GraphRAG so với các hướng tiếp cận phổ biến hiện nay.
+
+\noindent Đối với bài toán đánh giá hiệu quả truy xuất thông tin (RQ1), nghiên cứu sử dụng kiến trúc Advanced Hybrid RAG làm mức chuẩn so sánh. Khác với các mô hình RAG sơ khai, phương pháp này khắc phục nhược điểm đứt gãy ngữ nghĩa bằng chiến lược phân mảnh dựa trên cấu trúc trường thông tin (Semantic Chunking), giúp bảo toàn trọn vẹn ngữ cảnh của các bản ghi y học. Quy trình truy xuất được vận hành song song trên hai luồng độc lập: luồng tìm kiếm vector sử dụng các mô hình embedding tối ưu cho tiếng Việt (như \texttt{dangvantuan/vietnamese-embedding} \cite{reimers2019sentence, martin2020camembert, thakur2020augmented}) kết hợp thư viện FAISS \cite{douze2024faiss} để nắm bắt ngữ nghĩa sâu, và luồng tìm kiếm từ khóa sử dụng thuật toán BM25 \cite{chen2023bm25} để đảm bảo khả năng khớp chính xác các thuật ngữ chuyên ngành. Danh sách kết quả từ hai luồng này sau đó được tổng hợp và xếp hạng lại thông qua thuật toán \textit{Reciprocal Rank Fusion (RRF)} với tham số chuẩn $k=60$. Giá trị này được lựa chọn tuân thủ chặt chẽ theo đề xuất thực nghiệm trong nghiên cứu gốc của Cormack \cite{cormack2009reciprocal}. Đây được xem là cấu hình mạnh nhất của phương pháp truy xuất văn bản truyền thống.
+
+\noindent Cụ thể với mỗi bản ghi dữ liệu về dược liệu sẽ được chia nhỏ thành các phần nội dung riêng biệt như: (1) Định danh (Tên gọi, Tên khoa học, Họ); (2) Đặc điểm sinh học (Mô tả hình dáng, Bộ phận dùng); và (3) Dược tính (Công dụng, Cách chữa). Điểm quan trọng là mỗi phần nhỏ này đều được gắn kèm tên dược liệu (Ví dụ thêm cụm \texttt{"Dược liệu: [Tên]"}) ngay bên cạnh. Việc này giúp đảm bảo rằng khi tách riêng ra để tìm kiếm thì phương pháp vẫn xác định chính xác đoạn thông tin đó thuộc về dược liệu nào mà không cần phải xem lại toàn bộ dữ liệu gốc. Cách làm này cũng được áp dụng tương tự đối với các bản ghi về bài~thuốc.
+
+\noindent Đối với bài toán kiểm định chất lượng câu trả lời (RQ2), nghiên cứu thiết lập phương pháp so sánh là Direct Prompting \cite{tang2025exploringdirectinstructionsummarymediated}. Cụ thể, các mô hình ngôn ngữ lớn nền tảng được sử dụng trong nghiên cứu là Llama-3.3-70B và DeepSeek-V3 sẽ thực hiện trả lời câu hỏi mà không có sự hỗ trợ của bất kỳ ngữ cảnh truy xuất bên ngoài nào để đảm bảo tính công bằng khi tiến hành thực nghiệm. 
+
+\subsection{Phương pháp đề xuất} 
+\label{subsec:proposed_method}
+
+Phương pháp được đề xuất trong nghiên cứu là hệ thống hỏi đáp dựa trên đồ thị tri thức sử dụng kỹ thuật \textit{Text-to-Cypher}, thay thế cơ chế tìm kiếm vector xấp xỉ của RAG truyền thống bằng cách ứng dụng phương pháp GraphRAG. Dữ liệu y văn sau khi xử lý được mô hình hóa thành một đồ thị tri thức quy mô lớn và lưu trữ trên hệ thống cơ sở dữ liệu đồ thị Neo4j, bao gồm 23,990 thực thể và 54,847 mối quan hệ xoay quanh các đối tượng cốt lõi như \textit{cây thuốc} và \textit{bài thuốc}. Để vận hành, hệ thống áp dụng kỹ thuật \textit{Schema Injection}, đưa trực tiếp cấu trúc đồ thị tri thức vào ngữ cảnh để hướng dẫn mô hình ngôn ngữ lớn chuyển đổi tự động câu hỏi tự nhiên sang câu lệnh truy vấn Cypher. Ở đây tùy vào từng thực nghiệm thì hệ thống sẽ sử dụng một trong hai mô hình LLM khác nhau là mô hình Llama-3.3-70B-Instruct hoặc Deepseek-V3. Các truy vấn này sau đó được thực thi trực tiếp trên Neo4j để trích xuất dữ liệu xác thực, cho phép hệ thống thực hiện các suy luận đa bước phức tạp và đảm bảo tính trung thực tuyệt đối của thông tin y tế trước khi tổng hợp thành câu trả lời cuối cùng.
+
+\section{Bộ dữ liệu đánh giá}
+\label{sec:dataset}
+
+Trước khi quyết định xây dựng bộ dữ liệu mới, nghiên cứu đã tiến hành khảo sát kỹ lưỡng và nhận thấy các tài nguyên hiện có không đáp ứng được yêu cầu thực nghiệm. Cụ thể, các bộ benchmark tiếng Việt phổ biến như \textit{ViQuAD} \cite{nguyen2020vietnamese} chủ yếu tập trung dữ liệu y học tổng quát, thiếu vắng các dữ liệu về y học cổ truyền. Trong khi đó, các nghiên cứu chuyên ngành gần đây như \textit{ViHerbQA} \cite{truong2024viherbqa} đề xuất bộ dữ liệu câu hỏi QA lại không công khai dữ liệu nguồn, khiến việc sử dụng kết quả làm cơ sở so sánh là bất khả thi. Ngoài ra còn có bộ dữ liệu được đề xuất trong nghiên cứu \textit{VieMedKG} \cite{trinh2024viemedkg}. Ở đây bộ dữ liệu trong nghiên cứu \textit{VieMedKG} được xây dựng từ y học cổ truyền Trung Quốc, nhưng điểm yếu của bộ dữ liệu này là vấn đề ngôn ngữ. Do phải thông qua nhiều bước dịch thuật nên đã làm mất bản sắc vốn có của y học cổ truyền. Chính sự khan hiếm các nguồn dữ liệu chuẩn hóa này là cơ sở thực tiễn buộc nghiên cứu phải tự xây dựng bộ dữ liệu \textbf{VieMedQA}, nhằm đảm bảo tính minh bạch, khách quan và phù hợp tuyệt đối với đặc thù của miền tri thức y học cổ~truyền.
+
+\noindent Ở cấp độ nền tảng, hệ thống tập trung xây dựng tập dữ liệu cơ sở gồm \textbf{11,934 câu hỏi đơn bước (1-hop)}, đóng vai trò thiết lập mức chuẩn cho khả năng nhận diện thực thể và thuộc tính. Dựa trên các kịch bản khai thác dữ liệu thực tế, phân hệ này không chỉ dừng lại ở việc hỏi các quan hệ đơn giản mà đi sâu vào các thuộc tính đặc thù của dữ liệu y học cổ truyền. Thông qua việc quét toàn bộ các node cây thuốc và bài thuốc trong đồ thị, hệ thống sinh ra hàng chục nghìn câu hỏi bao phủ những trường thông tin chi tiết như tính vị tác dụng, thành phần hóa học, liều dùng, nơi sống thu hái và tên khoa học. Ví dụ, thay vì chỉ hỏi cây thuốc chữa bệnh gì, hệ thống sẽ đặt các câu hỏi cụ thể về định lượng như "Liều dùng của cây X là bao nhiêu?". Cách tiếp cận này giúp đánh giá khả năng của mô hình trong việc trích xuất chính xác các thông tin chi tiết thay vì chỉ trả lời chung~chung.
+
+\noindent Tiếp theo, để kiểm thử khả năng xử lý đồng thời dữ liệu phi cấu trúc và cấu trúc đồ thị, nghiên cứu phát triển câu hỏi có truy vấn hỗn hợp với quy mô \textbf{2,645 mẫu câu hỏi}. Về mặt bản chất kỹ thuật, dạng truy vấn này có thể được xem xét tương đương với độ phức tạp của câu hỏi 2-hop, bởi lẽ để trả lời trọn vẹn, hệ thống không thể chỉ dựa vào một thao tác truy xuất đơn lẻ mà phải tổng hợp thông tin từ hai chiều dữ liệu khác nhau trên cùng một thực thể. Đây là điểm đặc biệt của VieMedQA, nơi các câu hỏi được sinh ra bằng cách kết hợp logic giữa một thông tin thuộc tính văn bản và một quan hệ liên kết trên cùng một thực thể. Cụ thể, hệ thống ghép nối thông tin "tên khoa học"\, hoặc "nơi sống" \,(thuộc tính) với thông tin "điều trị bệnh"\, (quan hệ) để tạo ra các câu hỏi phức hợp, chẳng hạn như "Cây X có tên khoa học là gì và dùng để chữa bệnh gì?". Loại câu hỏi này buộc mô hình GraphRAG phải thật sự hiểu cấu trúc chi tiết của đồ thị tri thức để có khả năng tổng hợp thông tin từ hai nguồn dữ liệu khác nhau trên cùng một node để đưa ra câu trả lời trọn vẹn, phản ánh đúng nhu cầu tra cứu phức tạp của người dùng.
+
+\noindent Cuối cùng, thành phần cốt lõi và phức tạp nhất của bộ dữ liệu là \textbf{8,903 truy vấn suy luận đa bước (2-hop)}, được xây dựng dựa trên 8 mẫu câu hỏi cốt lõi (như chuỗi: Triệu chứng $\rightarrow$ Bệnh $\rightarrow$ Cây thuốc). Sau khi trích xuất các bộ ba thỏa mãn logic từ đồ thị, nghiên cứu sử dụng mô hình ngôn ngữ lớn \textbf{Llama-3.3-70B-Instruct} để viết lại nhằm khắc phục sự cứng nhắc về mặt cú pháp, đảm bảo độ tự nhiên cho câu hỏi. Để hoàn thiện quy trình đánh giá nâng cao, nhóm câu hỏi 2-hop này được gộp chung với nhóm câu hỏi hỗn hợp nêu trên, tạo thành tập câu hỏi nâng cao thống nhất với tổng dung lượng \textbf{11,548 câu hỏi}. Chiến lược trộn lẫn này tạo ra một môi trường đánh giá khách quan, nơi mô hình không thể dự đoán trước dạng câu hỏi mà buộc phải linh hoạt vận dụng cả khả năng truy xuất thuộc tính lẫn khả năng duyệt đồ thị để tìm ra đáp án chính xác.
+
+\begin{table}[H]
+\centering
+\small % Hoặc \footnotesize để chữ nhỏ hơn nữa
+\setlength{\tabcolsep}{8pt} % Giảm khoảng cách cột
+\renewcommand{\arraystretch}{0.9} % Tăng khoảng cách dòng lên một chút cho dễ đọc hơn
+\caption{Thống kê phân loại truy vấn theo mức độ phức tạp (Hop)}
+\label{tab:query-hop-stats}
+\begin{tabular}{l r r}
+\hline
+\textbf{Loại truy vấn} & \textbf{Số lượng} & \textbf{Tỷ lệ} \\
+\hline
+\multicolumn{3}{l}{\textbf{1-Hop}} \\
+\hline
+Phân loại theo họ thực vật & 2,000 & 8.5\% \\
+Điều trị/Bệnh lý & 1,656 & 7.1\% \\
+Nơi sống \& Thu hái & 1,499 & 6.4\% \\
+Bộ phận dùng & 1,496 & 6.4\% \\
+Công dụng/Chức năng & 1,496 & 6.4\% \\
+Tên gọi khác & 1,038 & 4.4\% \\
+Tính vị \& Tác dụng & 975 & 4.2\% \\
+Thành phần hóa học & 668 & 2.8\% \\
+Liều dùng & 476 & 2.0\% \\
+Chứa thành phần/nguyên liệu & 300 & 1.3\% \\
+Có công hiệu & 253 & 1.1\% \\
+Là dược liệu từ & 77 & 0.3\% \\
+\hline
+\multicolumn{3}{l}{\textbf{2-Hop}} \\
+\hline
+Bệnh $\rightarrow$ Bài thuốc $\rightarrow$ Nguyên liệu & 2,138 & 9.1\% \\
+Cây thuốc $\rightarrow$ Họ $\rightarrow$ Cây thuốc khác & 2,000 & 8.5\% \\
+Bài thuốc $\rightarrow$ Công hiệu $\rightarrow$ BT tương tự & 1,800 & 7.7\% \\
+Bệnh $\rightarrow$ Triệu chứng $\rightarrow$ Bài thuốc & 1,072 & 4.6\% \\
+Triệu chứng $\rightarrow$ Bệnh $\rightarrow$ Bài thuốc & 985 & 4.2\% \\
+Triệu chứng $\rightarrow$ Bệnh $\rightarrow$ Cây thuốc & 419 & 1.8\% \\
+Bệnh $\rightarrow$ Triệu chứng $\rightarrow$ Cây thuốc & 419 & 1.8\% \\
+Bài thuốc $\rightarrow$ Nguyên liệu $\rightarrow$ Cây thuốc & 70 & 0.3\% \\
+\hline
+\multicolumn{3}{l}{\textbf{Truy vấn hỗn hợp}} \\
+\hline
+Tên khoa học + Bệnh & 550 & 2.3\% \\
+Tính vị cây thuốc + Bệnh & 500 & 2.1\% \\
+Nguyên liệu + Bệnh & 400 & 1.7\% \\
+Tên khoa học + Tính vị & 337 & 1.4\% \\
+Nguyên liệu + Công dụng & 300 & 1.3\% \\
+TP hóa học + Công dụng & 239 & 1.0\% \\
+Công dụng cây thuốc + Liều dùng & 228 & 1.0\% \\
+Triệu chứng bệnh + Cây thuốc & 91 & 0.4\% \\
+\hline
+\textbf{Tổng số} & \textbf{23,482} & \textbf{100\%} \\
+\hline
+\end{tabular}
+\end{table}
+
+\noindent Số liệu thống kê trong bảng cho thấy bộ dữ liệu \textbf{VieMedQA} đạt được độ bao phủ toàn diện trên cả bề rộng lẫn chiều sâu đồ thị tri thức y học cổ truyền. Về mặt cân bằng dữ liệu, các nhóm truy vấn phổ biến nhất trong loại câu hỏi 1-hop như \textit{Phân loại theo họ thực vật} (8.5\%), \textit{Điều trị/Bệnh lý} (7.1\%), cùng \textit{Nơi sống}, \textit{Bộ phận dùng} và \textit{Công dụng} (đều xấp xỉ 6.4\%) có tỷ lệ phân bố tương đồng. Sự phân bổ đồng đều này ngăn chặn hiện tượng mô hình bị lệch vào một dạng câu hỏi cụ thể, đảm bảo tính khách quan khi thực nghiệm. Về tính thực tiễn, tổng tỷ lệ các câu hỏi liên quan trực tiếp đến khám chữa bệnh bao gồm các nhóm \textit{Điều trị, Công dụng, Tính vị} ở mức 1-hop kết hợp với các chuỗi suy luận \textit{Bệnh - Bài thuốc} ở mức 2-hop và truy vấn hỗn hợp chiếm hơn 40\% tổng dung lượng dữ liệu. Tỷ trọng này phản ánh đúng nhu cầu tra cứu thực tế của người dùng. Cuối cùng, về độ phức tạp, việc tích hợp các câu hỏi yêu cầu truy vấn chuyên sâu về dược lý như \textit{Thành phần hóa học} (2.8\%) hay các câu hỏi có truy vấn hỗn hợp chứng tỏ bộ dữ liệu đủ năng lực để kiểm thử mô hình ở mức độ hiểu sâu về thành phần và cơ chế tác dụng, thay vì chỉ là các câu hỏi định danh hoặc phân loại đơn giản.
+
+\begin{table}[H]
+\centering
+\setlength{\tabcolsep}{12pt}
+\caption{Thống kê từ vựng của câu hỏi và câu trả lời trong bộ dữ liệu VieMedQA.}
+\label{tab:vocab_stats}
+\begin{tabular}{l c c}
+\hline
+\textbf{Chỉ số} & \textbf{Câu hỏi} & \textbf{Câu trả lời} \\
+\hline
+Tổng số tokens & 197,338 & 520,984 \\
+Kích thước từ vựng & 2,475 & 9,306 \\
+Tỷ lệ Type-Token (TTR) & 0.0125 & 0.0179 \\
+\hline
+\end{tabular}
+\end{table}
+
+
+\noindent Bảng thống kê từ vựng cho thấy vốn từ của câu hỏi thấp hơn nhiều so với câu trả lời, phản ánh thực tế bài toán hỏi đáp khi người dùng thường sử dụng các mẫu câu hỏi ngắn gọn, lặp lại, trong khi câu trả lời chứa nhiều thông tin tri thức phức tạp. Chỉ số TTR thấp chứng tỏ các thuật ngữ chuyên môn xuất hiện lặp lại nhiều lần, giúp mô hình nhận diện các từ khóa quan trọng mà không bị phân tán bởi từ vựng nhiễu.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Chapter4/images/charts/token_frequency_questions.png}
+        \subcaption{Tần suất token trong câu hỏi}
+        \label{fig:img1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Chapter4/images/charts/token_frequency_answers.png}
+        \subcaption{Tần suất token trong câu trả lời}
+        \label{fig:img2}
+    \end{subfigure}
+    \caption{Hai biểu đồ tần suất token cho câu hỏi và câu trả lời}
+    \label{fig:twoimages}
+\end{figure}
+
+\noindent Các biểu đồ tần suất Top-20 token (Hình \ref{fig:twoimages}) cho thấy sự phân bố từ vựng tập trung cao độ vào các thực thể và quan hệ cốt lõi trong miền Y học cổ truyền. Cụ thể, các từ khóa xuất hiện với tần suất vượt trội ở cả tập câu hỏi và câu trả lời bao gồm \textit{``cây''}, \textit{``thuốc''}, \textit{``bài''}, \textit{``bệnh''}, \textit{``dùng''} và \textit{``chữa''}. Bên cạnh đó, các từ vựng chỉ bộ phận dược liệu hoặc tình trạng bệnh lý như \textit{``lá''}, \textit{``hoa''}, \textit{``đau''}, \textit{``viêm''} cũng chiếm tỷ trọng lớn trong câu trả lời. Ngược lại, sự vắng mặt hoàn toàn của các từ vựng đời sống thông thường, tiếng lóng hay các ký tự nhiễu trong nhóm từ phổ biến là minh chứng thực nghiệm cho thấy dữ liệu đã được tiền xử lý sạch sẽ, đảm bảo tính chuẩn hóa và độ chính xác cao cho bộ dữ liệu \textbf{VieMedQA}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Chapter4/images/charts/lexical_statistics.png}
+    \caption{Phân bố độ dài câu hỏi và câu trả lời.}
+    \label{fig:tokenquestion}
+\end{figure}
+
+\noindent Biểu đồ phân bố độ dài câu hỏi (Hình \ref{fig:tokenquestion}) cho thấy độ dài của các truy vấn trong bộ dữ liệu tập trung chủ yếu vào khoảng từ \textbf{7 đến 10 từ}. Đây là độ dài lý tưởng để đảm bảo tính ngắn gọn, súc tích, phù hợp với hành vi tìm kiếm thông tin nhanh của người dùng nhưng vẫn đủ ngữ cảnh để xác định thực thể. Đáng chú ý, biểu đồ không tuân theo phân phối chuẩn đơn thuần mà xuất hiện một \textbf{đỉnh phụ ở khoảng 13-15 từ}. Sự phân hóa này phản ánh chính xác cấu trúc của bộ dữ liệu VieMedQA, đỉnh chính tương ứng với nhóm câu hỏi đơn bước (1-hop), trong khi đỉnh phụ đại diện cho nhóm câu hỏi hỗn hợp và suy luận đa bước (2-hop) có cấu trúc ngữ pháp phức tạp hơn. Hầu hết các câu hỏi đều nằm dưới ngưỡng 25 từ, giúp loại bỏ các thông tin nhiễu dư thừa, cho phép mô hình tập trung tối đa năng lực để chú ý vào các từ khóa trọng tâm. Điều này đặc biệt quan trọng để tối ưu hóa độ chính xác trong quá trình \textbf{suy luận} và chuyển đổi ngôn ngữ tự nhiên sang truy vấn đồ thị.
+
+\clearpage
+\section{Độ đo đánh giá}
+\label{sec:evaluation_metrics}
+
+Để đánh giá toàn diện hiệu quả của hệ thống GraphRAG đề xuất, khóa luận sử dụng hệ thống các chỉ số đa chiều bao gồm độ chính xác truy xuất, chất lượng ngữ nghĩa của câu trả lời và hiệu quả vận hành. Các độ đo này cung cấp những góc nhìn bổ sung, giúp đánh giá tổng thể từ khả năng tìm kiếm thông tin đến tính khả thi trong ứng dụng thực tế.
+
+\noindent \textbf{Hit Rate@k (HR@k).} Đây là chỉ số phản ánh tỷ lệ các trường hợp mà hệ thống đưa được đáp án đúng vào trong $k$ kết quả đầu tiên. Trong nghiên cứu, \textit{Hit Rate@1} được dùng để đo khả năng ưu tiên thông tin chính xác nhất, bởi đáp án phải nằm ngay ở vị trí đầu. Bên cạnh đó, \textit{Hit Rate@4} giúp đánh giá mức độ bao phủ thông tin rộng hơn, đảm bảo hệ thống không bỏ sót ngữ cảnh.
+
+\noindent \textbf{Mean Reciprocal Rank (MRR).} MRR đo chất lượng xếp hạng dựa trên vị trí xuất hiện của đáp án đúng đầu tiên. Giá trị MRR càng cao cho thấy hệ thống càng có xu hướng đưa thông tin quan trọng lên trên cùng, giúp mô hình ngôn ngữ truy cập nhanh và chính xác hơn vào dữ liệu cần thiết.
+
+\noindent \textbf{Bilingual Evaluation Understudy (BLEU).} BLEU đánh giá mức độ trùng khớp từ vựng giữa câu trả lời của mô hình và đáp án chuẩn. Chỉ số này đặc biệt hữu ích để kiểm tra mức độ chính xác của các thuật ngữ và cấu trúc diễn đạt, nhất là trong các lĩnh vực cần độ chính xác cao.
+
+\noindent \textbf{Metric for Evaluation of Translation with Explicit ORdering (METEOR).} METEOR đo mức độ tương đồng ngữ nghĩa, đồng thời chấp nhận cả từ đồng nghĩa và biến thể từ. Điều này giúp phản ánh tốt hơn khả năng diễn đạt tự nhiên và linh hoạt của mô hình, thay vì chỉ đánh giá tính trùng lặp bề mặt như BLEU.
+
+\noindent \textbf{Recall-Oriented Understudy for Gisting Evaluation (ROUGE).} ROUGE, đặc biệt là ROUGE-L, tập trung đánh giá độ phủ thông tin dựa trên Recall. Chỉ số này cho biết câu trả lời sinh ra có bao hàm các ý chính của đáp án tham chiếu hay không, giúp kiểm tra mức độ đầy đủ và độ bao quát nội dung.
+
+%\section{Evaluation Metrics} \label{eval_metric}
+%\noindent\textbf{Hit rate.}
+
+%\noindent\textbf{Mean repociral rank.}
+
+%\noindent\textbf{Đánh giá mù.}
+\section{Trả lời câu hỏi nghiên cứu}
+\label{sec:results}
+
+\subsection{RQ1 - Hiệu quả truy xuất thông tin}
+\label{subsec:rq1_results}
+
+Kết quả đánh giá trên tập dữ liệu kiểm tra trong Bảng \ref{tab:retrieval_res} cho thấy việc ứng dụng kiến trúc GraphRAG đã cải thiện vượt bậc khả năng truy xuất thông tin so với các phương pháp baseline RAG truyền thống. Nhìn chung, xu hướng cải thiện là áp đảo trên tất cả các thước đo, phản ánh sự ưu việt của phương pháp truy vấn cấu trúc đồ thị so với tìm kiếm vector trong miền dữ liệu chuyên sâu.
+
+\begin{table}[H]
+\centering
+\caption{So sánh hiệu năng truy xuất giữa các cấu hình Baseline và GraphRAG thông qua 2 độ đo là Hit Rate và MRR trên tác vụ 1-hop.}
+\label{tab:retrieval_res}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|c|c|c|}
+\hline
+\textbf{Phương pháp} & \textbf{Cấu hình} & \textbf{Hit Rate@1 (\%)} & \textbf{Hit Rate@4 (\%)} & \textbf{MRR@4 (\%)} \\ \hline
+\multirow{2}{*}{\textbf{Baseline RAG}} & Baseline + Vietnamese Emb. & 33.91 & 64.31 & 46.21 \\ \cline{2-5} 
+ & Baseline + Multilingual Emb. & 13.51 & 54.83 & 30.59 \\ \hline
+\multirow{2}{*}{\textbf{GraphRAG}} & \textbf{GraphRAG + Llama-3.3} & \textbf{92.14} & \textbf{95.58} & \textbf{93.60} \\ \cline{2-5} 
+ & GraphRAG + DeepSeek-V3 & 91.42 & 95.53 & 93.20 \\ \hline
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{So sánh hiệu năng truy xuất giữa các cấu hình Baseline và GraphRAG thông qua 2 độ đo là Hit Rate và MRR trên tác vụ 2-hop.}
+\label{tab:retrieval_res_2hop}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|c|c|c|}
+\hline
+\textbf{Phương pháp} & \textbf{Cấu hình} & \textbf{Hit Rate@1 (\%)} & \textbf{Hit Rate@4 (\%)} & \textbf{MRR@4 (\%)} \\ \hline
+\multirow{2}{*}{\textbf{Baseline RAG}} & Baseline + Vietnamese Emb. & 5.52 & 12.75 & 8.42 \\ \cline{2-5} 
+ & Baseline + Multilingual Emb. & 2.15 & 8.30 & 4.10 \\ \hline
+\multirow{2}{*}{\textbf{GraphRAG}} & \textbf{GraphRAG + Llama-3.3} & \textbf{62.71} & \textbf{67.64} & \textbf{64.78} \\ \cline{2-5} 
+ & GraphRAG + DeepSeek-V3 & 61.85 & 66.92 & 63.95 \\ \hline
+\end{tabular}%
+}
+\end{table}
+\noindent \textbf{Thực nghiệm cho thấy rằng phương pháp GraphRAG mang lại sự cải thiện vượt bậc về độ chính xác gần như tuyệt đối, tạo ra khoảng cách hiệu năng áp đảo so với các mô hình truy xuất vector truyền thống.} Cụ thể với Hit Rate@1 , trong khi phương pháp Baseline RAG dù được tối ưu hóa với mô hình nhúng tiếng Việt cũng chỉ đạt tỷ lệ khiêm tốn là 21.12\%, phương pháp đề xuất đã ghi nhận mức tăng trưởng kỷ lục lên tới 92.14\% với Llama-3.3 và 91.42\% với DeepSeek-V3, tương ứng với mức chênh lệch hơn 70\%. Sự vượt trội này minh chứng rằng cơ chế truy vấn dựa trên cấu trúc đồ thị đã giải quyết triệt để các thách thức về tính đa nghĩa và từ đồng nghĩa trong y văn, khắc phục hoàn toàn điểm yếu về mất mát ngữ cảnh mà các thuật toán so khớp vector thường gặp phải khi xử lý các khái niệm chuyên ngành.
+
+\noindent \textbf{Các chỉ số về độ phủ và chất lượng xếp hạng tiếp tục khẳng định ưu thế tuyệt đối của GraphRAG trong việc bảo toàn ngữ cảnh, khắc phục hoàn toàn tình trạng phân mảnh thông tin thường thấy ở các phương pháp truyền thống.} Cụ thể với Hit Rate@4 chỉ số độ phủ thông tin của phương pháp đề xuất đạt mức xấp xỉ 95.5\%, vượt xa con số 34.53\% của Baseline. Đồng thời, chỉ số xếp hạng nghịch đảo trung bình (MRR@4) cũng ghi nhận sự chênh lệch kỷ lục khi GraphRAG đạt tới 93.60\%, trong khi mô hình cơ sở chỉ dao động ở mức thấp từ 18.50\% đến 26.40\%. Sự tương phản mạnh mẽ này phản ánh hạn chế cốt lõi của chiến lược chia nhỏ văn bản thành các đoạn vô tình làm đứt gãy các liên kết cấu trúc quan trọng, khiến việc truy xuất trở nên rời rạc. Ngược lại, kiến trúc đồ thị đã giúp hệ thống định vị và đẩy chính xác các thông tin xác thực lên vị trí ưu tiên cao nhất.
+
+\noindent Bên cạnh sự vượt trội về chất lượng, phương pháp GraphRAG còn chứng minh được \textbf{tính ổn định cao}. Sự chênh lệch giữa việc sử dụng Llama-3.3 và DeepSeek-V3 là không đáng kể (dưới 1\%), chứng tỏ hiệu quả đến từ cơ chế chuyển đổitừ ngôn ngữ tự nhiên sang truy vấn đồ thị và cấu trúc đồ thị tri thức chứ không phụ thuộc vào đặc thù của từng mô hình ngôn ngữ. Đồ thị tri thức đóng vai trò như tấm bản đồ dẫn đường tin cậy, giúp hệ thống tìm chính xác đường đi giữa các thực thể thay vì dựa vào xác suất tương đồng mờ nhạt như các mô hình RAG truyền thống.
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Nhận xét}]
+GraphRAG cải thiện vượt bậc hiệu năng truy xuất (tăng hơn >70\% Hit Rate@1), đồng thời khắc phục hầu hết những hạn chế của tìm kiếm vector trong miền dữ liệu chuyên ngành đặc thù. Việc tổ chức dữ liệu theo cấu trúc đồ thị giúp hệ thống duy trì mức độ ổn định cao bất kể mô hình ngôn ngữ lớn nào được sử dụng.
+\end{tcolorbox}
+
+\subsection{RQ2 - Chất lượng sinh câu trả lời}
+\label{subsec:rq2_comparison}
+
+%Đoạn 1: mô t ả goal..... Bảng này có sử dụng phương pháp đánh giá (đã trình bày cụ thể ở \ref{eval_metric}), sử dụng LLM làm giám khảo... kết quả chung chung
+
+
+Để kiểm chứng giả thuyết rằng tri thức đồ thị giúp khắc phục các hạn chế về ảo giác và thiếu hụt tri thức miền dữ liệu y học cổ truyền của mô hình ngôn ngữ lớn, nghiên cứu tiến hành so sánh đối đầu trực tiếp giữa phương pháp \textbf{GraphRAG} và \textbf{Base Model}. Kết quả đánh giá tự động trên hơn 23,000 cặp câu hỏi thông qua cơ chế \textit{LLM-as-a-Judge} được minh họa trong Hình \ref{fig:head_to_head_comparison}. Số liệu cho thấy sự vượt trội đáng kể của phương pháp đề xuất trên cả hai nhóm mô hình Llama-3.3 và DeepSeek-V3, được thể hiện qua chỉ số \textit{hiệu số thắng}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{Chapter4/images/thucnghiem2.png}
+    \caption{Kết quả đánh giá so sánh từng cặp câu trả lời giữa GraphRAG và các Base Model trên các tác vụ 1-hop và 2-hop.}
+    \label{fig:head_to_head_comparison}
+\end{figure}
+
+\begin{table*}[ht]
+\centering
+\caption{Kết quả đánh giá chất lượng sinh câu trả lời trên tập dữ liệu 1-hop và 2-hop dựa trên các độ đo BLEU, METEOR và ROUGE.}
+\label{tab:main_results}
+% Sử dụng resizebox để thu nhỏ bảng còn 85% chiều rộng văn bản
+\resizebox{0.85\textwidth}{!}{%
+    \begin{tabular}{lcccccc}
+    \toprule
+    \multicolumn{1}{c}{\multirow{2}{*}{\textbf{Model}}} & \multicolumn{3}{c}{\textbf{1-hop}} & \multicolumn{3}{c}{\textbf{2-hop}} \\ 
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7} 
+    \multicolumn{1}{c}{} & BLEU & METEOR & ROUGE & BLEU & METEOR & ROUGE \\ 
+    \midrule
+    Llama-3.3-70B & 0.052 & 0.081 & 0.085 & 0.012 & 0.088 & 0.128 \\
+    DeepSeek-V3 & 0.061 & 0.081 & 0.085 & 0.017 & 0.099 & 0.133 \\
+    GraphRAG + Llama & 0.651 & 0.762 & 0.735 & 0.325 & 0.452 & 0.563 \\
+    \textbf{GraphRAG + DeepSeek-V3} & \textbf{0.757} & \textbf{0.877} & \textbf{0.879} & \textbf{0.358} & \textbf{0.497} & \textbf{0.589} \\ 
+    \bottomrule
+    \end{tabular}%
+}
+\end{table*}
+
+\noindent\textbf{Thực nghiệm này cho thấy, dù mô hình có thông minh đến đâu cũng không thể bù đắp được sự thiếu hụt dữ liệu gốc.} Cụ thể với tác vụ 1-hop, khi GraphRAG được tích hợp với Llama-3.3, GraphRAG đạt hiệu số thắng kỷ lục lên tới +81.7\%, và duy trì mức chênh lệch ấn tượng +68.2\% ngay cả với mô hình mạnh như DeepSeek-V3. Nguyên nhân cốt lõi của sự chênh lệch này nằm ở sự \textbf{khan hiếm dữ liệu y học cổ truyền} trong quá trình huấn luyện của các mô hình lớn. GraphRAG cung cấp ngữ cảnh xác thực từ đồ thị đã giúp loại bỏ hoàn toàn các câu trả lời chung chung, đáp ứng nhu cầu tra cứu nhanh và tin cậy.
+
+\noindent \textbf{Thực tế cho thấy khi mô hình ngôn ngữ càng thông minh thì khoảng cách chênh lệch hiệu quả bắt đầu thu hẹp lại, nhưng GraphRAG vẫn là yếu tố bắt buộc để đảm bảo độ chính xác cuối cùng để tráng hiện tượng ảo giác của các mô hình ngôn ngữ lớn.} Cụ thể ở truy vấn 2-hop, phương pháp đề xuất giúp Llama-3.3 tăng hiệu số thắng lên +33.3\%, trong khi với DeepSeek-V3 con số này là +25.8\%. Đáng chú ý, tỷ lệ hòa của DeepSeek-V3 cao hơn hẳn so với Llama-3.3. Điều này chứng tỏ DeepSeek-V3 vốn đã có tư duy logic rất tốt nên tự mình giải quyết được nhiều câu hỏi khó mà không cần hỗ trợ nhiều. Tuy nhiên GraphRAG vẫn rất cần thiết để cung cấp dữ liệu gốc, ngăn chặn mô hình tự sinh thông tin sai lệch.
+
+\noindent\textbf{Khi chuyển sang bài toán suy luận đa bước với bộ câu hỏi 2-hop, độ khó của câu hỏi tăng lên khiến hiệu số thắng sụt giảm, nhưng GraphRAG vẫn là công cụ không thể thiếu để đảm bảo tính chính xác trong quá trình suy luận.} Quan sát Hình \ref{fig:head_to_head_comparison} có thể thấy hiệu số thắng giảm rõ rệt khi chuyển từ 1-hop xuống 2-hop, tuy nhiên kết quả vẫn luôn duy trì ở mức dương trên mọi cấu hình. Điều này phản ánh rằng với các câu hỏi phức tạp đòi hỏi xâu chuỗi dữ liệu, GraphRAG đóng vai trò là cầu nối quan trọng cung cấp các thông tin chính xác giúp mô hình không bị đứt gãy mạch tư duy khi phải suy luận qua nhiều bước.
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Nhận xét}]
+GraphRAG khắc phục hiệu quả vấn đề ảo giác của LLM, đạt mức cải thiện kỷ lục \textbf{+81.7\%} cho các truy vấn định danh (1-hop). Đối với tác vụ suy luận phức tạp (2-hop), phương pháp vẫn đóng vai trò thiết yếu (\textbf{+25.8\%}) ngay cả trên các mô hình tiên tiến như DeepSeek-V3, đảm bảo độ chính xác tin cậy cho tư vấn y tế.
+\end{tcolorbox}
+
+\subsection{RQ3 - Hiệu năng và chi phí của hệ thống}
+\label{subsec:rq3_performance}
+
+\noindent Bên cạnh việc kiểm chứng chất lượng nội dung, nghiên cứu đi sâu vào đánh giá tính khả thi khi vận hành thực tế thông qua các chỉ số tài nguyên. Mục tiêu cốt lõi là sự đánh đổi giữa độ chính xác và chi phí vận hành khi tích hợp kỹ thuật GraphRAG. Kết quả đo lường thực tế trên bộ dữ liệu VieMedQA được thống kê chi tiết tại Bảng \ref{tab:performance}, cho thấy một xu hướng gia tăng tất yếu về thời gian và tài nguyên tính toán để đổi lấy độ tin cậy của thông tin.
+
+% --- BẢNG 5.4: SỐ LIỆU CHI TIẾT ---
+\begin{table}[H]
+\centering
+\caption{So sánh hiệu năng và chi phí giữa các phương pháp tiếp cận (Đánh giá trên tập dữ liệu VieMedQA)}
+\label{tab:performance}
+\small 
+\setlength{\tabcolsep}{6pt} 
+\renewcommand{\arraystretch}{1.2} 
+
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\multirow{2}{*}{\textbf{Phương pháp}} & \multicolumn{2}{c|}{\textbf{Truy vấn 1-hop}} & \multicolumn{2}{c|}{\textbf{Truy vấn 2-hop}} \\ \cline{2-5} 
+ & \textbf{Chi phí} & \textbf{Thời gian} & \textbf{Chi phí} & \textbf{Thời gian} \\ \hline
+\textbf{Llama} & 145.41 & 1.14 & 140.97 & 0.95 \\ \hline
+\textbf{DeepSeek-V3} & 152.47 & 1.71 & 157.55 & 2.38 \\ \hline
+\textbf{GraphRAG + Llama} & 281.60 & 2.47 & 342.46 & 2.63 \\ \hline
+\textbf{GraphRAG + DeepSeek-V3} & \textbf{365.50} & \textbf{4.41} & \textbf{480.50} & \textbf{5.72} \\ \hline
+\end{tabular}
+
+\vspace{0.2cm}
+\begin{minipage}{0.9\textwidth} 
+    \textit{\footnotesize \textbf{*Ghi chú:} Đơn vị tính: Chi phí (tokens/request), Thời gian (giây). Số liệu được tính trung bình trên tập kiểm thử gồm 11,934 câu hỏi 1-hop và 11,548 câu hỏi 2-hop.}
+\end{minipage}
+\end{table}
+
+\noindent Về mặt hiệu năng, Bảng \ref{tab:performance} chỉ ra rằng việc tích hợp đồ thị tri thức làm chậm tốc độ xử lý khoảng 2.5 lần. Điển hình như mô hình Llama, thời gian phản hồi tăng từ 1.14 giây lên 2.47 giây, đồng thời chi phí token cũng tăng vọt từ 145 lên 281 token. Sự gia tăng này là hệ quả tất yếu của quy trình GraphRAG, vốn đòi hỏi hai thao tác tốn kém: (1) Mô hình phải suy luận để sinh truy vấn thay vì trả lời ngay, và (2) Prompt đầu vào tốn nhiều token do phải chứa thêm thông tin về cấu trúc dữ liệu để định hướng cho LLM.
+
+% --- BẢNG 5.5: SO SÁNH ĐỐI ĐẦU ---
+\begin{table}[H]
+\centering
+\caption{Tổng hợp so sánh hiệu quả giữa Llama-3.3 và DeepSeek-V3 trong kiến trúc GraphRAG.}
+\label{tab:model_comparison}
+\resizebox{1.0\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Tiêu chí đánh giá} & \textbf{GraphRAG + Llama-3.3} & \textbf{GraphRAG + DeepSeek-V3} & \textbf{Nhận xét xu hướng} \\ \hline
+\multicolumn{4}{|c|}{\textit{Khả năng truy xuất}} \\ \hline
+Hit Rate@1 & \textbf{92.14\%} & 91.42\% & Llama nhỉnh hơn (+0.72\%) \\ \hline
+MRR @4 & \textbf{93.60\%} & 93.20\% & Tương đương \\ \hline
+\multicolumn{4}{|c|}{\textit{Hiệu năng vận hành - Xét trên truy vấn 2-hop}} \\ \hline
+Thời gian phản hồi & \textbf{2.63s} & 5.72s & Llama nhanh hơn gấp $\approx$ 2.2 lần \\ \hline
+Chi phí tính toán & \textbf{342.46 tokens} & 480.50 tokens & Llama tiết kiệm hơn $\approx$ 29\% \\ \hline
+\end{tabular}%
+}
+\end{table}
+
+\noindent\textbf{Kết quả thực nghiệm Bảng \ref{tab:model_comparison} chỉ ra rằng mô hình có khả năng suy luận mạnh hơn chưa chắc đã mang lại hiệu quả cao hơn trong các tác vụ đòi hỏi cấu trúc chặt chẽ như chuyển đổi ngôn ngữ tự nhiên sang ngôn ngữ truy vấn Cypher. Ngược lại nó còn gây lãng phí tài nguyên.} Cụ thể DeepSeek-V3 tiêu tốn thời gian xử lý gấp đôi so với Llama-3.3 (5.72s so với 2.63s) nhưng không tạo ra sự vượt trội về độ chính xác. Nguyên nhân của nghịch lý này nằm ở cơ chế \textit{reasoning} tự động của DeepSeek thường có xu hướng sinh ra nhiều bước trung gian rườm rà, không cần thiết cho việc tạo câu lệnh Cypher vốn cần ngắn gọn và tuân thủ cú pháp nghiêm ngặt. Do đó, nghiên cứu xác định \textbf{Llama-3.3 là lựa chọn tối ưu toàn diện}, đảm bảo sự cân bằng giữa tốc độ phản hồi và độ chính xác.
+
+\noindent Mặc dù chi phí vận hành cao hơn so với các phương pháp truyền thống, nhưng trong bối cảnh ứng dụng y tế, sự đánh đổi này là hoàn toàn xứng đáng. Đối với bài toán tư vấn sức khỏe, độ chính xác và tính an toàn luôn là ưu tiên tiên quyết, xếp trên yếu tố tốc độ. Do đó, sự gia tăng về thời gian và chi phí nên được nhìn nhận là \textbf{chi phí để đảm bảo tính chính xác} của câu trả lời, một sự đánh đổi bắt buộc để loại bỏ sự mơ hồ và đảm bảo tính trung thực của thông tin. Thực tế, mức độ trễ dưới 3 giây của Llama vẫn hoàn toàn đáp ứng tốt tiêu chuẩn trải nghiệm người dùng đối với một chuyên gia ảo.
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Nhận xét}]
+Dù chi phí vận hành tăng khoảng 2.5 lần, kiến trúc GraphRAG kết hợp với Llama-3.3 được xác định là cấu hình tối ưu tốt. Sự kết hợp này vẫn đảm bảo tính khả thi khi triển khai thực tế và là sự đánh đổi xứng đáng để đạt được độ chính xác tuyệt đối cho tư vấn y học.
+\end{tcolorbox}
+
+\subsection{RQ4 - Phân tích tầm quan trọng của các thành phần tri thức}
+\label{subsec:rq4_ablation}
+
+Để định lượng chính xác mức độ phụ thuộc của hệ thống vào từng thành phần dữ liệu, nghiên cứu thực hiện kỹ thuật \textit{Ablation Study}. Quy trình thực nghiệm tiến hành loại bỏ lần lượt các nhóm thực thể và quan hệ trong đồ thị, sau đó sử dụng mô hình ngôn ngữ lớn để đánh giá độ chính xác của câu trả lời cuối cùng trên các tác vụ \textbf{1-hop} và \textbf{2-hop}. Kết quả được tổng hợp trong Bảng \ref{tab:ablation_study}.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả thực nghiệm Ablation Study, tác động của việc lược bỏ thành phần đồ thị đối với tỷ lệ trả lời đúng.}
+\label{tab:ablation_study}
+\begin{tabular}{l c c}
+\hline
+\textbf{Cấu hình thử nghiệm} & \textbf{Độ chính xác (1-hop)} & \textbf{Độ chính xác (2-hop)} \\ 
+\hline
+\textbf{Đầy đủ (Full Graph)} & \textbf{97.56\%} & \textbf{79.51\%} \\ 
+\hline
+Lược bỏ thực thể "Cây thuốc" & 6.93\% & 53.11\% \\ 
+% \hline
+Lược bỏ thực thể "Bài thuốc" & 83.67\% & 60.65\% \\ 
+% \hline
+Lược bỏ quan hệ "Thuộc họ" & 74.77\% & 59.79\% \\ 
+\hline
+\end{tabular}
+\end{table}
+
+
+\noindent \textbf{Vai trò quyết định của thực thể Cây thuốc.} \textbf{Kết quả thực nghiệm cho thấy \textit{cây thuốc} là thành phần trung tâm của đồ thị tri thức. Việc lược bỏ nó đồng nghĩa với việc phá vỡ cấu trúc lưu trữ tri thức cốt lõi, khiến khả năng trả lời đúng sụt giảm nghiêm trọng.} Cụ thể, độ chính xác trên tập 1-hop rơi tự do từ 97.56\% xuống chỉ còn 6.93\%. Kết quả này hoàn toàn tương thích với thống kê phân bố dữ liệu Bảng \ref{tab:query-hop-stats}, khi phần lớn các nhóm câu hỏi phổ biến như "Bộ phận dùng", "Công dụng", hay "Nơi sống" đều là các thuộc tính gắn liền trực tiếp với thực thể cây thuốc. Do đó, khi mất đi thực thể trung tâm này, hệ thống bị mất đi đối tượng gốc để tra cứu, đồng nghĩa với việc cắt đứt mối liên kết giữa tên dược liệu và các thuộc tính của nó, khiến mô hình không thể đưa ra đáp án đúng.
+
+\noindent \textbf{Ảnh hưởng của cấu trúc đồ thị đến khả năng suy luận.} \textbf{Đối với các câu hỏi phức tạp (2-hop), việc thiếu đi bất kỳ thành phần nào cũng khiến độ chính xác giảm mạnh, bởi các bước suy luận không còn liền mạch.} Số liệu cho thấy khi bỏ ``Bài thuốc''\, hoặc quan hệ ``Thuộc họ''\,, tỷ lệ trả lời đúng giảm từ gần 80\% xuống còn khoảng 60\%. Đáng chú ý nhất là khi thiếu ``Cây thuốc''\,, hiệu năng rơi xuống mức thấp nhất (53.11\%). Điều này chứng tỏ với các câu hỏi cần xâu chuỗi thông tin (như từ triệu chứng tìm ra bệnh rồi tìm thuốc), hệ thống bắt buộc phải có đầy đủ các nút trung gian. Chỉ cần khuyết một chỗ, đường dẫn thông tin sẽ bị đứt đoạn, làm cho mô hình không thể tìm ra đáp án cuối~cùng.
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Nhận xét}]
+Kết quả thực nghiệm khẳng định cấu trúc đồ thị hiện tại là tối ưu và không thể cắt giảm. Trong đó, ``Cây thuốc''\, là nền tảng dữ liệu gốc, còn các liên kết với ``Bài thuốc''\, và ``Họ thực vật''\, là các yếu tố bắt buộc để đảm bảo tính chính xác cho các quy trình suy luận y học phức tạp.
+\end{tcolorbox}
+
+\section{Tổng kết chương}
+\label{sec:summary}
+
+Các kết quả thực nghiệm toàn diện trong chương đã khẳng định tính đúng đắn của giả thuyết nghiên cứu, chứng minh hiệu quả vượt trội của phương pháp GraphRAG trong miền dữ liệu y học cổ truyền. Thông qua việc chuyển đổi cơ chế truy xuất từ so khớp vector sang truy vấn cấu trúc, hệ thống không chỉ khắc phục triệt để hạn chế về từ đồng nghĩa của các phương pháp RAG truyền thống với độ chính xác truy xuất trên 91\%, mà còn đóng vai trò "người dẫn đường"\, tin cậy giúp các mô hình ngôn ngữ lớn giảm thiểu ảo giác, đạt hiệu số thắng áp đảo (lên tới +81.7\%) so với mô hình gốc. Mặc dù việc tích hợp tri thức đồ thị đòi hỏi sự đánh đổi nhất định về chi phí tài nguyên và thời gian phản hồi, nhưng đây là sự đầu tư thiết yếu để đảm bảo độ trung thực tuyệt đối cho các tư vấn y tế, khẳng định tiềm năng ứng dụng thực tiễn mạnh mẽ của giải pháp đề xuất.

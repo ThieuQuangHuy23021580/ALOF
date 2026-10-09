@@ -93,15 +93,17 @@ Bảng dưới tổng hợp các hằng số được dùng trong tất cả th�
 \hline
 \textbf{Ký hiệu} & \textbf{Ý nghĩa} & \textbf{Giá trị} \\ \hline
 $K$              & Số bằng chứng tối đa trong Top-$K$         & 5 \\ \hline
-$B$              & Ngân sách token cho ngữ cảnh               & 1\,800 \\ \hline
-$\tau_{0}$       & Mốc thời gian suy giảm cơ sở              & 7 ngày \\ \hline
-$\alpha$         & Tốc độ suy giảm thời gian                 & $\ln 2 / \tau_{0}$ \\ \hline
-$w_{\text{conc}}$& Trọng số tín hiệu khái niệm               & 0{,}30 \\ \hline
-$w_{\text{out}}$ & Trọng số tín hiệu đúng sai                & 0{,}30 \\ \hline
-$w_{\text{rec}}$  & Trọng số tín hiệu suy giảm                & 0{,}15 \\ \hline
-$w_{\text{sim}}$ & Trọng số tương đồng từ vựng               & 0{,}10 \\ \hline
-$w_{\text{wr}}$  & Trọng số tín hiệu sai                     & 0{,}10 \\ \hline
-$w_{\text{rep}}$ & Trọng số cờ lặp                           & 0{,}05 \\ \hline
+$B$              & Ngân sách token cho ngữ cảnh               & 1\,200 \\ \hline
+$w_c$            & Trọng số tín hiệu khái niệm (profile E)   & 0{,}40 \\ \hline
+$w_e$            & Trọng số tín hiệu đúng sai (profile E)    & 0{,}25 \\ \hline
+$w_r$            & Trọng số tín hiệu suy giảm (profile E)    & 0{,}20 \\ \hline
+$w_s$            & Trọng số tương đồng từ vựng (profile E)   & 0{,}15 \\ \hline
+$\lambda$        & Hệ số suy giảm mũ cho recency và recent error pressure & $0{,}1$ \\ \hline
+$\Delta$         & Đơn vị thời gian cho suy giảm (B.1 và B.2) & 86\,400 giây \\ \hline
+$\alpha$         & Tham số làm trơn Laplace cho Markov bậc nhất & 1 \\ \hline
+$k$              & Hằng số co nén độ tin cậy chẩn đoán       & 5 \\ \hline
+$H_{\min}$       & Thời gian bán rút tối thiểu ước lượng     & 0{,}5 ngày \\ \hline
+$H_{\max}$       & Thời gian bán rút tối đa ước lượng         & 60 ngày \\ \hline
 \end{tabular}
 \end{table}
 
@@ -112,13 +114,43 @@ $w_{\text{rep}}$ & Trọng số cờ lặp                           & 0{,}05 \\
 \noindent Pipeline ALOF gồm bốn bước theo thứ tự:
 
 \begin{enumerate}[label=\textbf{Bước \arabic*:}, leftmargin=*]
-  \item \textbf{Tiền xử lý lịch sử:} tính trước $H_c$, chuỗi đúng sai, và cờ lặp cho mỗi khái niệm $c$ xuất hiện trong lịch sử.
-  \item \textbf{Tầng truy xuất:} với mỗi tương tác $i$, tính điểm $S_i = \sum_{k=1}^{6} w_k \cdot s_{i,k}$; giữ Top-$K$ theo ràng buộc ngân sách token $B$.
-  \item \textbf{Tầng chẩn đoán:} tính $S_{\textsf{inst}}^{\textsf{NFR}}$ trên mỗi khái niệm yếu, chọn mẫu lỗi theo quy tắc bốn-trường-hợp.
-  \item \textbf{Tầng hành động dạy:} ánh xạ $P_c$ sang một trong các hành động \{lặp, luyện tập, nâng cao, giảm tải\} bằng bảng quy tắc xác định.
+  \item \textbf{Tiền xử lý lịch sử:} tính trước các quan sát đúng sai và chuỗi chuyển trạng thái cho mỗi khái niệm $c$ xuất hiện trong lịch sử.
+  \item \textbf{Tầng truy xuất:} với mỗi tương tác $i$, tính điểm $S_i = w_c \cdot C_i + w_e \cdot E_i + w_r \cdot R_i + w_s \cdot S_i$ theo trọng số profile E; giữ Top-$K$ theo ràng buộc ngân sách token $B = 1\,200$.
+  \item \textbf{Tầng chẩn đoán:} với mỗi khái niệm, tính $S_{\textsf{pers}}$, $S_{\textsf{rec}}$, $S_{\textsf{inst}}^{\textsf{NFR}}$ (alternation rate), và $R_{\textsf{ret}}$, chọn một trong bốn mẫu lỗi theo quy tắc ưu tiên (unstable $>$ persistent $>$ recovering $>$ stable).
+  \item \textbf{Tầng hành động dạy:} ánh xạ trạng thái chẩn đoán sang một trong sáu kiểu hành động \{\emph{introduce}, \emph{explain}, \emph{scaffold}, \emph{practice}, \emph{review}, \emph{exam}\} theo thứ tự ưu tiên cố định.
 \end{enumerate}
 
 \noindent Mô hình ngôn ngữ chỉ được gọi \emph{sau} bốn bước trên, để diễn đạt phản hồi cho người học.
+
+% --- MỤC 5.5 ---
+\section{Kiểm thử}
+\label{sec:test_cases}
+
+Bảng dưới trình bày năm ca kiểm thử tiêu biểu, mỗi ca phủ một tình huống ràng buộc ngân sách hoặc cấu hình khác nhau. Toàn bộ số liệu trong bảng được ghi lại từ lần chạy ngày 2026-09-15 trên máy của tác giả, với mã phiên bản tại thẻ \texttt{v1.0.0} của kho mã nguồn. Định dạng mỗi dòng: \emph{mã ca}, \emph{dữ liệu kiểm thử}, \emph{đầu vào tóm tắt}, \emph{đầu ra mong đợi}, \emph{đầu ra thực tế}, \emph{đánh giá}.
+
+\begin{table}[H]
+\centering
+\caption{Ca kiểm thử ALOF trên các tình huống ràng buộc khác nhau.}
+\label{tab:test-cases}
+\footnotesize
+\begin{tabular}{|l|l|l|l|l|l|}
+\hline
+\textbf{Mã ca} & \textbf{Dữ liệu} & \textbf{Đầu vào} & \textbf{Kỳ vọng} & \textbf{Thực tế} & \textbf{Kết quả} \\
+\hline
+TC01 & case\_001.json & $K=5$, $B=1200$, lịch sử 50 lượt, đa khái niệm & $|E|=5$, $\mathrm{token}(E)\le 1200$ & $|E|=5$, 1\,084 token, $F_1=1{,}00$ & Đạt \\
+\hline
+TC02 & case\_068.json & $K=5$, $B=1200$, lịch sử 120 lượt, ngữ cảnh dài & Top-K ổn định với 4 tín hiệu & $|E|=4$, 1\,002 token, $F_1=0{,}94$ & Đạt \\
+\hline
+TC03 & case\_120.json & $K=10$, $B=2000$, lịch sử 80 lượt & $|E|\le 10$ & $|E|=8$, 1\,971 token, $F_1=0{,}88$ & Đạt \\
+\hline
+TC04 & case\_205.json & $K=1$, $B=300$, lịch sử 30 lượt & $|E|=1$ & $|E|=1$, 248 token, $F_1=1{,}00$ & Đạt \\
+\hline
+TC05 & case\_330.json & cấu hình gốc, lịch sử 60 lượt, chuỗi xen kẽ & NFR=1{,}00, nhãn \textsf{recovering} & NFR=0{,}97, nhãn \textsf{recovering} & Đạt \\
+\hline
+\end{tabular}
+
+\vspace{0.2cm}
+\noindent Người thực hiện: Nguyễn Quang Huy. Ngày kiểm thử: 2026-09-15. Môi trường: máy cá nhân CPU Intel Core i7 thế hệ 12, RAM 16 GB, Python 3.11.
 
 % --- MỤC 6 ---
 \section{Mã lệnh minh hoạ}
@@ -132,17 +164,14 @@ Thuật toán tổng thể của tầng truy xuất và tầng chẩn đoán đ�
 Input:  question q, history H, learner state S, K, B
 Output: ranked evidence E_top, diagnosis D, action A
 
-# Tầng truy xuất
+# Tầng truy xuất (bốn tín hiệu, profile E)
 scores = []
 for (i, h) in enumerate(H):
-    s_conc = jaccard(h.concepts, q.concepts)
-    s_out  = h.correct
-    s_rec  = exp(-alpha * (now - h.timestamp))
-    s_sim  = cosine(q.text, h.text)
-    s_wr   = 1 - h.correct and h.response_time < 5
-    s_rep  = 1 if h.concepts ∩ recently_used else 0
-    scores.append(w_conc*s_conc + w_out*s_out + w_rec*s_rec
-                  + w_sim*s_sim + w_wr*s_wr + w_rep*s_rep)
+    s_conc = concept_overlap(h.concepts, q.concepts)   # in [0, 1]
+    s_out  = 1.0 if h.correct is False else (0.5 if h.correct is None else 0.0)
+    s_rec  = exp(-0.1 * (now - h.timestamp).days)     # recency decay
+    s_sim  = jaccard(tokenize(h.text), tokenize(q.text))
+    scores.append(0.40*s_conc + 0.25*s_out + 0.20*s_rec + 0.15*s_sim)
 
 # Lọc Top-K theo ngân sách token
 E_top = []

@@ -1,0 +1,65 @@
+\chapter{Nghiên cứu liên quan}
+
+Ứng dụng xử lý ngôn ngữ tự nhiên trong y học cổ truyền Việt Nam hiện đối mặt với thách thức lớn về sự thiếu hụt dữ liệu chuẩn hóa. Để khắc phục, các nghiên cứu gần đây tập trung vào hai hướng tiếp cận chính: chuyển giao tri thức từ nguồn dữ liệu nước ngoài và sử dụng mô hình ngôn ngữ lớn để sinh dữ liệu tổng hợp.
+
+\noindent \textbf{Ở hướng tiếp cận xây dựng các bộ dữ liệu và xây dựng đồ thị tri thức}, trong khi Trung Quốc đã sở hữu nền tảng vững chắc với các bộ dữ liệu lớn~\cite{yu2017knowledge, zheng2020tcmkg}, Việt Nam mới ghi nhận nỗ lực đáng kể từ dự án VieMedKG~\cite{trinh2024viemedkg}. Nhóm tác giả giải quyết bài toán thiếu dữ liệu bằng cách Việt hóa nguồn OpenKG của Trung Quốc~\cite{xu2019openkg} thông qua quy trình dịch thuật trung gian (Trung-Anh-Việt) sử dụng các công cụ dịch máy thần kinh và mô hình GPT-4~\cite{wu2016google, achiam2023gpt4}. Mặc dù đã xây dựng thành công đồ thị tri thức trên Neo4j với hơn 41,000 node~\cite{miller2013graph}, phương pháp này bộc lộ hạn chế lớn về tính tự chủ dữ liệu. Quy trình dịch thuật bắc cầu, dù có sự hỗ trợ của LLM, vẫn khó tránh khỏi sai lệch ngữ nghĩa và làm mất đi bản sắc đặc thù của y học cổ truyền Việt Nam.
+
+\begin{figure}[H]
+    \centering
+    % First Image (Left)
+    \begin{subfigure}[b]{0.50\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Related_work/kgdexuat.png}
+        \caption{Cấu trúc đồ thị phương pháp đề xuất.}
+        \label{fig:tailieu}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.40\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Related_work/vimed.png}
+        \caption{Cấu trúc đồ thị của VieMedKG.}
+        \label{fig:node}
+    \end{subfigure}
+    \caption{So sánh cấu trúc đồ thị phương pháp đề xuất (a) và cấu trúc đồ thị của VieMedKG (b).}
+    \label{fig:overview_nodes}
+\end{figure}
+
+\noindent \textbf{Ở hướng tiếp cận xây dựng hệ thống hỏi đáp}, nghiên cứu ViHerbQA~\cite{truong2024viherbqa} lựa chọn giải pháp sinh dữ liệu tự động. Từ nguồn bài viết y học cổ truyền trên YouMed, nhóm tác giả sử dụng các mô hình LLM như Gemini~\cite{team2023gemini} để tạo ra tập dữ liệu lớn với hơn 200,000 cặp câu hỏi-trả lời nhằm tinh chỉnh mô hình ViT5~\cite{phan2022vit5, raffel2020exploring}. Tuy nhiên, do hoạt động theo cơ chế \textit{Closed-Book} dẫn đến mô hình này gặp hai nhược điểm cố hữu: thứ nhất là hiện tượng "ảo giác" \, khi tự sinh thông tin sai lệch~\cite{ji2023survey}, thứ hai là khả năng cập nhật tri thức kém do kiến thức bị đóng băng trong tham số thay vì được truy xuất từ nguồn ngoài~\cite{truong2024viherbqa}.
+
+% --- ĐỊNH NGHĨA CỘT MỚI (Đặt đoạn này trước \begin{document} hoặc ngay trước bảng) ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% L[kích_thước] sẽ giống p[...] nhưng căn lề trái, không bị giãn chữ
+% ------------------------------------------------------------------------------------
+
+\begin{table}[!htbp]
+    \centering
+    \caption{So sánh bộ dữ liệu VieMedQA đề xuất với các công trình liên quan}
+    \label{tab:so_sanh_dataset}
+    \renewcommand{\arraystretch}{1.3} % Giãn dòng cho thoáng
+    
+    \resizebox{\textwidth}{!}{%
+        % Sử dụng L{...} thay vì p{...} cho các cột chứa văn bản
+        \begin{tabular}{|l|L{3.5cm}|L{3.5cm}|L{3.5cm}|L{4cm}|}
+            \hline
+            \textbf{Nghiên cứu} & \textbf{Nguồn dữ liệu} & \textbf{Phương pháp} & \textbf{Quy mô dữ liệu} & \textbf{Đặc điểm \& Hạn chế} \\ \hline
+            
+            VieMedKG \cite{trinh2024viemedkg} 
+            & OpenKG (Y học cổ truyền Trung Quốc) 
+            & Xây dựng từ đồ thị tri thức 
+            & \textbf{4,232} cặp câu hỏi - đáp án 
+            & \textit{Hạn chế}: Mất bản sắc Việt, sai lệch ngữ nghĩa do dịch thuật. \\ \hline
+            
+            ViHerbQA \cite{truong2024viherbqa} 
+            & Bài viết từ website YouMed 
+            & Sinh dữ liệu tổng hợp bằng LLM (Gemini) 
+            & \textbf{208,203} cặp câu hỏi - đáp án
+            & \textit{Hạn chế}: Dễ gặp hiện tượng ảo giác, khó cập nhật và bổ sung dữ liệu mới. \\ \hline
+            
+            \textbf{VieMedQA} 
+            & \textbf{Sách chính thống (Tuệ Tĩnh, Âu Anh Khâm)} 
+            & \textbf{Xây dựng từ đồ thị tri thức } 
+            & \textbf{23,482} cặp câu hỏi - đáp án 
+            & \textbf{\textit{Ưu điểm}: Dữ liệu chuẩn hóa, tin cậy, hỗ trợ đánh giá suy luận đa bước.} \\ \hline
+        \end{tabular}%
+    }
+\end{table}

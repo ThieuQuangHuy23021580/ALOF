@@ -1,0 +1,209 @@
+\documentclass[12pt,a4paper,oneside]{book}
+\usepackage{float}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{mathptmx}
+\usepackage[scaled=.90]{helvet}
+\usepackage{courier}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{varwidth}
+\pgfplotsset{compat=1.18}
+\usepackage{color}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage[numbers]{natbib}
+\usepackage[linesnumbered,lined,ruled,resetcount,algochapter,procnumbered]{algorithm2e}
+\usepackage{longtable}
+\usepackage{multicol}
+\usepackage[nottoc,notlof,notlot]{tocbibind}
+\usepackage{adjustbox}
+\usepackage{makecell}
+\usepackage{bkthesis}
+\usepackage[toc]{appendix}
+\usepackage{bm}
+\usepackage{dirtytalk}
+\usepackage{subcaption}
+\usepackage{glossaries}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{colortbl}
+\usepackage{chngcntr}
+\definecolor{lightgray}{gray}{0.95}
+
+% Đánh lại số hình và số bảng theo chương: Hình 3.1, 3.2, 4.1, 4.2, 5.1, ...
+% và Bảng 3.1, 3.2, 4.1, 4.2, 5.1, ...
+% Yêu cầu: gói chngcntr (đã import ở trên)
+\counterwithin{figure}{chapter}
+\counterwithin{table}{chapter}
+\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
+\renewcommand{\thetable}{\thechapter.\arabic{table}}
+
+% Lệnh tùy biến: tên hình dạng "Hình X.Y: <tên>" (in đậm) và mô tả chi tiết
+% (in nghiêng, font nhỏ, đặt dưới tên). Số X.Y tự động theo chương.
+% Cách dùng:
+%   \FigureWithCaption[label]{tên hình ngắn}{
+%       \includegraphics{...}
+%   }{
+%       mô tả chi tiết
+%   }
+\newcommand{\FigureWithCaption}[4][]{%
+    \begin{figure}[H]\centering
+        \refstepcounter{figure}%
+        #3%
+        \par\smallskip
+        {\bfseries Hình~\thefigure: #2}%
+        \par\smallskip
+        {\small\itshape #4}%
+        \ifx&#1&\else\label{fig:#1}\fi
+    \end{figure}%
+}
+
+% Lệnh tùy biến cho bảng: "Bảng X.Y: <tên>" (in đậm) + mô tả chi tiết
+% (in nghiêng, font nhỏ, đặt dưới bảng). Số X.Y tự động theo chương.
+% Phần tên ngắn dùng cho danh sách bảng (List of Tables).
+% Cách dùng:
+%   \TableWithCaption[label]{tên bảng ngắn}{mô tả chi tiết}{
+%       nội dung bảng
+%   }
+\makeatletter
+\newcommand{\TableWithCaption}[4][]{%
+    \begin{table}[H]\centering
+        \refstepcounter{table}%
+        {\bfseries Bảng~\thetable: #2}%
+        \addcontentsline{lot}{table}{\numberline{\thetable}{\ignorespaces #2}}%
+        \par\smallskip
+        #4%
+        \par\smallskip
+        {\small\itshape #3}%
+        \ifx&#1&\else\label{tab:#1}\fi
+    \end{table}%
+}
+\makeatother
+
+\input{figures/COLORS.tex}
+
+\setlength{\parskip}{6pt}
+\usetikzlibrary{calc,positioning,shapes,arrows.meta,decorations.pathreplacing,backgrounds,fit}
+\setlength{\parindent}{10mm}
+\renewcommand{\baselinestretch}{1.3}
+
+\graphicspath{{images/}{figures/}}
+\renewcommand{\listalgorithmcfname}{Danh sách thuật toán}
+\renewcommand{\algorithmcfname}{Thuật toán}
+\renewcommand\appendixtocname{Phụ lục}
+\renewcommand{\lstlistingname}{Mã nguồn}
+
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries}
+  {}
+  {0pt}
+  {\LARGE}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+
+% hyperref phải load cuối cùng
+\usepackage[bookmarks=true,hidelinks]{hyperref}
+
+\begin{document}
+
+\pagestyle{plain}
+\frontmatter
+
+\input{coverpage1}
+\input{coverpage2}
+\input{notions}
+\input{thanks}
+\input{assurance}
+
+\renewcommand{\contentsname}{Mục lục}
+\tableofcontents
+\clearpage
+
+\input{abstract}
+\thispagestyle{empty}
+\clearpage
+
+\renewcommand{\listfigurename}{Danh sách hình vẽ}
+\listoffigures
+\clearpage
+\renewcommand{\listtablename}{Danh sách bảng}
+\listoftables
+\clearpage
+
+% Danh mục thuật ngữ — thu nhỏ font, bỏ resizebox, dùng p{...} column
+\chapter*{Thuật ngữ}
+\addcontentsline{toc}{chapter}{Thuật ngữ}
+
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{2.4cm}p{4.2cm}p{8.4cm}@{}}
+\hline
+\textbf{Từ viết tắt} & \textbf{Tiếng Anh / Thuật ngữ} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+ALOF & Adaptive Learning Orchestration Framework & Khung điều phối học tập thích ứng đề xuất trong báo cáo. \\
+\hline
+LLM & Large Language Model & Mô hình ngôn ngữ lớn. \\
+\hline
+KT & Knowledge Tracing & Theo dõi kiến thức. \\
+\hline
+RAG & Retrieval Augmented Generation & Kỹ thuật sinh kết hợp truy xuất thông tin. \\
+\hline
+NFR & Normalized Flip Rate & Tỷ lệ đảo trạng thái chuẩn hoá, đo bất ổn định chuỗi đúng sai. \\
+\hline
+$F_1$ & $F_1$ Score & Trung bình điều hoà precision và recall. \\
+\hline
+nDCG & normalized Discounted Cumulative Gain & Độ đo xếp hạng có phạt vị trí. \\
+\hline
+Paradigm & Paradigm & Một trong ba trục thiết kế kịch bản: ngữ cảnh dài, đa khái niệm, chiến lược dạy. \\
+\hline
+Mastery & Mastery & Mức thành thạo của người học với một khái niệm. \\
+\hline
+Mẫu lỗi & Temporal Error Pattern & Bốn dạng diễn biến lỗi theo thời gian: ổn định, dai dẳng, đang hồi phục, không ổn định. \\
+\hline
+Tầng & Layer & Một bước xử lý xác định trong ALOF: B.1 truy xuất, B.2 chẩn đoán, B.3 hành động, B.4 sinh phản hồi. \\
+\hline
+Kịch bản & Scenario & Một ca kiểm thử hoàn chỉnh trong chuẩn ALOF. \\
+\hline
+Nhãn vàng & Gold Label & Đầu ra tham chiếu do quy tắc chuẩn sinh ra, dùng để đo độ chính xác. \\
+\hline
+Ablation & Ablation & Thí nghiệm loại bỏ từng thành phần để đo đóng góp riêng. \\
+\hline
+\end{longtable}
+}
+
+\clearpage
+\mainmatter
+\pagestyle{plain}
+\pagenumbering{arabic}
+
+% Đánh số hình theo chương
+\counterwithin{figure}{chapter}
+
+% --- NỘI DUNG BÁO CÁO THỰC TẬP (5 chương) ---
+\input{Chapter1/chapter1}
+\input{Chapter2/chapter2}
+\input{Chapter3/chapter3}
+\input{Chapter4/chapter4}
+\input{Chapter5/chapter5}
+
+% --- TÀI LIỆU THAM KHẢO ---
+\renewcommand{\bibname}{Tài liệu tham khảo}
+{\small
+    \bibliographystyle{unsrt}
+    \bibliography{references}
+}
+
+\newpage
+\end{document}

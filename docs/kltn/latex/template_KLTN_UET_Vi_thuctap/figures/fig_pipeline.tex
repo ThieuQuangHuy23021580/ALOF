@@ -1,0 +1,64 @@
+% Figure 4.1 — Pipeline tổng quan ALOF
+
+\centering
+\begin{tikzpicture}[
+  font=\sffamily,
+  box/.style={
+    rectangle, rounded corners=2pt,
+    draw=alofdark, very thick,
+    minimum width=3.2cm, minimum height=1.2cm,
+    align=center,
+    fill=aloflight
+  },
+  llm/.style={
+    rectangle, rounded corners=2pt,
+    draw=alofdark, very thick, dashed,
+    minimum width=3.2cm, minimum height=1.2cm,
+    align=center,
+    fill=aloftint
+  },
+  arr/.style={-{Latex[length=2.5mm,width=2mm]}, very thick, alofaccent}
+]
+% Title row
+\node[font=\bfseries\large] at (5.5, 4.2) {ALOF Adaptive Learning Pipeline};
+
+% Layer label
+\node[rotate=90, font=\small\itshape, alofmuted] at (0.3, 1.6) {Deterministic};
+
+\node[rotate=90, font=\small\itshape, alofmuted] at (0.3, -1.6) {Generative};
+
+% Boxes
+\node[box] (ev) at (1.5, 2.4)  {\textbf{B.1 Evidence}\\Selection};
+\node[box] (dg) at (5.5, 2.4)  {\textbf{B.2 Knowledge}\\Diagnosis};
+\node[box] (ac) at (9.5, 2.4)  {\textbf{B.3 Teaching}\\Action};
+
+\node[llm] (lm) at (5.5, -1.2) {\textbf{B.4 LLM}\\Response};
+
+% Arrows between deterministic boxes
+\draw[arr] (ev) -- (dg) node[midway, above, font=\scriptsize, alofmuted] {$E$};
+\draw[arr] (dg) -- (ac) node[midway, above, font=\scriptsize, alofmuted] {$D$};
+
+% Arrow into LLM
+\draw[arr] (ac.south) .. controls (9.5, 0.5) and (5.5, 0.5) ..
+  node[pos=0.5, above, font=\scriptsize, alofmuted] {$E, D, A$} (lm.east);
+
+% Output arrow
+\draw[arr] (lm.west) -- ++(-1.5,0) node[left, font=\scriptsize\bfseries] {$R$};
+
+% Inputs (left side)
+\node[font=\scriptsize, align=center] (qi) at (-0.6, 2.4) {$q,\ H,\ S$};
+\draw[arr, dashed] (qi) -- (ev.west);
+
+% Bottom input
+\node[font=\scriptsize, align=center] (ta) at (11.5, -1.2) {prompt\\template};
+\draw[arr, dashed] (ta) -- (lm.east);
+
+% Brackets showing deterministic vs generative
+\draw[decorate, decoration={brace, amplitude=6pt}, alofmuted]
+  (0.4, 3.1) -- (0.4, 1.7) node[midway, left=8pt, font=\scriptsize] {};
+\draw[decorate, decoration={brace, amplitude=6pt}, alofmuted]
+  (0.4, -0.5) -- (0.4, -1.9) node[midway, left=8pt, font=\scriptsize] {};
+
+\end{tikzpicture}
+
+

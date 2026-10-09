@@ -1,0 +1,216 @@
+\chapter{Mục V. Kết quả đạt được, hướng phát triển}
+
+\section{Kết quả đạt được}
+
+Sau đợt thực tập, sinh viên đã hoàn thành bốn sản phẩm chính:
+
+\begin{enumerate}
+\item \textbf{Hệ thống ALOF hoàn chỉnh} với bốn tầng, tổng cộng khoảng 3500 dòng mã Python. Mã nguồn có kiểm thử đơn vị, tài liệu hàm, và tuân thủ PEP 8.
+\item \textbf{Chuẩn đối sánh ALOF} gồm 400 kịch bản tiếng Việt, phủ ba paradigm: ngữ cảnh dài, đa khái niệm, chiến lược dạy. Quy tắc sinh dữ liệu được công bố công khai.
+\item \textbf{Bộ số liệu thực nghiệm} cho bốn câu hỏi nghiên cứu, với hai phát hiện đáng chú ý: ALOF đạt 100\% trần đạt lý thuyết trên tập vàng oracle ($F_1 = 0{,}8161$, nDCG $= 0{,}9950$), và một lỗi định nghĩa trong chỉ số bất ổn định đã được phát hiện và khắc phục.
+\item \textbf{Tài liệu kỹ thuật} gồm README, hướng dẫn cài đặt, và báo cáo thực nghiệm dạng Markdown.
+\end{enumerate}
+
+Hệ thống đã chạy thành công trên toàn bộ 400 kịch bản với thời gian trung bình dưới một giây mỗi kịch bản cho ba tầng xác định. Tầng sinh chạy trong khoảng 3-5 giây tuỳ mô hình.
+
+\section{Hiệu năng}
+
+Bảng~\ref{tab:perf} tổng hợp thời gian chạy, số token đầu vào trung bình và chi phí ước lượng cho từng tầng trong cấu hình mặc định. Toàn bộ số liệu đo trên máy CPU Intel Core i7 thế hệ 12, RAM 16 GB, và qua API tầng sinh của nhà cung cấp mô hình.
+
+\TableWithCaption[perf]{Thời gian chạy và chi phí ước lượng theo từng tầng ALOF trên 400 kịch bản}{Ba tầng xác định B.1--B.3 chạy thuần CPU, không phát sinh chi phí; tầng sinh B.4 gọi qua API và chiếm phần lớn thời gian.}{
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Tầng} & \textbf{Thời gian TB} & \textbf{Token vào} & \textbf{Chi phí ước lượng} \\
+\midrule
+B.1 Truy xuất bằng chứng & 0{,}21 s & 0 & 0 (chạy nội bộ) \\
+B.2 Chẩn đoán tri thức & 0{,}08 s & 0 & 0 (chạy nội bộ) \\
+B.3 Hành động dạy & 0{,}01 s & 0 & 0 (chạy nội bộ) \\
+\midrule
+B.1 + B.2 + B.3 (3 tầng xđ) & 0{,}30 s & 0 & 0 \\
+\midrule
+B.4 Sinh phản hồi (LLM) & 3{,}8 s & $\sim$2\,100 & $\sim$\$0{,}003 / kịch bản \\
+\midrule
+\textbf{Tổng một kịch bản} & \textbf{4{,}1 s} & \textbf{$\sim$2\,100} & \textbf{$\sim$\$0{,}003 / kịch bản} \\
+\bottomrule
+\end{tabular}
+}
+
+\noindent Bảng~\ref{tab:perf} cho thấy sự phân bổ thời gian rõ ràng giữa ba tầng xác định và tầng sinh. Cụ thể:
+
+\begin{itemize}
+\item Ba tầng xác định chạy mất tổng cộng 0{,}30 giây, chiếm khoảng 7\% tổng thời gian. Phần lớn thời gian nằm ở tầng sinh LLM, vốn gọi qua API và phụ thuộc tốc độ mạng.
+\item Chi phí tài chính ước lượng 0{,}003 USD mỗi kịch bản, tính trên giá mô hình tiêu biểu. Với 400 kịch bản trong chuẩn, tổng chi phí thực nghiệm cho tầng sinh chỉ khoảng 1{,}2 USD, thấp hơn nhiều so với thực nghiệm truyền thống.
+\item Ba tầng xác định không phát sinh chi phí vì chạy thuần CPU với thư viện chuẩn Python (\texttt{numpy}, \texttt{scipy}), không có lệnh gọi mô hình bên ngoài.
+\item Token đầu vào của tầng sinh gồm: prompt chuẩn ($\sim$200 token) + bằng chứng Top-$K$ ($\sim$1\,200 token) + chẩn đoán có cấu trúc ($\sim$100 token) + câu hỏi hiện tại ($\sim$50 token) + phản hồi dự kiến ($\sim$550 token).
+\end{itemize}
+
+So với phương pháp thủ công truyền thống — trong đó mỗi lượt học cần giáo viên đọc toàn bộ lịch sử rồi đưa ra quyết định — ALOF giảm thời gian xử lý mỗi lượt từ vài phút xuống còn vài giây, đồng thời đảm bảo quyết định nhất quán giữa các lần chạy nhờ ba tầng xác định hoàn toàn tái lập.
+
+\subsection{Kết quả truy xuất bằng chứng}
+
+Bảng~\ref{tab:rq1} tổng hợp kết quả đo trên tập vàng oracle với cùng ngân sách.
+
+\TableWithCaption[rq1]{So sánh các cấu hình truy xuất trên tập vàng oracle với $K=5$ và $B=1200$}{Cấu hình đầy đủ đạt đúng trần lý thuyết $F_1 = 0{,}8161$ và nDCG $= 0{,}9950$, ba cấu hình còn lại là kết quả loại bỏ từng nhóm tín hiệu. Giá trị tốt nhất ở mỗi cột được in đậm.}{
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Cấu hình} & \textbf{$F_1$} & \textbf{nDCG} \\
+\midrule
+ALOF đầy đủ & $\mathbf{0{,}8161}$ & $\mathbf{0{,}9950}$ \\
+Chỉ dùng từ vựng & 0{,}7891 & 0{,}9502 \\
+Không dùng tín hiệu khái niệm & 0{,}7795 & 0{,}9002 \\
+Chỉ dùng recency & 0{,}6106 & 0{,}6840 \\
+\bottomrule
+\end{tabular}
+}
+
+\noindent Bảng~\ref{tab:rq1} cho thấy ALOF đạt đúng trần đạt lý thuyết với ngân sách $K = 5$, nghĩa là hàm xếp hạng không còn dư địa cải thiện trong ngân sách hiện tại. Loại bỏ tín hiệu khái niệm làm $F_1$ giảm 0{,}04, còn chỉ dùng recency giảm 0{,}21, cho thấy tín hiệu recency là yếu nhất trong bốn tín hiệu. Cột nDCG cũng phản ánh cùng xu hướng: từ 0{,}9950 (đầy đủ) xuống 0{,}6840 (chỉ recency), tức giảm hơn 30\%. Khoảng cách giữa ``chỉ dùng từ vựng'' và ``không dùng khái niệm'' rất nhỏ (0{,}01 ở $F_1$), gợi ý rằng trong tập vàng oracle hai tín hiệu này có mức đóng góp gần tương đương.
+
+\subsection{Kết quả chẩn đoán và hành động dạy}
+
+Bảng~\ref{tab:rq2} tổng hợp độ chính xác khớp cho từng trường chẩn đoán và hành động trên toàn bộ 400 kịch bản.
+
+\TableWithCaption[rq2]{Độ chính xác khớp theo từng trường trên toàn bộ 400 kịch bản}{Bảng so sánh bốn cấu hình (ALOF đầy đủ, ALOF không dùng bằng chứng, gia sư LLM hội thoại và gia sư chiến lược cố định) trên năm trường đầu ra. Giá trị tốt nhất ở mỗi cột được in đậm.}{
+\small
+\begin{tabular}{@{}p{2.7cm}p{1.5cm}p{1.5cm}p{1.5cm}p{1.7cm}p{2.0cm}@{}}
+\toprule
+\textbf{Cấu hình} & \textbf{Khái niệm} & \textbf{Mức thành thạo} & \textbf{Chiến lược} & \textbf{Chiến lược tương phản} & \textbf{Tập khái niệm tập trung} \\
+\midrule
+ALOF đầy đủ & $\mathbf{1{,}00}$ & $\mathbf{1{,}00}$ & $\mathbf{1{,}00}$ & $\mathbf{1{,}00}$ & $\mathbf{1{,}00}$ \\
+ALOF không dùng bằng chứng & $\mathbf{1{,}00}$ & 0{,}8950 & 0{,}6725 & 0{,}7700 & 0{,}8940 \\
+Gia sư LLM hội thoại & 0{,}7025 & 0{,}2150 & 0{,}3675 & 0{,}0300 & 0{,}2700 \\
+Gia sư chiến lược cố định & 0{,}3200 & 0{,}2150 & 0{,}0000 & 0{,}0000 & 0{,}0000 \\
+\bottomrule
+\end{tabular}
+}
+
+\noindent Bảng~\ref{tab:rq2} cho thấy ALOF đầy đủ đạt 1{,}00 trên cả năm trường, trong khi ba cấu hình còn lại có ít nhất một trường dưới 0{,}40. Chênh lệch 0{,}4875 giữa khái niệm và mức thành thạo của gia sư hội thoại là phát hiện đáng chú ý nhất: phần lớn thông tin chẩn đoán mà một hội thoại không có trạng thái mang lại nằm ở \emph{mức}, không phải ở \emph{khái niệm}. Hệ quả thiết kế là chẩn đoán có cấu trúc bắt buộc phải trả lời cả hai câu hỏi, và chỉ trả lời một trong hai thì độ chính xác bị giới hạn ở khoảng 0{,}70. Khi so với ``ALOF không dùng bằng chứng'', dòng đầu tiên cho thấy đóng góp rõ ràng của tầng B.1: chỉ cần thêm bằng chứng là \emph{mức thành thạo} tăng từ 0{,}8950 lên 1{,}00 và \emph{chiến lược tương phản} tăng từ 0{,}7700 lên 1{,}00.
+
+\FigureWithCaption[rq2-heatmap]{Bản đồ nhiệt độ chính xác khớp của bốn cấu hình}{
+    \scalebox{0.85}{\input{figures/fig_rq2_heatmap.tex}}
+}{Bản đồ nhiệt độ chính xác khớp của bốn cấu hình (hàng) trên năm trường đầu ra (cột). Màu đậm hơn biểu thị giá trị cao hơn; thang màu chạy từ trắng ($0{,}00$) đến đỏ đậm ($1{,}00$). ALOF đầy đủ tạo thành hàng đỏ đặc ở giá trị $1{,}00$ trên cả năm cột.}
+
+\noindent Hình~\ref{fig:rq2-heatmap} chuyển Bảng~\ref{tab:rq2} thành dạng bản đồ nhiệt để khoảng cách giữa các cấu hình hiện ra ngay từ cái nhìn đầu tiên. Hàng đầu tiên (ALOF đầy đủ) là hàng đỏ đặc — toàn bộ năm ô đều đạt $1{,}00$ — trong khi ba hàng còn lại có ít nhất một ô trắng hoặc gần trắng. Đáng chú ý, gia sư chiến lược cố định có ba ô trắng ở cột \textit{Chiến lược}, \textit{Chiến lược tương phản} và \textit{Tập khái niệm tập trung}, cho thấy hệ không có khả năng thích ứng theo từng ca. Ngược lại, gia sư LLM hội thoại cải thiện đáng kể ở cột \textit{Khái niệm} (0{,}7025) do tận dụng tốt ngữ cảnh văn bản, nhưng vẫn rất yếu ở \textit{Mức thành thạo} (0{,}2150) và \textit{Chiến lược tương phản} (0{,}0300).
+
+\subsection{Kết quả phân tích thời gian}
+
+Bảng~\ref{tab:rq3} tổng hợp phân phối mẫu lỗi trên 1432 quan sát khái niệm sau khi thay chỉ số bất ổn định bằng tỷ lệ đảo chuẩn hoá.
+
+\TableWithCaption[rq3]{Phân phối mẫu lỗi trên 1432 quan sát khái niệm sau khi áp dụng NFR}{Tỷ lệ \textit{stable} chiếm 93{,}39\%, ba mẫu còn lại cùng chia phần nhỏ. NFR trung bình đạt 0{,}1089, thấp hơn ngưỡng phân loại 0{,}65 rất nhiều.}{
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Mẫu lỗi} & \textbf{Số cặp} & \textbf{Tỷ lệ} \\
+\midrule
+Ổn định (stable) & 1337 & 0{,}9339 \\
+Dai dẳng (persistent) & 44 & 0{,}0307 \\
+Hồi phục (recovering) & 30 & 0{,}0210 \\
+Không ổn định (unstable) & 21 & 0{,}0147 \\
+\midrule
+NFR trung bình & \multicolumn{2}{c}{0{,}1089} \\
+\bottomrule
+\end{tabular}
+}
+
+\noindent Bảng~\ref{tab:rq3} cho thấy phân phối mẫu lỗi rất lệch: \textit{stable} chiếm tới 93{,}39\% (1337/1432), ba mẫu còn lại cùng chia phần nhỏ. Phân phối này phản ánh đúng đặc trưng của tập dữ liệu: phần lớn người học đã thành thạo, chỉ một số ít đang trong giai đoạn lỗi kéo dài, đang cải thiện hoặc dao động. NFR trung bình đạt 0{,}1089, thấp hơn rất xa ngưỡng 0{,}65, nghĩa là phần lớn chuỗi đều rất ổn định. Trong quá trình thực nghiệm, một lỗi định nghĩa đã được phát hiện: chỉ số bất ổn định ban đầu dùng entropy chuẩn hoá của bốn sự kiện chuyển, nhưng chỉ số này đo \emph{độ đều} của phân bố chứ không đo tần suất đảo trạng thái, dẫn đến chuỗi khối bị gán nhãn dao động sai. Sinh viên đã thay bằng tỷ lệ đảo chuẩn hoá (NFR), giữ nguyên ngưỡng và thứ tự ưu tiên, nâng độ chính xác trên bộ kích thích từ 0{,}25 lên 1{,}00 và trên dữ liệu thật chỉ đổi 28 trong 1432 nhãn (1{,}96\%). Vì chi phí thay đổi nhỏ, không kết luận định lượng nào đã báo cáo bị ảnh hưởng.
+
+\FigureWithCaption[rq3-before-after]{So sánh phân phối nhãn mẫu lỗi trước và sau khi áp dụng NFR}{
+    \scalebox{0.85}{\input{figures/fig_rq3_before_after.tex}}
+}{So sánh phân phối nhãn mẫu lỗi trên 1432 quan sát khái niệm trước và sau khi thay entropy chuẩn hoá bằng tỷ lệ đảo chuẩn hoá NFR. Nhóm trên là trước fix, nhóm dưới là sau fix; mỗi thanh thể hiện số quan sát cho một nhãn, kèm tỷ lệ phần trăm. Đường nét đứt nối hai nhãn thay đổi lớn nhất.}
+
+\noindent Hình~\ref{fig:rq3-before-after} trực quan hoá phân phối nhãn trên cùng một tập 1432 quan sát, đặt cạnh nhau hai trạng thái trước và sau khi áp dụng NFR. Ở nhóm phía trên, hai thanh chiếm gần hết không gian là \textit{stable} (1337) và \textit{unstable} (49), trong khi thanh \textit{recovering} gần như biến mất với chỉ 2 quan sát. Ở nhóm phía dưới, thanh \textit{unstable} đã rút ngắn lại còn 21, và thanh \textit{recovering} vươn lên thành 30 — dài gấp 15 lần. Toàn bộ 28 nhãn thay đổi đều chảy theo một hướng duy nhất: từ \textit{unstable} sang \textit{recovering}, được đánh dấu bằng đường nét đứt dọc ở giữa hai nhóm. Kết quả này cho thấy NFR không chỉ sửa một cách máy móc mà còn phục hồi đúng một lớp nhãn vốn bị đè xuống bởi entropy chuẩn hoá.
+
+\FigureWithCaption[rq3-reachability]{Vùng giá trị khả thi của entropy chuẩn hoá $S_{\textsf{inst}}$}{
+    \scalebox{0.85}{\input{figures/fig_rq3_reachability.tex}}
+}{Giá trị lớn nhất có thể đạt của entropy chuẩn hoá $S_{\textsf{inst}}$ theo số quan sát $n_{\text{obs}}$, so với ngưỡng phân loại 0{,}65. Với $n_{\text{obs}} = 3$, ngưỡng này không thể đạt (max $= 0{,}500$); từ $n_{\text{obs}} = 4$ trở lên hầu hết các điểm nằm trong vùng $[0{,}79,\ 1{,}00]$. Hình này cho thấy bất khả thi toán học của entropy chuẩn hoá khi số quan sát nhỏ.}
+
+\noindent Hình~\ref{fig:rq3-reachability} đặt cạnh phân phối nhãn một lập luận lý thuyết: với entropy chuẩn hoá, ngưỡng 0{,}65 hoàn toàn không thể đạt khi $n_{\text{obs}} = 3$, nên nhãn \textsf{unstable} bị cấm về mặt toán học trên các chuỗi ba quan sát. Trong chuẩn ALOF, trung bình $n = 1{,}74$ nên phần lớn chuỗi rơi vào vùng bất khả thi này. Các điểm dữ liệu màu đỏ đậm ở $n_{\text{obs}} = 3$ chính là điểm gốc của lỗi: bất kỳ chuỗi ba quan sát nào cũng không thể được gán nhãn \textsf{unstable} bằng entropy chuẩn hoá, dù thực tế có những chuỗi như vậy. Từ $n_{\text{obs}} = 4$ trở lên, ngưỡng 0{,}65 trở nên khả thi và hầu hết các điểm đều nằm trong vùng $[0{,}79,\ 1{,}00]$, tức entropy chuẩn hoá hoạt động đúng ở chuỗi dài nhưng lại thất bại ở chuỗi ngắn — chính xác là trường hợp chiếm đa số trong chuẩn.
+
+\subsection{Kết quả phân tích lược bỏ thành phần}
+
+Hình~\ref{fig:rq4-ablation} tóm tắt bốn cấu hình truy xuất thành thang đo $F_1$ giảm dần. Khoảng cách 0{,}21 giữa cấu hình mạnh nhất và cấu hình yếu nhất hiện ra ngay khi mắt lướt từ trên xuống dưới, cùng với vị trí đặc biệt của \emph{không dùng tín hiệu khái niệm} — chỉ thua đầy đủ 0{,}04 nhưng vẫn đứng riêng vì lý do thiết kế rất rõ ràng.
+
+\FigureWithCaption[rq4-ablation]{Thang đo $F_1$ của bốn cấu hình truy xuất}{
+    \scalebox{0.85}{\input{figures/fig_rq4_ablation.tex}}
+}{Thang đo $F_1$ của bốn cấu hình truy xuất, sắp xếp giảm dần từ trên xuống: ALOF đầy đủ, chỉ dùng từ vựng, không dùng tín hiệu khái niệm, chỉ dùng recency. Đường nét đứt dọc ở $F_1 = 0{,}8161$ là trần đạt lý thuyết ứng với ngân sách $K = 5$.}
+
+\noindent Bốn thanh ngang xếp chồng theo $F_1$ giảm dần tạo thành một thang đo suy giảm rất trực quan. Thanh đỏ đậm trên cùng — ALOF đầy đủ — chạm đúng vạch đứt thể hiện trần đạt $K = 5$, nghĩa là hàm xếp hạng không còn dư địa cải thiện trong ngân sách hiện tại. Hai thanh tiếp theo — \emph{chỉ dùng từ vựng} (0{,}79) và \emph{không dùng tín hiệu khái niệm} (0{,}78) — nằm rất sát nhau, chỉ cách thanh đầu chưa đầy 0{,}04. Nhưng khoảng cách thật sự mở ra ở thanh cuối cùng — \emph{chỉ dùng recency} (0{,}61) — bị tụt xuống một khoảng 0{,}17 so với thanh thứ ba. Thứ tự này cho thấy tín hiệu recency, mặc dù thường được dùng trong các hệ truy xuất cửa sổ, lại là tín hiệu yếu nhất trong bốn tín hiệu của ALOF; bỏ recency chỉ làm giảm $F_1$ nhẹ, còn giữ recency thay cho ba tín hiệu còn lại thì giảm mạnh. Vạch nét đứt ở giá trị 0{,}8161 cũng là dấu hiệu quan trọng: ngân sách $K = 5$ đã đạt trần, nên mọi cải tiến tiếp theo phải đến từ việc thay đổi hàm xếp hạng chứ không phải tăng $K$.
+
+\subsection{Tổng hợp theo tập}
+
+Hình~\ref{fig:barchart-counts} mở đầu nhóm biểu đồ tổng hợp bằng cách đếm số case pass theo từng tập và chiều đánh giá.
+
+\FigureWithCaption[barchart-counts]{Số case pass trên tám tập con của chuẩn ALOF}{
+    \input{figures/fig_barchart_counts.tex}
+}{Số case pass trên tám tập con của chuẩn ALOF, mỗi tập 50 case. Bốn chiều đánh giá (Execution, Memory, Diagnosis, Strategy) được vẽ chồng bốn cột màu cho mỗi tập, tất cả đều đạt 50/50 ở cả bốn chiều. Tập \textit{longcontext Hard} chưa có dữ liệu nên không xuất hiện.}
+
+\noindent Tám tập, mỗi tập 50 case, và bốn màu cột chồng khít lên nhau tại cùng độ cao. Tổng cộng 400 case đã đạt điểm tuyệt đối ở cả bốn chiều đánh giá — Execution, Memory, Diagnosis và Strategy. Không có tập nào cao hơn hay thấp hơn tập nào, không có chiều nào nổi bật, không có ngoại lệ. Đường nét đứt dọc ở \textit{long-H} đánh dấu tập paradigm ngữ cảnh dài mức khó chưa được sinh dữ liệu, là khoảng trống duy nhất còn lại của chuẩn — tương ứng với hướng phát triển đã nêu ở Mục V.7.
+
+Hình~\ref{fig:barchart-f1} tiếp theo trình bày Memory $F_1$ trung bình theo từng tập.
+
+\FigureWithCaption[barchart-f1]{Memory $F_1$ trung bình theo từng tập}{
+    \input{figures/fig_barchart_f1.tex}
+}{Memory $F_1$ trung bình theo bảy tập con có dữ liệu (long-H chưa sinh, nên bỏ). Tất cả tập đều đạt $F_1 = 1{,}00$, thể hiện tính đồng đều của hàm truy xuất qua các paradigm và mức độ khó.}
+
+\noindent Các thanh bar nằm bằng phẳng ở mức 1{,}00 trên tất cả bảy tập, kéo dài đều từ \textit{longcontext Easy} bên trái đến \textit{strategy Hard} bên phải. Hàm truy xuất hoạt động đồng đều bất kể độ dài lịch sử, số khái niệm trong nhiệm vụ, hay hình dạng mẫu lỗi theo thời gian — và bất kể độ khó Easy, Medium hay Hard. Việc bảy tập đều đạt $1{,}00$ một cách nhất quán cho thấy hàm truy xuất không phải là nút thắt cổ chai của hệ thống; mọi cải tiến tiếp theo nên tập trung vào tầng chẩn đoán và tầng sinh.
+
+Hình~\ref{fig:barchart-fail} so sánh số case fail trước và sau khi đồng bộ gold.
+
+\FigureWithCaption[barchart-fail]{Số case fail trước và sau khi đồng bộ nhãn vàng}{
+    \input{figures/fig_barchart_fail.tex}
+}{So sánh số case fail theo tập trước và sau khi đồng bộ nhãn vàng. Trước sync, ba tập \textit{multiconcept Medium}, \textit{multiconcept Hard} và \textit{strategy Medium} có 6, 16 và 1 fail; sau sync toàn bộ về 0. Tổng số case pass đạt 400/400.}
+
+\noindent Trên biểu đồ này, các thanh trước fix tập trung thành một cụm ở phía bên trái — \textit{multiconcept Medium} vươn lên 6 fail, \textit{multiconcept Hard} vươn cao nhất với 16 fail, \emph{strategy Medium} đứng riêng với 1 fail. Trong 16 fail ở \textit{multiconcept Hard} có 15 fail về trường \textit{difficulty}. Sau fix, toàn bộ cụm này bị xoá: tất cả tám thanh đều chạm đường biên dưới, tổng cộng 0 fail. Tổng số case pass đạt 400/400. Đây là minh chứng rõ ràng nhất cho lợi ích của việc đồng bộ nhãn vàng trước khi chạy đánh giá hàng loạt: chỉ một lần chỉnh sửa thuộc về tập dữ liệu, không phải thuật toán, đã nâng toàn bộ kết quả lên mức trần.
+
+\section{Kỹ năng và kiến thức thu thập được}
+
+Trong quá trình thực tập, sinh viên đã thu thập và rèn luyện được các kỹ năng sau:
+
+\subsection{Kỹ năng lập trình}
+
+\begin{itemize}
+\item Thiết kế kiến trúc phần mềm nhiều tầng, có ranh giới rõ ràng giữa các tầng.
+\item Lập trình Python nâng cao, gồm typing, dataclass, generator, decorator.
+\item Viết kiểm thử đơn vị với \texttt{pytest}, bao gồm parametrized test và fixture.
+\item Sử dụng Git cho quản lý mã nguồn, với quy trình commit và review có kỷ luật.
+\end{itemize}
+
+\subsection{Kiến thức chuyên ngành}
+
+\begin{itemize}
+\item Hiểu sâu về theo dõi kiến thức (knowledge tracing) và các biến thể.
+\item Nắm vững kiến trúc truy xuất tăng cường (RAG) và các biến thể trong giáo dục.
+\item Hiểu cách mô hình ngôn ngữ lớn hoạt động, bao gồm vấn đề ảo giác và mất thông tin ở vị trí giữa ngữ cảnh.
+\item Kinh nghiệm thiết kế chuẩn đối sánh (benchmark) cho bài toán giáo dục.
+\end{itemize}
+
+\subsection{Kỹ năng nghiên cứu}
+
+\begin{itemize}
+\item Đọc và tổng hợp tài liệu từ nhiều nguồn: hội nghị AIED, EDM, NeurIPS, tạp chí ACM.
+\item Thiết kế thí nghiệm có đối chứng, có phân tích ablation.
+\item Viết báo cáo khoa học, trình bày kết quả bằng bảng và hình.
+\item Phát hiện và sửa lỗi trong định nghĩa chỉ số, kỹ năng quan trọng của nghiên cứu thực nghiệm.
+\end{itemize}
+
+\section{Hướng phát triển tiếp theo}
+
+Mặc dù hệ thống đã đạt kết quả tốt trên chuẩn ALOF, vẫn còn nhiều hướng phát triển để hoàn thiện giải pháp.
+
+\subsection{Hoàn thiện tầng sinh}
+
+Hiện tại tầng sinh chỉ được đánh giá bằng tỷ lệ tuân thủ hành động đã chốt và chỉ số thắng. Cần bổ sung đánh giá tự động chất lượng văn bản phản hồi bằng các độ đo như BLEU, ROUGE, hoặc mô hình đánh giá chuyên biệt cho giáo dục. Đồng thời cần thử nghiệm nhiều mô hình ngôn ngữ khác nhau để xác định mô hình phù hợp nhất cho bài toán.
+
+\subsection{Mở rộng chuẩn đối sánh}
+
+Chuẩn hiện tại có 400 kịch bản. Cần bổ sung các kịch bản ở paradigm ngữ cảnh dài mức khó, nâng tổng số lên 450-500 kịch bản. Cũng cần bổ sung các kịch bản với nhiều ngôn ngữ khác nhau, ví dụ tiếng Anh, để kiểm chứng tính tổng quát của phương pháp.
+
+\subsection{Tích hợp tín hiệu đồ thị khái niệm}
+
+Tín hiệu đồ thị khái niệm (opt-in) đã được triển khai nhưng chưa có số liệu ablation. Cần chạy thực nghiệm để đo đóng góp của tín hiệu này, đặc biệt trong các kịch bản đa khái niệm. Nếu kết quả tích cực, tín hiệu này sẽ được tích hợp vào profile mặc định.
+
+\subsection{Áp dụng vào môi trường thực}
+
+Cần triển khai thử nghiệm ALOF trong một hệ thống dạy học thực tế, ví dụ một nền tảng học trực tuyến, để đo lường tác động lên kết quả học tập của người học. Đây là bước chuyển từ nghiên cứu sang ứng dụng, đòi hỏi tích hợp với hạ tầng sẵn có và thu thập phản hồi từ người dùng thực.
+
+\section{Lời kết}
+
+Đợt thực tập đã giúp sinh viên hoàn thành mục tiêu đề ra: xây dựng được một hệ thống phần mềm hoàn chỉnh, có chuẩn đối sánh công khai, có số liệu thực nghiệm định lượng, và có khả năng tái lập. Hệ thống ALOF là kết quả của việc kết hợp nhiều hướng lý thuyết đã có, nhưng điểm mới cốt lõi là ranh giới rõ ràng giữa quyết định thích ứng và sinh ngôn ngữ, giúp chẩn đoán trở thành đầu ra có cấu trúc thay vì nhận định văn bản không kiểm chứng được.

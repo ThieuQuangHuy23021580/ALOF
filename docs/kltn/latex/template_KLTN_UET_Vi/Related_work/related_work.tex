@@ -24,7 +24,7 @@ Hai khoảng trống của hướng theo dõi kiến thức liên quan trực ti
 
 Kiến trúc RAG~\cite{lewis2020retrieval} giải quyết tốt bài toán truy xuất tri thức mở từ kho văn bản, và đã trở thành cách tiếp cận chuẩn cho tầng cung cấp ngữ cảnh trong các hệ thống dựa trên LLM~\cite{gao2023ragsurvey}. Trong giáo dục, hướng này xuất hiện ở nhiều công trình với biến thể khác nhau: truy xuất bài giảng liên quan, truy xuất lịch sử tương tác, hoặc truy xuất bài tập tương tự.
 
-Điểm chung là đối tượng truy xuất là văn bản, và tín hiệu xếp hạng là độ tương đồng ngữ nghĩa giữa truy vấn và văn bản. Hệ quả là ba tín hiệu học tập cốt lõi, gồm tập khái niệm, tín hiệu đúng sai và mốc thời gian, không được khai thác. Hơn nữa, khi lịch sử dài được nhồi toàn bộ vào ngữ cảnh, mô hình ngôn ngữ có xu hướng bỏ sót thông tin ở vị trí giữa ngữ cảnh~\cite{liu2024lost}. ALOF thay thế tín hiệu tương đồng đơn lẻ bằng sáu tín hiệu có cấu trúc, qua đó biến truy xuất từ bài toán ngữ nghĩa thuần tuý thành bài toán xếp hạng đa tiêu chí.
+Điểm chung là đối tượng truy xuất là văn bản, và tín hiệu xếp hạng là độ tương đồng ngữ nghĩa giữa truy vấn và văn bản. Hệ quả là ba tín hiệu học tập cốt lõi, gồm tập khái niệm, tín hiệu đúng sai và mốc thời gian, không được khai thác. Hơn nữa, khi lịch sử dài được nhồi toàn bộ vào ngữ cảnh, mô hình ngôn ngữ có xu hướng bỏ sót thông tin ở vị trí giữa ngữ cảnh~\cite{liu2024lost}. ALOF thay thế tín hiệu tương đồng đơn lẻ bằng bốn tín hiệu có cấu trúc, qua đó biến truy xuất từ bài toán ngữ nghĩa thuần tuý thành bài toán xếp hạng đa tiêu chí.
 
 \section{Gia sư ngôn ngữ lớn}
 
@@ -50,7 +50,7 @@ Kết quả thực nghiệm ở Chương~\ref{chap:experiments} minh hoạ rõ h
 
 \section{So sánh với phương pháp đề xuất}
 
-Bảng~\ref{tab:related-compare} đặt ALOF cạnh năm hướng đã khảo sát trên sáu khía cạnh. Quy ước: $\bullet$ là hỗ trợ rõ ràng, $\circ$ là hỗ trợ hạn chế, $\xmark$ là không hỗ trợ.
+Bảng~\ref{tab:related-compare} đặt ALOF cạnh năm hướng đã khảo sát trên sáu khía cạnh. Quy ước: $\bullet$ là hỗ trợ rõ ràng, $\circ$ là hỗ trợ hạn chế, $\texttimes$ là không hỗ trợ.
 
 \begin{table}[H]
 \centering
@@ -61,17 +61,17 @@ Bảng~\ref{tab:related-compare} đặt ALOF cạnh năm hướng đã khảo s�
 \textbf{Hướng} & \textbf{Lịch sử} & \textbf{Khái niệm} & \textbf{Đúng sai} & \textbf{Thời gian} & \textbf{Truy xuất} & \textbf{Chẩn đoán} \\
 \midrule
 BKT và mô hình xác suất~\cite{corbett1995knowledge}
-  & $\bullet$ & $\circ$ & $\bullet$ & $\xmark$ & $\xmark$ & $\circ$ \\
+  & $\bullet$ & $\circ$ & $\bullet$ & $\texttimes$ & $\texttimes$ & $\circ$ \\
 Theo dõi kiến thức học sâu~\cite{piech2015deep, ghosh2020context}
-  & $\bullet$ & $\bullet$ & $\bullet$ & $\circ$ & $\xmark$ & $\xmark$ \\
+  & $\bullet$ & $\bullet$ & $\bullet$ & $\circ$ & $\texttimes$ & $\texttimes$ \\
 Theo dõi kiến thức có quên~\cite{im2023folibi, wang2024cpf}
-  & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\xmark$ & $\xmark$ \\
+  & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\texttimes$ & $\texttimes$ \\
 Gia sư luật (Cognitive Tutor, AutoTutor)~\cite{anderson1995cognitive, graesser2004autotutor}
-  & $\bullet$ & $\bullet$ & $\bullet$ & $\xmark$ & $\xmark$ & $\bullet$ \\
+  & $\bullet$ & $\bullet$ & $\bullet$ & $\texttimes$ & $\texttimes$ & $\bullet$ \\
 RAG cho sinh văn bản~\cite{lewis2020retrieval, gao2023ragsurvey}
-  & $\xmark$ & $\xmark$ & $\xmark$ & $\xmark$ & $\bullet$ & $\xmark$ \\
+  & $\texttimes$ & $\texttimes$ & $\texttimes$ & $\texttimes$ & $\bullet$ & $\texttimes$ \\
 Gia sư LLM kết hợp KT--RAG~\cite{li2024tutorllm, wang2024tutor}
-  & $\bullet$ & $\circ$ & $\circ$ & $\circ$ & $\bullet$ & $\xmark$ \\
+  & $\bullet$ & $\circ$ & $\circ$ & $\circ$ & $\bullet$ & $\texttimes$ \\
 \midrule
 ALOF (đề xuất)
   & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
@@ -83,7 +83,7 @@ Cột \textbf{Lịch sử} cho thấy một sự phân hóa mà bảng cũ khôn
 
 Cột \textbf{Thời gian} tách ALOF khỏi cả ba hệ gia sư luật và khỏi RAG. Trong các hệ gia sư luật, thời gian hoàn toàn vắng mặt ở tầng ra quyết định, và sự hồi phục trong học tập được xử lý bằng cơ chế \emph{hỏi lại} chứ không phải bằng phân tích chuỗi. Trong RAG, thời gian vắng mặt hoàn toàn vì đơn vị truy xuất là văn bản tĩnh. Ba hàng theo dõi kiến thức có thời gian, nhưng ở đó thời gian là hệ số giảm cường độ chứ không phải đối tượng phân tích.
 
-Hai cột cuối là nơi khoảng cách lớn nhất. Cột \textbf{Truy xuất} chỉ có ba hàng đạt $\bullet$: RAG, gia sư LLM kết hợp KT--RAG, và ALOF. Nhưng hai hàng đầu truy xuất theo ngữ nghĩa trên văn bản, còn ALOF truy xuất theo sáu tín hiệu trên bản ghi có cấu trúc. Cột \textbf{Chẩn đoán} cho thấy nghịch lý: các hệ gia sư luật có chẩn đoán tốt nhất về mặt cấu trúc, trong khi các hệ dựa trên mô hình ngôn ngữ có chẩn đoán tệ nhất, vì chẩn đoán được sinh tự do. ALOF là hàng duy nhất có cả hai cột \textbf{Truy xuất} và \textbf{Chẩn đoán} đạt $\bullet$, và đó là định nghĩa vận hành của kiến trúc ba tầng.
+Hai cột cuối là nơi khoảng cách lớn nhất. Cột \textbf{Truy xuất} chỉ có ba hàng đạt $\bullet$: RAG, gia sư LLM kết hợp KT--RAG, và ALOF. Nhưng hai hàng đầu truy xuất theo ngữ nghĩa trên văn bản, còn ALOF truy xuất theo bốn tín hiệu trên bản ghi có cấu trúc. Cột \textbf{Chẩn đoán} cho thấy nghịch lý: các hệ gia sư luật có chẩn đoán tốt nhất về mặt cấu trúc, trong khi các hệ dựa trên mô hình ngôn ngữ có chẩn đoán tệ nhất, vì chẩn đoán được sinh tự do. ALOF là hàng duy nhất có cả hai cột \textbf{Truy xuất} và \textbf{Chẩn đoán} đạt $\bullet$, và đó là định nghĩa vận hành của kiến trúc ba tầng.
 
 \section{Định vị chuẩn đối sánh}
 

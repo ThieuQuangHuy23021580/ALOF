@@ -1,0 +1,41 @@
+\chapter{Motivation}\label{chap:Motivation}
+
+Để làm rõ động lực nghiên cứu và những thách thức thực tế trong việc xây dựng hệ thống hỏi đáp y học cổ truyền Việt Nam, chúng tôi phân tích một ví dụ điển hình từ một dự án mã nguồn mở gần đây nhất trong lĩnh vực này: VieMedKG.
+
+\section{Ví dụ thực tế: Hệ thống VieMedKG}
+
+Chúng tôi xem xét bộ dữ liệu và mã nguồn của dự án VieMedKG\footnote{Mã nguồn công khai tại: \url{https://github.com/HySonLab/VieMedKG/}} được công bố bởi Trinh và cộng sự. Đây là nỗ lực đầu tiên trong việc xây dựng một Đồ thị tri thức (Knowledge Graph) quy mô lớn dành riêng cho Y học cổ truyền Việt Nam.
+
+Ví dụ này được coi là tiêu biểu và đủ độ phức tạp vì nó bao gồm một đồ thị tri thức chứa 41.549 thực thể (bao gồm bệnh, triệu chứng, dược liệu...) và 42.112 mối quan hệ. Hệ thống này cũng tích hợp một pipeline RAG (Retrieval-Augmented Generation) hoàn chỉnh sử dụng GPT-4 để trả lời câu hỏi dựa trên đồ thị.
+
+\section{Phân tích vấn đề}
+
+Dựa trên việc khảo sát cấu trúc dữ liệu và kết quả đầu ra của VieMedKG, chúng tôi nhận thấy hai vấn đề cốt lõi (tương ứng với các hạn chế đã nêu ở Chương 1):
+
+\subsection{Vấn đề 1: Sai lệch tri thức do quy trình dịch thuật (Data Quality Issue)}  
+Vấn đề lớn nhất của ví dụ này nằm ở nguồn gốc dữ liệu. VieMedKG được xây dựng bằng cách lấy dữ liệu từ OpenKG (một cơ sở dữ liệu Y học cổ truyền Trung Quốc), sau đó dịch sang tiếng Anh bằng Baidu Translator rồi chuyển ngữ về tiếng Việt. Việc phụ thuộc vào dữ liệu dịch tự động từ y lý Trung Quốc khiến các thuật ngữ chuyên môn không phản ánh đúng bản sắc của ``Thuốc Nam'' (Y học cổ truyền Việt Nam). Ví dụ, các vị thuốc đặc hữu của Việt Nam hoặc các tên gọi dân gian miền nhiệt đới có thể bị thay thế bằng các thuật ngữ Hán-Việt xa lạ hoặc bị sai lệch ngữ nghĩa trong quá trình dịch bắc cầu qua tiếng Anh, dẫn đến việc hệ thống cung cấp thông tin không sát với thực tế điều trị tại Việt Nam.
+
+\subsection{Vấn đề 2: Hiệu suất thấp trên các câu hỏi phức tạp (Reasoning Limitation)}  
+Mặc dù đã áp dụng kỹ thuật GraphRAG tiên tiến, khả năng truy xuất và suy luận của hệ thống trên các câu hỏi phức tạp (multi-hop) vẫn còn hạn chế. Dữ liệu đầu vào không chuẩn xác (do vấn đề dịch thuật nêu trên) dẫn đến việc mô hình ngôn ngữ (LLM) khi thực hiện bước ``Generation'' sẽ nhận được các ngữ cảnh (context) sai hoặc nhiễu. Điều này khiến câu trả lời cuối cùng dù trôi chảy về văn phong nhưng lại thiếu chính xác về nội dung y học.
+
+\section{Thử nghiệm và Đánh giá}
+
+Để minh chứng cụ thể cho các nhận định trên, chúng tôi tham chiếu lại thử nghiệm được thực hiện trên chính bộ dữ liệu benchmark của VieMedKG với cấu hình như sau:
+
+\begin{itemize}
+    \item \textbf{Tác vụ}: Hỏi đáp tri thức y học (KGQA) với các câu hỏi yêu cầu suy luận 2 bước (2-hop questions), ví dụ: ``Thuốc nào chữa được bệnh có triệu chứng X?''.
+    \item \textbf{Giải pháp thử nghiệm}: Sử dụng kỹ thuật RAG (Retrieval-Augmented Generation) kết hợp với mô hình ngôn ngữ GPT-4. Đây là cấu hình mạnh nhất (State-of-the-art) được áp dụng trong dự án này.
+    \item \textbf{Metric đánh giá}: Sử dụng chỉ số BLEU và ROUGE để đo lường độ tương đồng giữa câu trả lời của hệ thống và đáp án chuẩn.
+\end{itemize}
+
+\section{Kết quả và Nhận xét}
+
+Kết quả thực nghiệm được trích xuất từ báo cáo của VieMedKG cho thấy những con số đáng chú ý:
+
+Với các câu hỏi phức tạp (2-hop), giải pháp GPT-4 kết hợp RAG chỉ đạt chỉ số BLEU là 0.235 và ROUGE là 0.298. Con số này cho thấy độ chính xác của câu trả lời vẫn ở mức thấp, mặc dù đã sử dụng mô hình ngôn ngữ mạnh nhất hiện nay (GPT-4) và có sự hỗ trợ của Đồ thị tri thức.
+
+\textbf{Nhận định}: Kết quả này xác nhận rằng chỉ áp dụng công nghệ RAG là chưa đủ nếu dữ liệu nền tảng (Knowledge Graph) không đảm bảo chất lượng. Việc sử dụng dữ liệu dịch thuật từ tiếng Trung (như trong VieMedKG) đã tạo ra một ``giới hạn trần'' (performance ceiling) khiến hệ thống không thể đạt độ chính xác cao, bất kể mô hình ngôn ngữ có thông minh đến đâu. Hệ thống không thể ``work'' hiệu quả khi đầu vào chứa nhiễu ngữ nghĩa.
+
+\section{Kết luận}
+
+Từ ví dụ thực tế trên, có thể thấy rằng nhu cầu cấp thiết hiện nay không chỉ là áp dụng công nghệ mới (như GraphRAG) mà quan trọng hơn là phải xây dựng được một nguồn dữ liệu chuẩn hóa, có nguồn gốc bản địa. Đây chính là động lực để khóa luận này tập trung vào việc tự xây dựng Đồ thị tri thức từ y văn chính thống của Việt Nam, nhằm giải quyết tận gốc vấn đề chất lượng dữ liệu mà các nghiên cứu trước (như VieMedKG) đang gặp phải.

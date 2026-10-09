@@ -1,0 +1,90 @@
+% Figure 5.X — Heatmap độ chính xác khớp RQ2
+% 4 cấu hình × 5 trường chẩn đoán, màu từ xanh nhạt (thấp) đến đỏ đậm (cao)
+
+\centering
+\scriptsize
+\begin{tikzpicture}[
+  font=\sffamily,
+  hdr/.style={
+    rectangle, draw=alofdark, very thick,
+    minimum width=2.2cm, minimum height=0.9cm,
+    align=center,
+    fill=alofdark, text=white,
+    font=\bfseries\small
+  },
+  rowlbl/.style={
+    rectangle, draw=alofdark, thick,
+    minimum width=2.6cm, minimum height=0.9cm,
+    align=center,
+    fill=aloflight,
+    font=\scriptsize\bfseries
+  },
+  cell/.style={
+    rectangle, draw=alofdark, thick,
+    minimum width=2.2cm, minimum height=0.9cm,
+    align=center,
+    font=\scriptsize\bfseries
+  },
+  sbox/.style={
+    rectangle, draw=alofdark, thick,
+    minimum width=0.7cm, minimum height=0.45cm,
+    font=\scriptsize, inner sep=0pt
+  }
+]
+
+
+% Column headers
+\node[hdr] at (1.3, 4.6) {Khái niệm};
+\node[hdr] at (3.9, 4.6) {Mức\\thành thạo};
+\node[hdr] at (6.5, 4.6) {Chiến lược};
+\node[hdr] at (9.1, 4.6) {Chiến lược\\tương phản};
+\node[hdr] at (11.7, 4.6) {Tập khái niệm\\tập trung};
+
+% Row labels
+\node[rowlbl] at (-1.5, 3.7) {ALOF đầy đủ};
+\node[rowlbl] at (-1.5, 2.8) {ALOF không\\dùng bằng chứng};
+\node[rowlbl] at (-1.5, 1.9) {Gia sư LLM\\hội thoại};
+\node[rowlbl] at (-1.5, 1.0) {Gia sư chiến lược\\cố định};
+
+% Row 1: ALOF đầy đủ — tất cả 1.00
+\foreach \x in {1.3, 3.9, 6.5, 9.1, 11.7} {
+  \node[cell, fill=alofaccent!90, text=white] at (\x, 3.7) {1{,}00};
+}
+
+% Row 2: ALOF không dùng bằng chứng — 1.00, 0.8950, 0.6725, 0.7700, 0.8940
+\node[cell, fill=alofaccent!90, text=white] at (1.3, 2.8)  {1{,}00};
+\node[cell, fill=alofaccent!80]               at (3.9, 2.8)  {0{,}8950};
+\node[cell, fill=alofaccent!60]               at (6.5, 2.8)  {0{,}6725};
+\node[cell, fill=alofaccent!70]               at (9.1, 2.8)  {0{,}7700};
+\node[cell, fill=alofaccent!80]               at (11.7, 2.8) {0{,}8940};
+
+% Row 3: Gia sư LLM hội thoại — 0.7025, 0.2150, 0.3675, 0.0300, 0.2700
+\node[cell, fill=alofaccent!60]               at (1.3, 1.9)  {0{,}7025};
+\node[cell, fill=alofaccent!20]               at (3.9, 1.9)  {0{,}2150};
+\node[cell, fill=alofaccent!35]               at (6.5, 1.9)  {0{,}3675};
+\node[cell, fill=alofaccent!5]                at (9.1, 1.9)  {0{,}0300};
+\node[cell, fill=alofaccent!25]               at (11.7, 1.9) {0{,}2700};
+
+% Row 4: Gia sư chiến lược cố định — 0.3200, 0.2150, 0.0000, 0.0000, 0.0000
+\node[cell, fill=alofaccent!30]               at (1.3, 1.0)  {0{,}3200};
+\node[cell, fill=alofaccent!20]               at (3.9, 1.0)  {0{,}2150};
+\node[cell, fill=white]                        at (6.5, 1.0)  {0{,}0000};
+\node[cell, fill=white]                        at (9.1, 1.0)  {0{,}0000};
+\node[cell, fill=white]                        at (11.7, 1.0) {0{,}0000};
+
+% Color legend
+\node[font=\scriptsize, alofmuted] at (-1.5, -0.1) {Thang màu:};
+\foreach \i/\col in {0/white, 1/alofaccent!20, 2/alofaccent!40, 3/alofaccent!60, 4/alofaccent!80, 5/alofaccent!90} {
+  \node[sbox, fill=\col, draw=alofdark] at (-0.4 + 0.7*\i, -0.1) {};
+}
+\node[font=\scriptsize, alofmuted] at (4.2, -0.1) {$0{,}00$};
+\node[font=\scriptsize, alofmuted] at (12.0, -0.1) {$1{,}00$};
+
+% Note about ceiling
+\node[font=\scriptsize, alofmuted, align=center] at (5.0, -1.0)
+  {ALOF đầy đủ đạt giá trị 1{,}00 trên cả 5 trường (hàng đỏ đặc),\\
+   trong khi ba cấu hình còn lại có ít nhất một trường dưới 0{,}40.};
+
+\end{tikzpicture}
+
+

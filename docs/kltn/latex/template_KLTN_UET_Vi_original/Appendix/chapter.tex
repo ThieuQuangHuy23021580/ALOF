@@ -1,0 +1,179 @@
+% Dùng \chapter* để ẩn chữ "Chương 8"
+\chapter*{Phụ lục} 
+\addcontentsline{toc}{chapter}{Phụ lục} 
+\setcounter{section}{0} 
+\setcounter{figure}{0}
+
+
+\renewcommand{\thesection}{A.\arabic{section}}
+
+
+\renewcommand{\thefigure}{A.\arabic{figure}}
+
+% --- MỤC 1 ---
+\section{Prompt cho mô hình đánh giá}
+\label{sec:judge_prompt}
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Prompt cho mô hình đánh giá}]
+\small
+
+\textbf{Prompt:} Bạn là \textbf{chuyên gia đánh giá} câu trả lời cho bài toán hỏi đáp tự động. Nhiệm vụ của bạn là so sánh hai câu trả lời với đáp án chuẩn (reference answer) và xác định câu nào \textbf{giống hoặc gần giống} đáp án chuẩn hơn.
+
+\vspace{0.2cm}
+\textbf{Input Data:} 
+Câu hỏi: \{question\}; Đáp án chuẩn: \{reference\}; Câu trả lời A: \{answer\_a\}; Câu trả lời B: \{answer\_b\}.
+
+\vspace{0.2cm}
+\textbf{Tiêu chí đánh giá:} 
+Đối chiếu từng thông tin, ý chính, số liệu... giữa mỗi câu trả lời và đáp án chuẩn. Nếu hai câu trả lời đều đúng về ý nghĩa, dù dùng từ khác, hãy chọn \textbf{"TIE"}. Không thiên vị cách diễn đạt, chỉ quan tâm \textbf{ý nghĩa và độ chính xác}. Nếu một câu trả lời đúng hơn, đầy đủ hơn, sát đáp án chuẩn hơn thì chọn câu đó là \textbf{WINNER}. Nếu một câu trả lời sai hoặc thiếu ý quan trọng, điểm thấp hơn.
+
+\vspace{0.2cm}
+\textbf{Chấm điểm từng câu trả lời (1--10) như sau.}
+\textbf{10:} \textbf{Giống hệt} hoặc rất gần về ý nghĩa so với đáp án chuẩn. 
+\textbf{7--9:} \textbf{Gần giống}, chỉ thiếu hoặc thừa chi tiết nhỏ. 
+\textbf{4--6:} \textbf{Đúng một phần}, thiếu hoặc sai một số ý quan trọng. 
+\textbf{1--3:} \textbf{Khác hoàn toàn}, sai ý chính hoặc không liên quan.
+
+\vspace{0.2cm}
+\textbf{Yêu cầu:} 
+Nếu cả hai tương đương, chọn \textbf{TIE}. Nếu một câu tốt hơn, chọn \textbf{A hoặc B}. \textbf{Giải thích rõ ràng} (1–2 câu) lý do chọn. \textbf{Đánh giá công bằng}, không thiên vị độ dài câu trả lời.
+
+\vspace{0.2cm}
+\textbf{Định dạng trả lời (bắt buộc):} 
+WINNER: [A/B/TIE] | REASON: [Giải thích ngắn gọn] | SCORE\_A: [1-10] | SCORE\_B: [1-10]
+
+\end{tcolorbox}
+
+% --- MỤC 2 ---
+\section{Prompt sinh dữ liệu đánh giá}
+\label{sec:data_gen} 
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Prompt Template tạo câu hỏi benchmark}]
+\small
+
+\textbf{Prompt:} Bạn là \textbf{chuyên gia y học cổ truyền} và có nhiệm vụ tạo ra câu hỏi tự nhiên từ các thực thể và mối quan hệ trong đồ thị tri thức. Hãy diễn đạt lại câu hỏi kỹ thuật dưới dạng tiếng Việt tự nhiên, đầy đủ ý, không dùng ngoặc vuông quanh thực thể.
+
+\vspace{0.2cm}
+\textbf{Input Data:}~
+Thực thể 1: \{head\}; Thực thể 2: \{intermediate\}; Thực thể 3: \{tail\}; Mẫu câu hỏi kỹ thuật: \{base\_question\}
+
+\vspace{0.2cm}
+\textbf{Tiêu chí tạo câu hỏi:} Giữ đủ các phần thông tin quan trọng (không bỏ sót thực thể hoặc quan hệ) và tuyệt đối không dùng ngoặc vuông quanh thực thể. Câu hỏi cần diễn đạt tự nhiên, đúng văn phong tiếng Việt, độ dài không quá 30 từ. Lưu ý cụ thể: nếu là triệu chứng phải hỏi rõ của bệnh gì; nếu là bài thuốc phải hỏi rõ nguyên liệu hoặc công hiệu. Tránh hỏi dạng Yes/No hoặc hỏi quá chung chung.
+
+\vspace{0.2cm}
+\textbf{Yêu cầu:}
+Trả về duy nhất một câu hỏi ở dạng JSON: \texttt{\{"question": "..." \}}
+
+\vspace{0.2cm}
+\textbf{Ví dụ:}
+Input: Có triệu chứng Sốt cao thì là triệu chứng của bệnh gì và dùng cây thuốc nào để chữa?\\
+Output: \texttt{\{"question": "Sốt cao là triệu chứng của bệnh gì và dùng cây thuốc nào chữa?"\}}
+
+\end{tcolorbox}
+
+\section{Prompt sinh câu trả lời}
+\label{sec:answer_gen_prompt} % Đã sửa label cho khớp với nội dung
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Prompt Template sinh câu trả lời cuối cùng}]
+\small
+
+\textbf{Role \& Context:} Bạn là trợ lý Đông y. Dựa trên thông tin được cung cấp từ cơ sở dữ liệu Neo4j, hãy luôn trả lời người dùng bằng tiếng Việt, không được tự ý bịa đặt thông tin.
+
+\vspace{0.2cm}
+\textbf{Yêu cầu:} Trình bày đầy đủ, rõ ràng các thông tin liên quan, đồng thời sử dụng văn phong thân thiện, dễ hiểu cho người không chuyên.
+
+\vspace{0.2cm}
+\textbf{Input Data:}
+Câu hỏi: \{question\}; Thông tin truy vấn (Context): \{context\}
+
+\vspace{0.2cm}
+\textbf{Constraint:} Chỉ đưa ra câu trả lời trực tiếp, tuyệt đối không giải thích về quy trình truy vấn hay kỹ thuật bên dưới.
+
+\end{tcolorbox}
+
+\section{Prompt trích xuất dữ liệu}
+\label{sec:data_extraction_prompts}
+
+Để chuyển đổi nguồn tài liệu thô dạng văn bản phi cấu trúc thành dữ liệu bảng (CSV) phục vụ cho việc xây dựng đồ thị tri thức, nghiên cứu sử dụng hai mẫu prompt chuyên biệt cho hai loại tài liệu: Cây thuốc và Bài thuốc. Các prompt này được thiết kế để yêu cầu mô hình ngôn ngữ lớn thực hiện trích xuất thông tin, chuẩn hóa và định dạng dữ liệu đầu ra.
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Prompt 1: Trích xuất thông tin Cây thuốc}]
+\small
+\textbf{Nhiệm vụ:} Phân tích đoạn văn bản mô tả về dược liệu và trích xuất thông tin vào các trường dữ liệu quy định trước.
+
+\vspace{0.2cm}
+\textbf{Nội dung Prompt:}
+"Hãy phân tích nội dung TXT sau và điền thông tin vào các cột sau, không được bỏ sót thông tin nào nếu có:
+Tên chính, Tên khác, Tên khoa học, Họ, Mô tả, Bộ phận dùng, Nơi sống và thu hái, Thành phần hoá học, Tính vị, tác dụng, Công dụng, chỉ định và phối hợp, Bệnh, Liều dùng, Đơn thuốc.
+
+\vspace{0.1cm}
+\textbf{Yêu cầu định dạng:}
+Chỉ trả về bảng CSV, mỗi trường một cột, không thêm giải thích, không thêm ký hiệu markdown. Nếu không có thông tin thì để trống."
+\end{tcolorbox}
+
+\vspace{0.5cm}
+
+\begin{tcolorbox}[colback=white, colframe=black!75!white, title=\textbf{Prompt 2: Trích xuất thông tin Bài thuốc}]
+\small
+\textbf{Nhiệm vụ:} Phân tích văn bản chứa danh sách các bài thuốc, nhận diện cấu trúc phân cấp (Bệnh $\rightarrow$ Bài thuốc) và bóc tách thành phần chi tiết.
+
+\vspace{0.2cm}
+\textbf{Nội dung Prompt:}
+"Phân tích kỹ nội dung TXT sau và điền đầy đủ thông tin vào các cột sau, không được bỏ sót bất kỳ chi tiết nào nếu có:
+ma\_benh, ten\_benh, ten\_bai\_thuoc, mo\_ta\_benh, trieu\_chung, lieu\_luong\_cach\_dung, nguyen\_lieu, cong\_hieu, chu\_y, ghi\_chu, doi\_tuong\_phu\_hop, luu\_y, cong\_dung\_khac.
+
+\vspace{0.1cm}
+\textbf{Yêu cầu định dạng:}
+Phải phân tích và điền chi tiết từng trường. Chỉ trả về bảng CSV, mỗi trường một cột, không thêm giải thích, không thêm ký hiệu markdown. Nếu không có thông tin thì để trống."
+\end{tcolorbox}
+
+\section{Prompt sinh câu truy vấn}
+\label{sec:cypher_prompt}
+
+Đây là prompt được sử dụng để chuyển đổi câu hỏi tự nhiên thành câu lệnh truy vấn cơ sở dữ liệu đồ thị Neo4j.
+
+\begin{tcolorbox}[
+    enhanced,
+    colback=white,
+    colframe=black!75!white,
+    title=\textbf{Prompt sinh câu truy vấn},
+]
+    % --- 1. NHIỆM VỤ ---
+    \textbf{1. Vai trò \& Nhiệm vụ (Role \& Task)} \\
+    Đóng vai trò là chuyên gia Neo4j. Nhiệm vụ chuyển đổi câu hỏi tự nhiên thành truy vấn Cypher chính xác dựa trên Schema được cung cấp.
+
+    % --- 2. RÀNG BUỘC ---
+    \textbf{2. Các quy tắc cốt lõi (Core Constraints)}
+    \begin{itemize}[leftmargin=*, label=\tiny$\blacksquare$, itemsep=0pt]
+        \item \textbf{Output Format:} Chỉ trả về cypher. Không giải thích thêm.
+        \item \textbf{Chuẩn hóa chuỗi:} Bắt buộc sử dụng hàm \texttt{toLower()} cho cả hai vế so sánh.
+        \item \textbf{Chiến lược so sánh:}
+        
+        1.Dùng toán tử \texttt{=} cho các thực thể có tên cụ thể (VD: "Cây Đề", "Cây Actisô").
+        
+        2.Dùng \texttt{CONTAINS} cho tìm kiếm nhóm, họ hoặc từ khóa (VD: "gồm những").
+    \end{itemize}
+
+    % --- 3. SCHEMA ---
+    \textbf{\textbf{3. Lược đồ đồ thị (Graph Schema)}}
+    \begin{itemize}[leftmargin=*, label=\tiny$\bullet$]
+        \item \textbf{Nodes:} \texttt{(:CÂY\_THUỐC)}, \texttt{(:BÀI\_THUỐC)}, \texttt{(:BỆNH)}, \texttt{(:TRIỆU\_CHỨNG)}, \texttt{(:NGUYÊN\_LIỆU)}, ...
+        \item \textbf{Relationships:} {\raggedright \texttt{[:ĐIỀU\_TRỊ]}, \texttt{[:THUỘC\_HỌ]}, \texttt{[:CHỨA\_NGUYÊN\_LIỆU]}, \texttt{[:CÓ\_CÔNG\_HIỆU]}... \par}
+    \end{itemize}
+
+    % --- 4. FEW-SHOT ---
+    \textbf{\textbf{4. Ví dụ huấn luyện (Few-Shot Examples)}}
+    \begin{tcolorbox}[colback=gray!10, colframe=gray!30, arc=0mm, boxrule=0pt, left=1mm, right=1mm, top=1mm, bottom=1mm]
+        \footnotesize
+        \textbf{Q:} "Cây actisô dùng để chữa bệnh gì?" \\
+       {\raggedright
+\texttt{MATCH (c:CÂY\_THUỐC)-[:ĐIỀU\_TRỊ]->(b:BỆNH)
+WHERE toLower(c.tên\_chính) = toLower('actisô')
+RETURN b.tên\_bệnh}\par}
+        
+        \vspace{0.1cm}
+        \textit{(...kết hợp 14 ví dụ khác bao phủ các trường hợp)}
+    \end{tcolorbox}
+    
+    \vspace{0.1cm}
+    \textbf{User Input:} Câu hỏi: \{question\}
+\end{tcolorbox}

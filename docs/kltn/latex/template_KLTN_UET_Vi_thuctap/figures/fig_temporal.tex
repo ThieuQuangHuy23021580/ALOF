@@ -1,0 +1,49 @@
+% Figure 4.4 — Temporal error pattern state diagram
+
+\centering
+\begin{tikzpicture}[
+  font=\sffamily,
+  state/.style={
+    rectangle, rounded corners=4pt,
+    draw=alofdark, very thick,
+    minimum width=2.6cm, minimum height=1.4cm,
+    align=center,
+    fill=aloflight
+  },
+  trans/.style={
+    -{Latex[length=2.5mm,width=2mm]}, thick, alofaccent
+  },
+  guard/.style={
+    font=\scriptsize, alofmuted,
+    midway, above, sloped
+  }
+]
+
+% Four states in a 2x2 grid
+\node[state] (per) at (0, 2)   {\textbf{persistent}\\{\scriptsize liên tục sai}};
+\node[state] (rec) at (5, 2)   {\textbf{recovering}\\{\scriptsize đang cải thiện}};
+\node[state] (uns) at (0, 0)   {\textbf{unstable}\\{\scriptsize dao động}};
+\node[state] (sta) at (5, 0)   {\textbf{stable}\\{\scriptsize ổn định}};
+
+% Transitions
+\draw[trans] (per.east) -- node[guard] {đúng mới} (rec.west);
+\draw[trans] (rec.south) -- node[guard] {ổn định $\geq$ w} (sta.north);
+\draw[trans] (sta.west)  -- node[guard] {sai mới} (uns.east);
+\draw[trans] (uns.north) -- node[guard] {$\geq$ 3 sai} (per.south);
+
+% Sample sequences below
+\node[font=\scriptsize, align=center] at (0, -1.7)
+  {Ví dụ: 0,0,0,0,1,0,1};
+\node[font=\scriptsize, align=center] at (5, -1.7)
+  {Ví dụ: 0,1,0,1,0,1};
+
+\node[font=\scriptsize, alofmuted] at (0, -2.5)
+  {$0$ = incorrect, $1$ = correct};
+
+% Legend for symbols
+\node[font=\scriptsize, alofmuted] at (2.5, -2.5)
+  {$w$: số quan sát tối thiểu};
+
+\end{tikzpicture}
+
+

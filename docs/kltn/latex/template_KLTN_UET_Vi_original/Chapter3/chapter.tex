@@ -1,0 +1,194 @@
+\chapter{Phương pháp xây dựng đồ thị tri thức y học cổ truyền Việt Nam}
+\label{chap:proposed_data_method}
+Trong chương này, khóa luận đề xuất kiến trúc \textbf{VieKGMed} là một quy trình tổng thể được thiết kế để giải quyết bài toán xây dựng đồ thị tri thức từ nguồn dữ liệu y học cổ truyền. Khác với các phương pháp truyền thống thường phụ thuộc vào việc nhập liệu thủ công hoặc các luật trích xuất cứng nhắc thì VieKGMed tận dụng khả năng đọc hiểu ngữ nghĩa của các mô hình ngôn ngữ lớn để chuyển đổi dữ liệu phi cấu trúc thành dữ liệu có tổ chức. Quy trình thực hiện được thiết kế thành hai giai đoạn nối tiếp nhau. Giai đoạn đầu tập trung vào việc phân tích văn bản thô và bóc tách thực thể để tạo ra bộ dữ liệu chuẩn hóa. Trên cơ sở nguồn dữ liệu sạch đó, giai đoạn sau mới tiến hành thiết lập các node và mối quan hệ để tạo nên đồ thị tri thức hoàn chỉnh.
+
+\section{Xây dựng bộ dữ liệu có cấu trúc}
+Trong bối cảnh số hóa y học hiện đại, việc khai thác và bảo tồn tri thức y học cổ truyền đang đối mặt với rào cản lớn về mặt định dạng dữ liệu. Khác với y học phương Tây thường được lưu trữ trong các cơ sở dữ liệu quan hệ hoặc bệnh án điện tử chuẩn hóa, phần lớn tri thức YHCT hiện nay vẫn tồn tại dưới dạng văn bản phi cấu trúc hoặc bán cấu trúc. Nguồn tri thức này nằm phân tán trong các y văn cổ, dược điển, sách chuyên khảo và các tài liệu lưu truyền trong dân gian. Đặc trưng nổi bật của miền dữ liệu này là hệ thống thuật ngữ Hán-Việt phức tạp, nhiều từ đa nghĩa và phong cách diễn đạt thiên về mô tả tính chất, cảm quan thay vì đưa ra các chỉ số đo lường chính xác như y học hiện~đại.
+
+\noindent Những đặc điểm này khiến cho các phương pháp xử lý ngôn ngữ tự nhiên truyền thống gặp khó khăn trong việc trích xuất và liên kết thông tin. Dữ liệu thô nếu không được xử lý và cấu trúc hóa bài bản sẽ không thể sử dụng trực tiếp cho các bài toán hiện đại như xây dựng đồ thị tri thức hay các hệ thống hỏi đáp thông minh. Do đó, yêu cầu cấp thiết đặt ra là phải xây dựng một quy trình chuyển đổi tự động hoặc bán tự động, giúp biến đổi nguồn tài liệu thô sơ thành các định dạng dữ liệu máy tính có thể hiểu được.
+
+\noindent Để giải quyết thách thức này, nghiên cứu đề xuất một quy trình xử lý dữ liệu nhằm xây dựng cơ sở dữ liệu y học cổ truyền có cấu trúc. Mục tiêu của giai đoạn này không chỉ dừng lại ở việc số hóa văn bản, mà tập trung vào việc bóc tách, chuẩn hóa và tổ chức lại dữ liệu về cây thuốc, bài thuốc và bệnh lý vào các bảng dữ liệu tiêu chuẩn như \textit{csv}. Đây là bước nền tảng quan trọng, đảm bảo cung cấp nguồn dữ liệu đầu vào chuẩn xác cho quá trình xây dựng đồ thị tri thức, phát triển hệ thống hỏi đáp và xây dựng bộ dữ liệu đánh giá về sau.
+
+\subsection{Thu thập dữ liệu} Bước đầu tiên và cũng là nền tảng quan trọng nhất của quy trình là thu thập dữ liệu. Nhằm đảm bảo tính chính xác về mặt chuyên môn y học cổ truyền cũng như giá trị thực tiễn của hệ thống, khóa luận không thực hiện thu thập dữ liệu đại trà từ các nguồn trôi nổi trên Internet. Thay vào đó, khóa luận chỉ tập trung khai thác các nguồn tài liệu chính thống, có độ tin cậy cao và được công nhận rộng rãi trong cộng đồng y học cổ truyền. Bộ dữ liệu ban đầu bao gồm hai tài liệu có định dạng PDF với tổng dung lượng khoảng 150MB, bao phủ nội dung của gần 2,300 trang tài liệu chuyên ngành.
+
+\noindent Nguồn dữ đầu tiên được lựa chọn là cuốn \textit{\href{http://dspace.hmtu.edu.vn/handle/DHKTYTHD_123/1074?locale=vi}{“3033 Cây thuốc Y học cổ truyền Tuệ Tĩnh”}}. Đây là một trong những tài liệu dược học uy tín và được tham khảo rộng rãi tại các thư viện y khoa. Với dung lượng hơn 1,300 trang và ghi nhận thông tin của 3,033 loài cây thuốc, tài liệu này sở hữu ưu điểm lớn là cấu trúc trình bày rất mạch lạc và nhất quán. Mỗi mục từ đều cung cấp đầy đủ các trường thông tin thiết yếu như: tên chính, tên dân gian, tên khoa học, mô tả hình thái, bộ phận dùng, tính vị, quy kinh và công dụng. Sự phân chia rõ ràng này tạo tiền đề thuận lợi cho việc định nghĩa và trích xuất các thực thể dược liệu một cách chính xác.
+
+\noindent Để bổ sung dữ liệu về phương thang và điều trị, nguồn dữ liệu thứ hai được sử dụng là cuốn \textit{\href{https://thcsmydong.haiphong.edu.vn/sach-dien-tu/999-bai-thuoc-dan-gian-gia-truyen-au-anh-kham/ctmb/2094/401990}{“999 Bài thuốc dân gian gia truyền”}} của tác giả Âu Anh Khâm. Tài liệu này bao gồm 190 chương, bao gồm hơn 1,800 bài thuốc được phân loại cụ thể theo từng nhóm bệnh. Điểm giá trị của tài liệu này nằm ở sự chi tiết trong nội dung: mỗi bài thuốc đều liệt kê rõ thành phần dược liệu, định lượng, phương pháp chế biến và công hiệu điều trị. Đơn cử như tại chương \textit{“Chữa trị sốt cao, buồn phiền, khát nước”}, các bài thuốc như “Cháo lá tre, thạch cao” hay “Nước giải khát ngũ vị” được mô tả chi tiết. Đây là nguồn tư liệu quý giá giúp khóa luận xây dựng được mối liên kết chặt chẽ giữa cây thuốc và bài thuốc trong cơ sở dữ liệu.
+
+\subsection{Tổng quan và quy trình xây dựng bộ dữ liệu}
+
+Để xây dựng một cơ sở tri thức Y học cổ truyền chất lượng cao, nghiên cứu này thực hiện một quy trình tiếp cận toàn diện, bắt đầu từ việc lựa chọn nguồn tài liệu tin cậy cho đến thiết lập quy trình xử lý tự động hoá. Phần này trình bày chi tiết về đặc điểm của bộ dữ liệu thu được và các bước kỹ thuật đã thực hiện để chuyển đổi dữ liệu thô thành định dạng cấu trúc.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Chapter3/images/dataprocess.png}
+    \caption{Quy trình xây dựng và tiền xử lý dữ liệu.}
+    \label{fig:datasetprocess}
+\end{figure}
+
+\subsubsection{Quy trình xây dựng và tiền xử lý dữ liệu}
+
+Do đặc thù của tài liệu y học cổ truyền gốc thường tồn tại dưới dạng văn bản phi cấu trúc với ngôn ngữ mô tả phức tạp, việc chuyển đổi sang dữ liệu máy tính đòi hỏi một quy trình xử lý nghiêm ngặt. Nghiên cứu áp dụng một quy trình gồm 8 bước chính nhằm đảm bảo tính chính xác về mặt chuyên môn và tối ưu hóa cho việc lưu trữ dữ liệu.
+
+\noindent Mô hình tổng quan của quá trình xử lý được minh họa trong Hình~\ref{fig:datasetprocess}. Quy trình bắt đầu từ việc tiếp nhận tài liệu thô, trải qua các bước làm sạch, phân đoạn, trích xuất thông tin bằng mô hình ngôn ngữ lớn, và cuối cùng là kiểm định để tạo ra các tệp dữ liệu cấu trúc sạch và nhất quán.
+
+
+\noindent\textbf{Chi tiết các giai đoạn thực hiện trong quy trình như sau:}
+
+\noindent\textbf{Bước 1. Thu thập tài liệu.} Thay vì thu thập tràn lan, quy trình thực hiện chọn lọc có định hướng các nguồn y văn chính thống và có độ tin cậy cao đặc biệt ưu tiên các tài liệu tổng hợp bài thuốc, cây thuốc. Hai nguồn dữ liệu cốt lõi được lựa chọn bao gồm: cuốn \textit{“3033 Cây thuốc Y học cổ truyền Tuệ Tĩnh”} cung cấp dữ liệu dược liệu và cuốn \textit{“999 Bài thuốc dân gian gia truyền”} cung cấp dữ liệu phương thang, bài thuốc. Việc giới hạn phạm vi thu thập vào các tài liệu quy chuẩn này giúp thiết lập một bộ dữ liệu đồng nhất về cấu trúc và tin cậy về nội dung ngay từ khâu khởi tạo.
+
+\noindent\textbf{Bước 2. Tiền xử lý định dạng dữ liệu.} Ở bước này, các tài liệu PDF được chọn lọc sao cho có thể trích xuất văn bản trực tiếp, nhằm tránh sử dụng các phương pháp nhận dạng ký tự quang học (OCR) vốn dễ phát sinh lỗi đặc biệt là đối với tài liệu y học cổ truyền chứa nhiều thuật ngữ, ký hiệu chuyên ngành và yêu cầu độ chính xác cao về dữ liệu. Toàn bộ quá trình chuyển đổi định dạng được thực hiện thủ công, bằng cách trích xuất nội dung từ PDF và lưu lại dưới dạng văn bản thuần. Cách tiếp cận này giúp đảm bảo chất lượng dữ liệu ban đầu, hạn chế nhiễu ký tự và sai lệch thường gặp trong các phương pháp chuyển đổi tự động.
+
+\noindent\textbf{Bước 3. Lọc nhiễu nội dung.} 
+Sau khi chuyển đổi dữ liệu văn bản, hệ thống sử dụng \textit{python} để xây dựng các hàm kiểm tra và bộ lọc dựa trên biểu thức chính quy để loại bỏ các thành phần nhiễu như số trang, khoảng trắng dư, ký tự lạ hoặc các chú thích không cần thiết. Với mỗi tài liệu sẽ có cách xử lý khác nhau, cụ thể đối với tài liệu cây thuốc các dòng số trang sẽ bị loại bỏ, các ký tự không phải tiếng Việt, số hoặc dấu câu cơ bản cũng được xử lý để đảm bảo dữ liệu sạch. Riêng với dữ liệu bài thuốc, nhờ tài liệu gốc đã có cấu trúc trình bày mạch lạc và tính nhất quán cao, quy trình xử lý được giản lược đáng kể, chủ yếu tập trung vào việc loại bỏ số trang và các khoảng trắng dư thừa. Quá trình này giúp chuẩn hóa dữ liệu đầu vào, phục vụ tốt cho các bước xử lý tiếp theo.
+
+\noindent\textbf{Bước 4. Phân đoạn văn bản.} 
+Để phù hợp với giới hạn độ dài ngữ cảnh của mô hình ngôn ngữ lớn, hệ thống tiến hành phân đoạn văn bản dựa trên cấu trúc thực thể của tài liệu. Trong quá trình trích xuất từ PDF, các dòng trống ngăn cách giữa các cây thuốc hoặc bài thuốc thường bị mất hoàn toàn, nên không thể sử dụng dấu hiệu đó làm tín hiệu tách đoạn. Do đó, hệ thống phải nhận diện tiêu đề của từng mục để thực hiện phân đoạn. Một tiêu đề thường là một dòng ngắn, viết hoa hoàn toàn hoặc gần như hoàn toàn, và không chứa các ký tự bất thường. Khi phát hiện một dòng đáp ứng các đặc điểm này, hệ thống coi đó là điểm bắt đầu của một mục mới và gom tất cả các dòng mô tả phía dưới vào cùng một khối cho đến khi gặp tiêu đề tiếp theo. Riêng với tài liệu bài thuốc, quy tắc viết hoa đồng bộ ở các tiêu đề tạo điều kiện thuận lợi để tách đoạn. Sau bước phân đoạn, toàn bộ các khối được kiểm tra và điều chỉnh chỉnh thủ công lại một lần nữa nhằm đảm bảo mỗi đoạn sau khi đã được phân đoạn chứa đầy đủ nội dung của một cây thuốc hoặc một bài thuốc, tránh việc phân tách sai lệch gây mất mạch ngữ nghĩa hoặc thiếu sót thông tin.
+
+\noindent\textbf{Bước 5. Trích xuất thông tin bằng LLM.} 
+Sau khi hoàn tất bước phân đoạn, mỗi đoạn văn bản được xử lý độc lập và lần lượt đưa vào mô hình ngôn ngữ lớn kèm theo \textit{prompt} được thiết kế riêng cho từng loại tài liệu. Vì hai bộ dữ liệu “cây thuốc” và “bài thuốc” có đặc điểm nội dung khác nhau, hệ thống sử dụng hai bộ \textit{prompt} tách biệt yêu cầu mô hình trích xuất những trường thông tin phù hợp với từng loại tài liệu để xây dựng nên 2 file csv là \textit{cay\_thuoc} và \textit{bai\_thuoc}. Chi tiết về cấu trúc và nội dung của các câu lệnh \textit{prompt} này được trình bày cụ thể tại Phụ lục \ref{sec:data_extraction_prompts}. Cách tiếp cận này giúp đảm bảo rằng dữ liệu được bóc tách chính xác theo cấu trúc chuyên môn của từng nhóm tài liệu, đồng thời giữ được tính nhất quán và rõ ràng trong toàn bộ tập dữ liệu đầu ra. 
+
+\noindent Sau đó LLM sẽ đọc hiểu nội dung của từng đoạn, sau khi đã được làm sạch và chuẩn hoá, rồi trích xuất các thông tin quan trọng như tên cây thuốc, tên gọi khác, tính vị, công dụng, thành phần hoặc liều lượng… theo đúng các trường dữ liệu đã được quy định trước. Việc xử lý theo từng đoạn giúp mô hình hoạt động ổn định trong giới hạn độ dài ngữ cảnh, đồng thời đảm bảo dữ liệu được phân tích đầy đủ và không bị lẫn giữa các mục. Cách tiếp cận này cũng góp phần tự động hoá bước bóc tách thông tin, một giai đoạn vốn rất tốn thời gian nếu thực hiện thủ công và đồng thời đảm bảo dữ liệu đầu ra được chuẩn hoá, nhất quán và phù hợp với những trường đã quy định trước.
+
+\noindent\textbf{Bước 6. Lưu trữ dạng bảng.} Kết quả trích xuất từ mô hình được tổ chức lại thành các bảng dữ liệu có cấu trúc rõ ràng, tương ứng với hai nhóm thông tin chính \textit{cây thuốc} và \textit{bài thuốc}. Mỗi hàng trong bảng đại diện cho một thực thể riêng là một cây thuốc hoặc một bài thuốc, trong khi các cột thể hiện các thuộc tính đã được trích xuất. Đây là dạng dữ liệu có cấu trúc đơn giản, dễ dàng tra cứu, đối chiếu và đặc biệt phù hợp để sử dụng làm đầu vào cho các bước xử lý tiếp theo như chuẩn hoá, liên kết tri thức và xây dựng đồ thị tri thức.
+
+\noindent \textbf{Bước 7. Kiểm định và tinh chỉnh.} Nhận thức rõ rằng kết quả từ mô hình ngôn ngữ lớn có thể không thể đạt độ chính xác tuyệt đối, phương pháp thiết lập bước này như một bước kiểm tra cuối cùng để bảo vệ tính toàn vẹn của dữ liệu. Quy trình bắt đầu bằng lớp kiểm tra tự động, nơi các đoạn mã kiểm tra xây dựng bằng \textit{python} sẽ được thực thi để quét nhanh toàn bộ tập dữ liệu. Mục tiêu của bước này là sàng lọc triệt để các lỗi cấu trúc mà mắt thường dễ bỏ sót, chẳng hạn như các trường thông tin cốt lõi bị bỏ trống, định dạng không đồng nhất hoặc các đoạn văn bản bị lặp lại vô nghĩa do lỗi sinh của mô hình. Sau khi hệ thống lọc ra các mục nghi vấn, bước kiểm tra thủ công được tiến hành nhằm đối chiếu trực tiếp với nguyên văn tài liệu gốc.
+
+\noindent Tuy nhiên, các trường dữ liệu dù đầy đủ nhưng chưa thể đảm bảo độ chính xác tuyệt đối về nội dung. Thực tế cho thấy, ngay cả khi các trường dữ liệu đã được điền đầy đủ, rủi ro mô hình tóm tắt thiếu ý hoặc cắt bớt nội dung quan trọng vẫn có thể xảy ra. Để khắc phục điểm mù này, một quy trình thẩm định xác suất được thực hiện là sẽ trích xuất ngẫu nhiên 5\% tỷ lệ mẫu bản ghi (khoảng 266 bản ghi trên tổng 5334 bản ghi) để đối chiếu trực tiếp từng chi tiết với nguyên văn tài liệu gốc. Sự cẩn trọng trong bước kiểm tra thủ công này giúp phát hiện các sai lệch ngữ nghĩa mà máy móc không thể nhận biết, đảm bảo bộ dữ liệu cuối cùng không chỉ sạch về cấu trúc mà còn trung thực tuyệt đối với dữ liệu gốc.
+
+\section{Xây dựng đồ thị tri thức}
+\label{sec:system_overview}
+
+\subsection{Tổng quan phương pháp xây dựng đồ thị tri thức}
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Chapter3/images/anh1.png}
+    \caption{Kiến trúc đề xuất.}
+    \label{fig:kgraph}
+\end{figure}
+\noindent Tiếp nối kết quả chuẩn hóa dữ liệu ở giai đoạn trước, quy trình xây dựng đồ thị được thực hiện qua ba bước chính như minh họa tại Hình~\ref{fig:kgraph}. Quy trình được khởi đầu bằng việc thiết kế cấu trúc đồ thị tri thức nhằm định hình cấu trúc dữ liệu. Trên cơ sở đó, các tệp dữ liệu cấu trúc đầu vào sẽ được đưa vào module \textbf{Graph Builder} để thực hiện ánh xạ và nạp vào cơ sở dữ liệu đồ thị. Sau khi các thực thể và quan hệ được hình thành, hệ thống tiến hành bước \textbf{kiểm định} để rà soát tính toàn vẹn của đồ thị trước khi xuất dữ liệu ra lưu trữ và phục vụ phân tích.
+
+\subsection{Quy trình xây dựng đồ thị tri thức}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Chapter3/images/nguyenlieu.png}
+    \caption{Cấu trúc đồ thị tri thức.}
+    \label{fig:KGnode}
+\end{figure}
+
+Để xây dựng đồ thị tri thức từ hai nguồn dữ liệu \textit{cây thuốc} và \textit{bài thuốc}, hệ thống trước hết cần phải thiết kế cấu trúc đồ thị tri thức để làm được điều đó thì cần xác định các nhóm đối tượng cốt lõi cần quản lý. Theo thiết kế như minh họa tại Hình~\ref{fig:KGnode}, mỗi đối tượng y học cụ thể sẽ được biểu diễn tương ứng bằng một \textbf{node} trong cơ sở dữ liệu đồ thị. Các tính chất của đối tượng được lưu trữ thành thuộc tính của node trong đồ thị, trong khi sự tương tác giữa các thực thể được mô hình hóa thông qua các quan hệ. Việc ánh xạ rõ ràng từ thực thể sang node ngay từ giai đoạn thiết kế giúp đảm bảo tính nhất quán về mặt cấu trúc và tạo thuận lợi cho các truy vấn đồ thị sau này.
+
+\noindent\textbf{Bước 1: Định nghĩa các thực thể.} 
+Dữ liệu được hệ thống phân loại dữ liệu thành ba nhóm thực thể chính, được mô tả chi tiết trong Bảng~\ref{tab:entity_distribution}
+
+
+\begin{table}[H]
+\centering
+\caption{Các nhóm thực thể và mô tả chức năng trong hệ thống}
+\label{tab:entity_distribution}
+% \scriptsize
+\begin{tabular}{
+    m{0.2\textwidth}  % Nhóm
+    m{0.15\textwidth}  % Thành phần
+    m{0.6\textwidth}  % Mô tả
+}
+\toprule
+\textbf{Nhóm thực thể} & \textbf{Thành phần} & \textbf{Mô tả} \\
+\midrule
+
+\textbf{Dược liệu} & \makecell[l]{Cây thuốc,\\Tên khác,\\Họ thực vật,\\Bộ phận dùng} & Cây thuốc là thực thể trung tâm chứa thông tin định danh như tên khoa học, tính vị, thành phần hoá học. Các thông tin bổ trợ được tách thành thực thể riêng giúp tối ưu hóa truy vấn. \\
+
+\rowcolor{lightgray}
+\textbf{Phương thang} & \makecell[l]{Bài thuốc,\\Nguyên liệu}
+ & Bài thuốc chứa thông tin về cách dùng, kiêng kỵ; Nguyên liệu đại diện cho từng vị thuốc thành phần. Việc tách riêng thực thể nguyên liệu cho phép quản lý định lượng chính xác của mỗi vị trong bài thuốc. \\
+
+\textbf{Bệnh học} & \makecell[l]{Bệnh,\\Triệu chứng,\\Công hiệu}
+ & Nhóm này mô tả mục đích điều trị, biểu hiện lâm sàng và tác dụng dược lý. Các thực thể hỗ trợ mô hình hóa quan hệ giữa bệnh, biểu hiện và hiệu quả điều trị. \\
+\bottomrule
+\end{tabular}
+\normalsize
+\end{table}
+
+% \begin{itemize}
+%     \item \textbf{Nhóm thực thể dược liệu:} Thực thể trung tâm là \textit{Cây thuốc}, lưu trữ các thông tin định danh như tên khoa học, tính vị và thành phần hoá học. Để tối ưu hóa khả năng tra cứu, các thông tin bổ trợ được tách thành các thực thể độc lập như \textit{Tên khác}, \textit{Họ thực vật} và \textit{Bộ phận dùng}. Cách tổ chức này giúp hệ thống biểu diễn chi tiết đặc điểm phân loại sinh học mà không làm cồng kềnh thực thể chính.
+    
+%     \item \textbf{Nhóm thực thể Phương thang:} Bao gồm thực thể \textit{Bài thuốc} chứa thông tin về cách dùng, kiêng kỵ, và thực thể \textit{Nguyên liệu} đại diện cho từng vị thuốc thành phần. Việc tách riêng thực thể nguyên liệu giúp quản lý chính xác định lượng của từng vị trong bài thuốc.
+    
+%     \item \textbf{Nhóm thực thể Bệnh học:} Bao gồm các thực thể \textit{Bệnh}, \textit{Triệu chứng} và \textit{Công hiệu}. Nhóm thực thể này đóng vai trò mô tả mục đích điều trị, biểu hiện lâm sàng và tác dụng dược lý cụ thể.
+% \end{itemize}
+
+\noindent\textbf{Bước 2. Định nghĩa các quan hệ. }
+Hệ thống quan hệ được thiết kế nhằm phản ánh chính xác logic y lý và sự tương tác giữa các thực thể:
+
+\begin{itemize}
+    \item \textbf{Nhóm quan hệ phân loại:} Bao gồm các liên kết mô tả đặc tính sinh học như \textit{còn gọi là}, \textit{thuộc họ}, \textit{sử dụng bộ phận}.
+    \item \textbf{Quan hệ cấu thành bài thuốc:} Quan hệ \textit{chứa nguyên liệu} dùng để kết nối bài thuốc với vị thuốc. Đặc biệt, thuộc tính định lượng (như gam, chỉ) được lưu trữ trực tiếp trên cạnh của quan hệ này để đảm bảo tính toàn vẹn dữ liệu.
+    \item \textbf{Quan hệ điều trị:} Bao gồm các liên kết mô tả tác dụng chữa bệnh như \textit{điều trị}, \textit{cải thiện triệu chứng}, \textit{có công hiệu}.
+    \item \textbf{Quan hệ liên kết chéo:} Quan hệ \textit{là dược liệu từ} đóng vai trò quan trọng nhất, giúp kết nối thực thể \textit{Nguyên liệu} trong bài thuốc về lại thực thể \textit{Cây thuốc} gốc. Đây chính là cầu nối giúp hợp nhất hai bộ dữ liệu dược liệu và phương thang thành một khối thống nhất.
+\end{itemize}
+
+\noindent\textbf{Bước 3. Xử lý và nạp dữ liệu. }
+Quy trình xử lý và nạp dữ liệu để xây dựng đồ thị tri thức có ba nhiệm vụ chính. Đầu tiên, dữ liệu sẽ được chuẩn hóa thông qua các hàm xử lý chuỗi chuyên biệt. Các trường thông tin dạng danh sách như triệu chứng, công hiệu, tính vị được phân tách thành các mục riêng biệt, đảm bảo mỗi giá trị được ánh xạ thành một node độc lập trong đồ thị. Đặc biệt đối với dữ liệu thành phần bài thuốc thường ở dạng bán cấu trúc (ví dụ: “Lá tre tươi 20g, Thạch cao sống 12g”), hệ thống sử dụng cơ chế xử lý chuỗi chuyên biệt trong hàm \texttt{parse\_nguyen\_lieu} nhằm trích xuất chính xác tên dược liệu và liều lượng đi kèm. Nhờ đó, node \textit{nguyên liệu} được khởi tạo chính xác, đồng thời thông tin về \textit{liều lượng} được lưu trữ trực tiếp dưới dạng thuộc tính của quan hệ \textit{chứa nguyên liệu}. Tiếp theo, hệ thống thực hiện bước liên kết chéo giữa các thực thể để hợp nhất hai nguồn dữ liệu \textit{cay\_thuoc} và \textit{bai\_thuoc}. Quá trình này được thực hiện dựa trên hai node chính. Thứ nhất là liên kết thông qua thành phần dược liệu. Thuật toán sẽ tự động truy vấn trong cơ sở dữ liệu để tìm kiếm node \textit{cây thuốc} tương ứng với từng \textit{nguyên liệu} trong bài thuốc. Khi xác định được sự trùng khớp về tên gọi, một quan hệ \textit{là dược liệu từ} sẽ được thiết lập, giúp nối liền mạch thông tin từ bài thuốc về nguồn gốc thảo dược. 
+
+\noindent Thứ hai là sự liên kết thông qua các node trung gian là \textit{bệnh}. Do cả hai bộ dữ liệu đầu vào đều chứa thông tin về các bệnh khác nhau, hệ thống tiến hành chuẩn hóa tên bệnh để đảm bảo rằng nếu một cây thuốc và một bài thuốc cùng chữa một loại bệnh, chúng sẽ cùng kết nối tới một node \textit{bệnh} duy nhất. Ví dụ cây thuốc "Actisô" \, và bài thuốc "Đẳng sâm, gạo" \, cùng dùng để điều trị bệnh "Viêm loét dạ dày" \, nên node "Actisô"\, và "Đẳng sâm, gạo"\, sẽ được liên kết với nhau qua node bệnh "Viêm loét dạ dày" \,. Cơ chế liên kết đa chiều này vừa qua nguyên liệu, vừa qua bệnh lý có ý nghĩa đặc biệt quan trọng đối với khả năng suy luận của hệ thống. Nó cho phép thực hiện các truy vấn bắc cầu phức tạp, từ một bài thuốc có thể phân tích sâu về đặc tính hóa học của các vị thuốc thành phần, hoặc từ một bệnh lý có thể gợi ý đồng thời cả các bài thuốc cổ truyền lẫn các vị thuốc đơn lẻ có cùng công dụng điều trị. Cuối cùng là tiến hành lưu dữ liệu bao gồm tên, thuộc tính và các mối quan hệ của node đó vào cơ sở dữ liệu đồ thị.
+
+\noindent\textbf{Bước 4. Kiểm định và thống kê dữ liệu đồ thị.}
+Sau khi hoàn tất quá trình nạp dữ liệu, hệ thống thực hiện giai đoạn rà soát chất lượng dữ liệu thông qua việc thực thi các câu lệnh truy vấn thống kê nhằm trích xuất các chỉ số định lượng và báo cáo hiện trạng đồ thị. Đầu tiên, hệ thống xây dựng các đoạn mã bằng \textbf{python} thực hiện thống kê tổng quát để xác minh số lượng các node và mối quan hệ đã được nạp đầy đủ so với dữ liệu nguồn. Tiếp theo, các truy vấn phát hiện lỗi được thực thi để tìm kiếm các node dị biệt, bao gồm các node bị khuyết thiếu thông tin định danh (NULL/Empty properties) và các node bị cô lập không có bất kỳ liên kết nào, từ đó loại bỏ nhiễu dữ liệu. Quan trọng nhất, hệ thống tập trung đánh giá hiệu quả của thuật toán liên kết thực thể thông qua việc đo lường tỷ lệ khớp giữa node \textit{nguyên liệu} trong bài thuốc và node \textit{cây thuốc}. Đồng thời, tính liên thông của tri thức được kiểm chứng bằng cách truy vấn sự tồn tại của các đường dẫn suy luận phức tạp theo chuỗi: \textit{Cây thuốc} $\rightarrow$ \textit{Nguyên liệu} $\rightarrow$ \textit{Bài thuốc} $\rightarrow$ \textit{Bệnh}. Việc xác nhận sự tồn tại của các đường dẫn này là điều kiện tiên quyết để đảm bảo hệ thống có thể thực hiện các tác vụ suy luận đa bước sau này.
+
+\noindent Giai đoạn xuất dữ liệu được kích hoạt ngay sau khi đồ thị tri thức vượt qua các bước kiểm định. Thông qua việc trích xuất cấu trúc đồ thị phức tạp thành các bản ghi dữ liệu mẫu, hệ thống tạo ra nguồn tư liệu chuẩn xác phục vụ trực tiếp cho kỹ thuật \textbf{Prompt Engineering}. Cụ thể, dữ liệu từ các tệp này được sử dụng để xây dựng tập các truy vấn mẫu (\textit{Few-shot Examples}) chất lượng cao, đảm bảo rằng các ví dụ được đưa vào ngữ cảnh  của mô hình ngôn ngữ lớn luôn sử dụng đúng tên thực thể và tuân thủ chặt chẽ lược đồ của cơ sở dữ liệu. Nhờ đó, mô hình có thể ``học'' nhanh cấu trúc dữ liệu thực tế để sinh ra các câu lệnh Cypher chính xác.
+
+\subsection{Phân tích đồ thị tri thức}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Chapter3/images/visualisation.png}
+    \caption{Đồ thị tri thức trên Neo4j với 2,000 node và các mối quan hệ giữa các node.}
+    \label{fig:KGnode}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    % First Image (Left)
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Chapter3/images/tailieu.png}
+        \caption{Tài liệu gốc.}
+        \label{fig:tailieu}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Chapter3/images/anh7.png}
+        \caption{Các node được trích xuất.}
+        \label{fig:node}
+    \end{subfigure}
+    \caption{Minh họa kết quả chuyển đổi từ tài liệu gốc (a) sang node trên đồ thị (b).}
+    \label{fig:overview_nodes}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Thống kê số lượng thực thể và quan hệ trong VieKGMed.}
+    \label{tab:kg_statistics}
+    \begin{tabular}{lr|lr}
+        \toprule
+        \textbf{Thực thể} & \textbf{Số lượng} & \textbf{Quan hệ} & \textbf{Số lượng} \\
+        \midrule
+        Bệnh & 5,192 & Điều trị & 21,625 \\
+        Bộ phận dùng & 3,915 & Trị triệu chứng & 7,755 \\
+        Tên khác & 3,325 & Chứa nguyên liệu & 5,324 \\
+        Cây thuốc & 3,018 & Sử dụng bộ phận & 5,253 \\
+        Công dụng & 2,982 & Có công hiệu & 4,109 \\
+        Bài thuốc & 1,692 & Còn gọi là & 3,427 \\
+        Nguyên liệu & 1,318 & Thuộc họ & 3,021 \\
+        Công hiệu & 1,283 & Có công dụng & 2,984 \\
+        Triệu chứng & 636 & Có triệu chứng & 1,222 \\
+        Họ thực vật & 629 & Là dược liệu từ & 127 \\
+        \midrule
+        \textbf{TỔNG} & \textbf{23,990} & \textbf{TỔNG} & \textbf{54,847} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\noindent Thông qua kiến trúc VieKGMed với hai giai đoạn từ trích xuất, chuẩn hóa dữ liệu bằng mô hình ngôn ngữ lớn đến thiết lập các liên kết ngữ nghĩa trong cơ sở dữ liệu đồ thị, nghiên cứu đã giải quyết thành công bài toán số hóa và tổ chức miền dữ liệu y học cổ truyền. Kết quả cho ra là một đồ thị tri thức hoàn chỉnh được lưu trữ trên cơ sở dữ liệu đồ thị Neo4j, bao gồm \textbf{23,990 thực thể} và \textbf{54,847 mối quan hệ}. Cấu trúc dữ liệu này không chỉ phản ánh chính xác các đối tượng cốt lõi như cây thuốc, bài thuốc, bệnh lý mà còn bảo toàn được tính liên kết logic chặt chẽ, tạo nền tảng dữ liệu tin cậy cho việc triển khai kỹ thuật GraphRAG trong hệ thống hỏi đáp.

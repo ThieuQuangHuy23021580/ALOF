@@ -11,6 +11,8 @@ Chuẩn ALOF gồm 400 kịch bản tiếng Việt chia thành tám tập, mỗi
 
 Mỗi kịch bản gồm câu hỏi hiện tại, lịch sử tương tác có cấu trúc, trạng thái người học, tập khái niệm liên quan, và nhãn vàng gồm tập bằng chứng tham chiếu, chẩn đoán khái niệm, chẩn đoán mẫu lỗi và hành động dạy. Nhãn vàng được sinh theo hai cách: tập vàng bộ nhớ được sinh từ chính runtime xác định, và tập vàng oracle được sinh độc lập với hàm xếp hạng để kiểm chứng tính hợp lệ.
 
+Tương tự các chuẩn đối sánh theo dõi kiến thức phổ biến trong cộng đồng nghiên cứu — chẳng hạn ASSISTments~\cite{heidorn2007assistments} với hàng triệu nhật ký học sinh, EdNet~\cite{choi2020ednet} với cấu trúc hệ thống phân cấp, hay Riiid~\cite{hyun2021prediction} với dữ liệu học trực tuyến quy mô lớn — chuẩn ALOF được thiết kế để phục vụ đánh giá tách biệt ba tầng quyết định, với quy mô phù hợp cho phương pháp hoàn toàn xác định và không yêu cầu huấn luyện.
+
 \subsection{Cấu hình phần cứng}
 
 Thực nghiệm chạy trên máy tính cá nhân với cấu hình bao gồm CPU Intel Core i7 thế hệ thứ 12, RAM 16 GB, và không phụ thuộc vào GPU vì ba tầng xác định của ALOF không dùng mô hình học sâu. Tầng sinh ngôn ngữ có thể chạy trên CPU hoặc thông qua API, tuỳ thực nghiệm.
@@ -20,12 +22,12 @@ Thực nghiệm chạy trên máy tính cá nhân với cấu hình bao gồm CP
 Để trả lời RQ1 và RQ4, nghiên cứu thiết lập các cấu hình so sánh sau:
 
 \begin{itemize}
-\item \textbf{ALOF đầy đủ}: cả sáu tín hiệu ở công thức~\eqref{eq:score}, với ràng buộc $K = 5$ và ngân sách token $B = 1200$.
+\item \textbf{ALOF đầy đủ}: cả bốn tín hiệu ở công thức~\eqref{eq:score}, với ràng buộc $K = 5$ và ngân sách token $B = 1200$.
 \item \textbf{Recency only}: bỏ qua tất cả tín hiệu khác, chỉ giữ tín hiệu recency.
 \item \textbf{Semantic only}: chỉ giữ tín hiệu tương đồng từ vựng.
-\item \textbf{No concept}: bỏ tín hiệu khái niệm, giữ bốn tín hiệu còn lại.
-\item \textbf{No error}: bỏ tín hiệu đúng sai, giữ năm tín hiệu còn lại.
-\item \textbf{No time}: bỏ tín hiệu suy giảm thời gian, giữ năm tín hiệu còn lại.
+\item \textbf{No concept}: bỏ tín hiệu khái niệm, giữ ba tín hiệu còn lại.
+\item \textbf{No error}: bỏ tín hiệu đúng sai, giữ ba tín hiệu còn lại.
+\item \textbf{No time}: bỏ tín hiệu suy giảm thời gian, giữ ba tín hiệu còn lại.
 \item \textbf{Top-K với $K \in \{1, 3, 5, 7, 10\}$}.
 \item \textbf{Lịch sử con}: lấy ngẫu nhiên 30\%, 60\% hoặc toàn bộ lịch sử trước khi chấm điểm.
 \end{itemize}
@@ -43,7 +45,7 @@ Thực nghiệm chạy trên máy tính cá nhân với cấu hình bao gồm CP
 
 \section{Độ đo đánh giá}
 
-Hai độ đo chính cho tầng truy xuất là $F_1$ và nDCG. $F_1$ đo lường sự cân bằng giữa độ chính xác và độ phủ ở mức tập bằng chứng. nDCG đo lường chất lượng xếp hạng, có trọng số theo vị trí. Hai độ đo này bổ sung cho nhau: $F_1$ trả lời câu hỏi ``tập bằng chứng có đúng không'', còn nDCG trả lời câu hỏi ``bằng chứng tốt nhất có ở vị trí tốt nhất không''.
+Hai độ đo chính cho tầng truy xuất là $F_1$ và nDCG~\cite{jarvelin2002ndcg}. $F_1$ đo lường sự cân bằng giữa độ chính xác và độ phủ ở mức tập bằng chứng, được dùng phổ biến cho bài toán truy xuất tập con~\cite{powers2011evaluation}. nDCG đo lường chất lượng xếp hạng, có trọng số theo vị trí, nên phù hợp khi vị trí của bằng chứng đúng trong Top-K quan trọng. Hai độ đo này bổ sung cho nhau: $F_1$ trả lời câu hỏi ``tập bằng chứng có đúng không'', còn nDCG trả lời câu hỏi ``bằng chứng tốt nhất có ở vị trí tốt nhất không''.
 
 Đối với tầng chẩn đoán và hành động, nghiên cứu sử dụng độ chính xác khớp cho từng trường: khái niệm chính, mức thành thạo, mức khó khác biệt, chiến lược dạy, và tập khái niệm tập trung. Bổ sung thêm độ đo \emph{chiến lược tương phản} đo khả năng hệ thống chọn đúng chiến lược khi nhiệm vụ yêu cầu chiến lược khác với chiến lược mặc định.
 
@@ -71,7 +73,7 @@ Chỉ dùng recency & 0{,}6106 & 0{,}6840 \\
 \end{tabular}
 \end{table}
 
-\noindent \textbf{Câu trả lời cho RQ1 là có, nhưng mức cải thiện phụ thuộc mạnh vào tín hiệu nào được thêm vào, và phần lớn giá trị nằm ở tín hiệu khái niệm chứ không ở tín hiệu thời gian.} Loại bỏ tín hiệu khái niệm làm $F_1$ giảm từ $0{,}8161$ xuống $0{,}7795$ và nDCG giảm từ $0{,}9950$ xuống $0{,}9002$. Chỉ dùng tín hiệu tương đồng từ vựng đạt $F_1 = 0{,}7891$, gần với cấu hình đầy đủ. Chỉ dùng recency chỉ đạt $F_1 = 0{,}6106$, cho thấy recency là tín hiệu yếu nhất trong sáu tín hiệu.
+\noindent \textbf{Câu trả lời cho RQ1 là có, nhưng mức cải thiện phụ thuộc mạnh vào tín hiệu nào được thêm vào, và phần lớn giá trị nằm ở tín hiệu khái niệm chứ không ở tín hiệu thời gian.} Loại bỏ tín hiệu khái niệm làm $F_1$ giảm từ $0{,}8161$ xuống $0{,}7795$ và nDCG giảm từ $0{,}9950$ xuống $0{,}9002$. Chỉ dùng tín hiệu tương đồng từ vựng đạt $F_1 = 0{,}7891$, gần với cấu hình đầy đủ. Chỉ dùng recency chỉ đạt $F_1 = 0{,}6106$, cho thấy recency là tín hiệu yếu nhất trong bốn tín hiệu.
 
 Điểm quan trọng nhất của RQ1 là ALOF đạt $F_1 = 0{,}8161$ trên tập vàng oracle, đúng bằng trần đạt lý thuyết với ngân sách $K = 5$. Sai số còn lại không đến từ hàm xếp hạng, mà từ việc các tập vàng có kích thước khác nhau trong khi ngân sách là cố định. Đây là kết luận định lượng quan trọng, vì nó biến câu hỏi ``ALOF đạt bao nhiêu'' thành câu hỏi ``với ngân sách này, có thể đạt tối đa bao nhiêu''.
 
@@ -171,7 +173,7 @@ Hình~\ref{fig:rq4-ablation} tóm tắt bốn cấu hình truy xuất thành tha
 \input{figures/fig_rq4_ablation.tex}
 \end{figure}
 
-\noindent Bốn thanh ngang xếp chồng theo $F_1$ giảm dần tạo thành một thang đo suy giảm rất trực quan. Thanh đỏ đậm trên cùng — ALOF đầy đủ — chạm đúng vạch đứt thể hiện trần đạt $K = 5$, nghĩa là hàm xếp hạng không còn dư địnhh cải thiện trong ngân sách hiện tại. Hai thanh tiếp theo — \emph{chỉ dùng từ vựng} (0{,}79) và \emph{không dùng tín hiệu khái niệm} (0{,}78) — nằm rất sát nhau, chỉ cách thanh đầu chưa đầy 0{,}04, cho thấy khi bốn tín hiệu còn lại đã được giữ thì việc thay khái niệm bằng từ vựng không khiến kết quả sụp đổ. Nhưng khoảng cách thật sự mở ra ở thanh cuối cùng — \emph{chỉ dùng recency} (0{,}61) — bị tụt xuống một khoảng 0{,}17 so với thanh thứ ba. Đây là khoảng cách mà việc giữ đúng một tín hiệu không bù đắp nổi cho việc mất năm tín hiệu kia. Hình ảnh thang đo này là lời khẳng định bằng hình ảnh cho rằng bài toán truy xuất bằng chứng học tập là bài toán đa tín hiệu bắt buộc, không có tín hiệu đơn lẻ nào đủ để thay thế tổ hợp.
+\noindent Bốn thanh ngang xếp chồng theo $F_1$ giảm dần tạo thành một thang đo suy giảm rất trực quan. Thanh đỏ đậm trên cùng — ALOF đầy đủ — chạm đúng vạch đứt thể hiện trần đạt $K = 5$, nghĩa là hàm xếp hạng không còn dư địa cải thiện trong ngân sách hiện tại. Hai thanh tiếp theo — \emph{chỉ dùng từ vựng} (0{,}79) và \emph{không dùng tín hiệu khái niệm} (0{,}78) — nằm rất sát nhau, chỉ cách thanh đầu chưa đầy 0{,}04, cho thấy khi bốn tín hiệu còn lại đã được giữ thì việc thay khái niệm bằng từ vựng không khiến kết quả sụp đổ. Nhưng khoảng cách thật sự mở ra ở thanh cuối cùng — \emph{chỉ dùng recency} (0{,}61) — bị tụt xuống một khoảng 0{,}17 so với thanh thứ ba. Đây là khoảng cách mà việc giữ đúng một tín hiệu không bù đắp nổi cho việc mất năm tín hiệu kia. Hình ảnh thang đo này là lời khẳng định bằng hình ảnh cho rằng bài toán truy xuất bằng chứng học tập là bài toán đa tín hiệu bắt buộc, không có tín hiệu đơn lẻ nào đủ để thay thế tổ hợp.
 
 \noindent \emph{Top-K ablation}: kết quả cho thấy $K = 5$ là điểm cân bằng giữa độ phủ và chi phí. $K = 1$ cho độ chính xác cao nhưng độ phủ thấp; $K = 10$ cho độ phủ cao nhưng tăng nhiễu và giảm nDCG. Sự phụ thuộc vào $K$ là một đặc điểm của bài toán, không phải đặc điểm riêng của ALOF.
 
@@ -203,3 +205,21 @@ Hình~\ref{fig:barchart-counts} mở đầu nhóm biểu đồ tổng hợp bằ
 \section{Tổng kết chương}
 
 Các kết quả thực nghiệm toàn diện trong chương đã trả lời đầy đủ bốn câu hỏi nghiên cứu. Hai kết quả có giá trị nhất là: (i) ALOF đạt đúng trần đạt lý thuyết với ngân sách $K = 5$, biến câu hỏi đánh giá từ ``tốt hay xấu'' sang ``còn dư bao nhiêu so với trần''; và (ii) phát hiện một lỗi định nghĩa trong chỉ số bất ổn định, đã được định lượng và khắc phục bằng NFR với chi phí thay đổi 1{,}96\% trên dữ liệu thật. Một kết quả âm cũng được báo cáo thẳng: tầng hành động dạy chưa phân biệt được các mẫu lỗi khác nhau, và đây là cơ sở định lượng cho hướng sửa ở chương tiếp theo.
+
+\section{Thảo luận về đe doạ tính hợp lệ}
+
+\subsection{Đe doạ đến từ mô hình ngôn ngữ lớn}
+
+Một đe doạ loại bên ngoài đến từ sự không ổn định vốn có của mô hình ngôn ngữ lớn được dùng trong tầng sinh B.4. Hai lần chạy trên cùng đầu vào có thể cho hai phản hồi khác nhau về mặt từ ngữ, dù ba tầng xác định phía trên vẫn cố định. Khóa luận giảm thiểu đe doạ này bằng hai cách. Thứ nhất, các số liệu ở RQ1, RQ2, RQ3 và RQ4 được đo trên ba tầng xác định và không phụ thuộc mô hình sinh, nên không bị ảnh hưởng bởi sự biến thiên đó. Thứ hai, phần đánh giá tầng sinh được tách riêng và dùng chỉ số thắng so với baseline trên tập con đánh giá thủ công, kèm tỷ lệ tuân thủ hành động dạy đã chốt, để phản ánh đúng phần giá trị do mô hình sinh mang lại chứ không đánh đồng với chất lượng quyết định.
+
+\subsection{Đe doạ đến từ tham số và prompt}
+
+Một đe doạ loại bên trong đến từ tập hằng số đặt bằng tay ở Bảng~\ref{tab:hyperparams}: trọng số bốn tín hiệu, hằng số suy giảm $\lambda$, và ngân sách token $B$. Dù khóa luận đã chọn profile E dựa trên cơ sở lý thuyết về vai trò tương đối của từng tín hiệu, một lựa chọn khác về tập trọng số có thể làm thay đổi thứ hạng tuyệt đối. Tuy nhiên, kết luận chính của khóa luận là tương đối: ALOF đạt đúng trần đạt ở $K = 5$, và chênh lệch với baseline chỉ dùng recency là 0{,}21 — lớn hơn nhiều lần so với dao động mà một thay đổi trọng số nhỏ có thể gây ra. Prompt của tầng sinh được cố định theo mẫu ở Phụ lục~\ref{sec:tutor_prompt}, không gọi lại mô hình trong cùng một lần chạy, và được kiểm thử bằng bảng test case ở Phụ lục~\ref{sec:test_cases}.
+
+\subsection{Đe doạ đến từ dữ liệu}
+
+Chuẩn ALOF được sinh bằng tập quy tắc công khai, có thể tái lập độc lập, và có quy mô 400 kịch bản thay vì hàng triệu như các chuẩn thương mại. Đe doạ đến từ hai hướng. Một là chuẩn có thể chưa phủ đủ các paradigm tổng quát, đặc biệt tập ngữ cảnh dài mức khó hiện chưa có dữ liệu. Hai là tập vàng bộ nhớ phụ thuộc vào ngân sách $K$, gây khó khăn cho so sánh công bằng giữa các cấu hình; khóa luận đã giải quyết bằng cách sử dụng thêm tập vàng oracle độc lập với hàm xếp hạng, và báo cáo kết quả chính trên tập này.
+
+\subsection{Đe doạ đến từ rò rỉ thông tin}
+
+Vì chuẩn ALOF là tập tĩnh và cố định, không có rò rỉ thông tin giữa tập huấn luyện và tập kiểm tra theo nghĩa truyền thống — phương pháp hoàn toàn không có bước huấn luyện. Tuy nhiên, tập vàng bộ nhớ được sinh từ chính runtime xác định, nên về mặt hình thức nó phản ánh đầu ra của hàm xếp hạng hơn là một tập vàng độc lập. Tập vàng oracle ra đời để khắc phục đúng vấn đề này: nó được sinh bởi một con người đánh giá thủ công dựa trên quy tắc chuẩn, không tham chiếu hàm xếp hạng cụ thể. Toàn bộ kết luận ở RQ1 và RQ4 đều dựa trên tập oracle, nên không chịu đe doạ này.

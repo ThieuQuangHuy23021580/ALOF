@@ -1,0 +1,9 @@
+\babel@toc {vietnamese}{}\relax 
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Đồ thị khái niệm của ALOF gồm sáu canonical concept và các quan hệ \textit {prerequisite} (mũi tên liền nét) cùng \textit {related} (mũi tên đứt nét). Mỗi nút là một khái niệm có định danh chuẩn; các cạnh định nghĩa quan hệ phụ thuộc mà bộ truy xuất bằng chứng sẽ khai thác khi người học yếu ở một khái niệm nhưng đã nắm các khái niệm prerequisite.}}{2}{figure.caption.8}%
+\contentsline {figure}{\numberline {1.2}{\ignorespaces Sơ đồ trạng thái bốn mẫu lỗi theo thời gian của ALOF: \textit {persistent}, \textit {recovering}, \textit {unstable} và \textit {stable}, cùng bốn chuyển trạng thái với điều kiện canh gác tương ứng. Hai chuỗi nhị phân ví dụ minh hoạ đặc trưng của \textit {persistent} và \textit {recovering}. Bộ phát hiện mẫu lỗi dùng sơ đồ này để gán nhãn theo thứ tự ưu tiên từ \textit {unstable} đến \textit {stable}.}}{3}{figure.caption.9}%
+\contentsline {figure}{\numberline {1.3}{\ignorespaces Minh hoạ một kịch bản trong chuẩn ALOF (case\_068) trong đó hai chiến lược truy xuất phổ biến — recency và giao khái niệm — đưa ra quyết định ngược nhau ở vị trí tranh chấp trong Top-$K$. Hai ứng viên $h_7$ và $h_8$ cạnh tranh ở vị trí thứ năm với điểm số rất sát nhau (5{,}90 và 5{,}81). Trong khi recency-only ưu tiên $h_8$ vì là lượt gần nhất, ALOF chọn $h_7$ vì có tập khái niệm trùng với truy vấn.}}{3}{figure.caption.10}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }

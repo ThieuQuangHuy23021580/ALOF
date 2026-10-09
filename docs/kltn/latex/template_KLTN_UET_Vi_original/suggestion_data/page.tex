@@ -1,0 +1,145 @@
+\chapter{Bộ dữ liệu đề xuất}
+
+Trong bối cảnh số hóa y học hiện đại, việc truy xuất tri thức từ tài liệu Y học cổ truyền (Đông Y) đang đối mặt với nhiều thách thức đặc thù. Phần lớn dữ liệu Đông Y tồn tại dưới dạng văn bản phi cấu trúc hoặc bán cấu trúc, được phân tán trong các y văn cổ, dược điển và các tài liệu y học dân gian. Đặc trưng nổi bật của miền tri thức này là hệ thống thuật ngữ phức tạp và tính đa nghĩa cao, khiến việc chuẩn hóa và tổ chức dữ liệu trở nên khó khăn hơn so với các lĩnh vực y học hiện đại. Những đặc điểm này khiến các bộ dữ liệu hỏi đáp (QA) hiện có, vốn chủ yếu tập trung vào y học hiện đại, không thể đáp ứng được yêu cầu truy xuất thông tin chính xác và chuyên sâu trong lĩnh vực Đông Y. Các hệ thống QA truyền thống dựa trên văn bản đơn thuần thường không đủ khả năng mô hình hóa mối quan hệ đa tầng giữa cây thuốc, dược liệu, bài thuốc và bệnh lý – vốn là yếu tố cốt lõi của y học cổ truyền.
+
+Để giải quyết khoảng trống nghiên cứu này, phương pháp đề xuất xây dựng \textbf{VieMedQA}, một bộ dữ liệu chuẩn (benchmark dataset) dành riêng cho Y học cổ truyền Việt Nam. Bộ dữ liệu được thiết kế nhằm phục vụ huấn luyện và đánh giá các hệ thống hỏi đáp thông minh, đặc biệt là các mô hình dựa trên truy xuất tri thức bằng đồ thị (Graph). Bên cạnh việc cung cấp thông tin tĩnh về cây thuốc, bài thuốc và tác dụng, bộ dữ liệu còn mô hình hóa một cách hệ thống các quan hệ phức tạp giữa chúng, từ đó tạo điều kiện cho các mô hình AI có khả năng suy luận sâu hơn thay vì chỉ khớp văn bản đơn thuần. Sự ra đời của VieMedQA góp phần nền tảng cho việc xây dựng các ứng dụng hỗ trợ chẩn đoán, tư vấn sức khỏe và nghiên cứu dược liệu trong bối cảnh hiện đại hóa y học cổ truyền tại Việt Nam.
+
+\section{Data Collection}
+
+Dữ liệu thô được thu thập từ các nguồn tài liệu chính thống và có độ tin cậy cao trong lĩnh vực Y học cổ truyền Việt Nam. Tổng cộng, bộ dữ liệu ban đầu bao gồm hai tài liệu số hoá (PDF) với dung lượng khoảng 150MB và hơn 3.000 trang nội dung chuyên ngành.
+
+Tư liệu đầu tiên là cuốn \textit{“3033 Cây thuốc Y học cổ truyền Tuệ Tĩnh”}, gồm hơn 1.600 trang và ghi nhận 3.033 cây thuốc. Mỗi cây thuốc được mô tả theo một cấu trúc tương đối nhất quán, bao gồm: tên chính và tên gọi khác, tên khoa học, họ thực vật, mô tả hình thái, bộ phận dùng, thành phần hoá học, tính vị, quy kinh, công dụng--chủ trị và cách dùng. Nội dung phong phú này cung cấp nền tảng quan trọng cho việc trích xuất tri thức về dược liệu.
+
+Nguồn dữ liệu thứ hai là cuốn \textit{“999 Bài thuốc dân gian gia truyền”} của Âu Anh Khâm, gồm 190 chương và hơn 1800 bài thuốc, mỗi chương tương ứng với một bệnh hoặc hội chứng cụ thể và. Trong mỗi chương, các bài thuốc được trình bày rõ ràng với thành phần dược liệu, công hiệu, liều lượng và cách chế biến. Ví dụ, chương \textbf{“Chữa trị sốt cao, buồn phiền, khát nước”} bao gồm các bài thuốc như “Cháo lá tre, thạch cao”, “Nước giải khát ngũ vị” hay “Mướp đắng ninh thịt lợn nạc”, mỗi bài đều có mô tả chi tiết về nguyên liệu và công hiệu. Sự đa dạng này tạo nên nguồn tư liệu phong phú cho việc xây dựng tập dữ liệu phương thang.
+
+
+
+\section{Data Construction \& Preprocessing}
+\subsection{Tổng quan bộ dữ liệu}
+
+Bộ dữ liệu được xây dựng dựa trên hai nguồn tài liệu chính thuộc lĩnh vực Y học cổ truyền, bao gồm: (1) dữ liệu cây thuốc được trích xuất từ sách “3033 Cây thuốc Y học cổ truyền Tuệ Tĩnh”, và (2) dữ liệu phương thang được thu thập từ “999 Bài thuốc dân gian gia truyền”. Sau quá trình tổng hợp và chuẩn hoá, bộ dữ liệu thu được bao gồm thông tin của hơn 3033 cây thuốc (tên gọi, mô tả, bộ phận dùng, tính vị, công dụng...), cùng gần 1800 bài thuốc được phân loại thành 190 nhóm bệnh. Đây là nguồn tư liệu phong phú, đa dạng và có độ bao phủ rộng trong hệ thống tri thức Y học cổ truyền. Ngoài ra, dữ liệu bao phủ nhiều nhóm bệnh thường gặp trong Y học cổ truyền như sốt cao, cảm nắng, bệnh hô hấp, bệnh tiêu hoá, bệnh gan mật, và nhiều hội chứng khác. Cấu trúc này cho phép tổ chức lại tri thức thành các bảng dữ liệu chuẩn để phục vụ cho các bước xử lý tiếp theo.
+
+\subsection{Quy trình xây dựng bộ dữ liệu VieMedQA}
+Với mục tiêu đảm bảo độ chính xác cao nhất về mặt chuyên môn y học, quy trình xây dựng bộ dữ liệu \textit{VieMedQA} được thiết kế chặt chẽ gồm 10 bước xử lý. Luồng công việc (pipeline) này — từ khâu tiếp nhận dữ liệu thô đến khi đóng gói sản phẩm cuối cùng — được mô hình hóa chi tiết trong Hình~\ref{fig:dataset_process}, với chức năng và nhiệm vụ cụ thể của từng giai đoạn như sau:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{suggestion_data/images/dataset_process.png}
+    \caption{Quy trình xây dựng VieMedQA Dataset}
+    \label{fig:dataset_process}
+\end{figure}
+
+Chi tiết các bước thực hiện trong pipeline được mô tả cụ thể như sau:
+
+\textbf{Stage 1:} Raw Documents (Tiếp nhận dữ liệu thô) Quy trình bắt đầu với nguồn dữ liệu là các tài liệu số hóa (PDF, bản scan) từ các đầu sách chuyên khảo uy tín. Tại bước này, dữ liệu hoàn toàn ở dạng phi cấu trúc, còn lẫn lộn giữa nội dung chuyên môn và các thành phần định dạng sách.
+
+\textbf{Stage 2:} Thay vì khai thác dữ liệu đại trà trên Internet, quy trình thu thập được thực hiện theo chiến lược chọn lọc và định hướng chuyên sâu. Hệ thống tập trung tiếp nhận các bản thảo kỹ thuật số (PDF, Ebook) từ các nguồn y văn chính thống (như Dược điển, sách của Tuệ Tĩnh, các tài liệu bài thuốc gia truyền). Đặc biệt, quá trình này ưu tiên lựa chọn các tài liệu có cấu trúc văn bản rõ ràng (digital-born PDFs hoặc bản scan chất lượng cao) nhằm tối ưu hóa độ chính xác cho công đoạn trích xuất và chuyển đổi sang định dạng CSV về sau. Toàn bộ tài liệu sau đó được phân loại và quy hoạch về một kho lưu trữ tập trung, thiết lập nên nguồn dữ liệu thô đầu vào chuẩn xác cho hệ thống.
+
+\textbf{Stage 3 \& 4:} Data Preprocessing \& Content Filtering (Tiền xử lý và Lọc nhiễu) Dữ liệu thô thường chứa nhiều nhiễu ảnh hưởng đến khả năng đọc hiểu của mô hình AI, do đó các bộ lọc dựa trên biểu thức chính quy (Regex) được áp dụng để làm sạch văn bản. Hệ thống sẽ tự động quét và loại bỏ các thành phần vô nghĩa như số trang, tiêu đề thừa (header/footer) và xử lý các lỗi mã hóa. Mục tiêu là chuẩn hóa tài liệu về dạng văn bản thuần (plain text) sạch và liền mạch trước khi bước vào giai đoạn xử lý tiếp theo.
+
+\textbf{Stage 5:} Text Chunking (Phân đoạn văn bản) Để khắc phục giới hạn ngữ cảnh (Context Window) của mô hình ngôn ngữ lớn, cơ chế ``chia đoạn'' (chunking) được áp dụng. Văn bản được chia nhỏ thành các đoạn có kích thước khoảng 1.000 dòng/ký tự nhằm đảm bảo mỗi đoạn chứa trọn vẹn thông tin về một thực thể (một cây thuốc hoặc bài thuốc), tránh hiện tượng cắt nửa dữ liệu làm mất ngữ nghĩa của dữ liệu.
+
+\textbf{Stage 6:} LLM Extraction (Trích xuất thông tin có hướng dẫn) Ở đây Structured Prompts được thiết kế để yêu cầu mô hình ngôn ngữ lớn trích xuất thông tin theo đúng lược đồ (schema) mong muốn. Thông qua API, các đoạn văn bản được chuyển đổi thành các trường dữ liệu cố định như Tên chính, Tên khoa học, Tính vị, Công dụng, Liều dùng..., đảm bảo tính nhất quán và chính xác.
+
+\textbf{Stage 7:} CSV Files (Lưu trữ trung gian) Kết quả trích xuất được lưu dưới dạng tệp CSV, chuyển đổi dữ liệu từ dạng văn bản tự do sang dạng bảng (bán cấu trúc) do có 2 nguồn dữ liệu khác nhau nên sẽ có 2 file csv là \textit{cay\_thuoc.csv} và \textit{bai\_thuoc.csv} . Đây là nguồn dữ liệu sạch phục vụ cho giai đoạn mô hình hóa tri thức tiếp theo.
+
+\textbf{Stage 8:} Knowledge Graph Construction (Mô hình hóa tri thức) Để khắc phục hạn chế của dữ liệu dạng bảng rời rạc, dữ liệu được chuyển sang mô hình Đồ thị tri thức (Knowledge Graph). Giai đoạn này đóng vai trò quan trọng trong việc tổ chức lại các mối quan hệ giữa các entity (ví dụ: liên kết giữa cây thuốc và bài thuốc, giữa dược liệu và bệnh) nhằm phục vụ truy vấn chính xác ở các bước sau. (Chi tiết thuật toán xây dựng đồ thị sẽ được trình bày trong chương tiếp theo).
+
+\textbf{Stage 9:} QA Pair Generation (Sinh câu hỏi dựa trên Đồ thị) Các cặp câu hỏi–trả lời (QA) được tạo thông qua truy vấn trực tiếp vào đồ thị tri thức thay vì sinh từ văn bản gốc. Hệ thống sử dụng các mẫu câu hỏi (Query Templates) gắn với từng loại truy vấn cụ thể. Ví dụ, template về ``Họ thực vật'' sẽ tự động truy vấn đúng quan hệ trong đồ thị để lấy câu trả lời. Cơ chế lấy mẫu (Sampling) được áp dụng nhằm đảm bảo số lượng câu hỏi cân đối và bao phủ đầy đủ các thực thể.
+
+\textbf{Stage 10:} QA Validation (Kiểm định và Đóng gói) Giai đoạn cuối cùng thực hiện việc kiểm tra, thống kê và loại bỏ các mẫu QA lỗi hoặc thiếu thông tin, từ đó hình thành bộ VieMedQA Dataset hoàn chỉnh.
+
+
+\section{Data Statistics \& Analysis}
+
+Phần này trình bày tổng quan về các đặc trưng thống kê của bộ dữ liệu VieMedQA, nhằm đánh giá quy mô, cấu trúc và mức độ đa dạng của dữ liệu. Mục tiêu là cung cấp thông tin về sự cân bằng, tính thực tiễn, cũng như mức độ chuyên sâu của dataset, từ đó đảm bảo tính phù hợp cho các tác vụ huấn luyện và kiểm thử mô hình Hỏi – Đáp trong lĩnh vực Y học cổ truyền.
+
+\subsection{Phân bố các loại câu hỏi}
+
+\begin{table}[H]
+\centering
+% Tăng chiều cao dòng lên 1.5 lần (giãn dòng)
+\renewcommand{\arraystretch}{1.4}
+% Tăng khoảng cách giữa các cột (tùy chọn, mặc định khoảng 6pt)
+\setlength{\tabcolsep}{8pt}
+
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X r}
+\hline
+\textbf{Level} & \textbf{Description} & \textbf{Example} & \textbf{Total} \\
+\hline
+Thuộc họ & Xác định họ thực vật & Cây này thuộc họ gì? & 2,000 (16.76\%) \\
+Điều trị & Tác dụng điều trị & Dùng để chữa bệnh gì? & 1,656 (13.88\%) \\
+Nơi sống – Thu hái & Khu vực sống và thời điểm thu hái & Mọc ở đâu và khi nào thu hái? & 1,499 (12.56\%) \\
+Sử dụng bộ phận & Bộ phận dùng làm dược liệu & Dùng phần nào của cây? & 1,496 (12.54\%) \\
+Công dụng & Công dụng chính & Có công dụng gì? & 1,496 (12.54\%) \\
+Còn gọi là & Tên gọi khác & Còn gọi là gì? & 1,038 (8.70\%) \\
+Tính vị – Tác dụng & Tính vị & Thuốc có vị gì? & 975 (8.17\%) \\
+Thành phần hóa học & Hoạt chất chính & Chứa những hợp chất gì? & 668 (5.60\%) \\
+Liều dùng & Liều lượng sử dụng & Dùng bao nhiêu là đủ? & 476 (3.99\%) \\
+Chứa nguyên liệu & Thành phần trong bài thuốc & Chứa nguyên liệu gì? & 300 (2.51\%) \\
+Có công hiệu & Hiệu quả mong muốn & Có hiệu quả không? & 253 (2.12\%) \\
+Là dược liệu từ & Nguồn gốc dược liệu & Là dược liệu từ cây gì? & 77 (0.65\%) \\
+\hline
+\end{tabularx}
+\caption{Phân bố các loại câu hỏi trong bộ dữ liệu VieMedQA}
+\end{table}
+
+Bảng trên cho thấy bộ dữ liệu bao phủ toàn diện các khía cạnh tri thức của Y học cổ truyền, từ đặc điểm sinh học đến ứng dụng lâm sàng. Các nhóm câu hỏi phổ biến nhất như Thuộc họ, Điều trị, Nơi sống, Sử dụng bộ phận và Công dụng chiếm tỷ lệ tương đồng, cho thấy bộ dữ liệu cân bằng, tránh hiện tượng mô hình "học vẹt" vào một dạng câu hỏi duy nhất. Đồng thời, tổng tỷ lệ các câu hỏi liên quan trực tiếp đến khám chữa bệnh, bao gồm Điều trị, Công dụng, Liều dùng và Tính vị, chiếm hơn 40\% tổng số câu hỏi, phản ánh nhu cầu tra cứu thực tế của người dùng. Sự xuất hiện của các câu hỏi chuyên sâu như Thành phần hóa học hay Chứa nguyên liệu chứng tỏ dataset có khả năng kiểm thử mô hình ở mức độ hiểu sâu về dược lý.
+
+\subsection{Thống kê từ vựng}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l c c}
+\hline
+\textbf{Metric} & \textbf{Question} & \textbf{Answer} \\
+\hline
+Vocabulary Size & 1,670 & 7,736 \\
+Type-Token Ratio (TTR) & 0.0218 & 0.0337 \\
+\hline
+\end{tabular}
+\caption{Thống kê từ vựng của câu hỏi và câu trả lời}
+\end{table}
+
+Bảng thống kê từ vựng cho thấy vốn từ của câu hỏi thấp hơn nhiều so với câu trả lời, phản ánh thực tế bài toán QA khi người dùng thường sử dụng các mẫu câu hỏi ngắn gọn, lặp lại, trong khi câu trả lời chứa nhiều thông tin tri thức phức tạp. Chỉ số Type-Token Ratio thấp chứng tỏ các thuật ngữ chuyên môn xuất hiện lặp lại nhiều lần, giúp mô hình nhận diện các từ khóa quan trọng mà không bị phân tán bởi từ vựng nhiễu.
+
+\subsection{Tần suất từ khóa}
+
+\begin{figure}[H]
+    \centering
+    % Hình (a)
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{suggestion_data/charts/token_frequency_questions.png}
+        \subcaption{Tần suất token trong câu hỏi}
+        \label{fig:img1}
+    \end{subfigure}
+    \hfill
+    % Hình (b)
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{suggestion_data/charts/token_frequency_answers.png}
+        \subcaption{Tần suất token trong câu trả lời}
+        \label{fig:img2}
+    \end{subfigure}
+    \caption{Hai biểu đồ tần suất token cho questions và answers}
+    \label{fig:twoimages}
+\end{figure}
+
+
+
+Các biểu đồ tần suất token cho thấy những từ xuất hiện nhiều nhất đều là thực thể và quan hệ cốt lõi trong Y học cổ truyền, ví dụ như "cây", "thuốc", "bệnh", "lá", "rễ", "chữa" và "trị". Không có sự xuất hiện của từ vựng đời sống thông thường hay ký tự rác, chứng tỏ dữ liệu đã được tiền xử lý sạch, đảm bảo tính chính xác cho bộ VieMedKG.
+
+\subsection{Độ dài câu hỏi và câu trả lời}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{suggestion_data/charts/lexical_statistics.png}
+    \caption{Phân bố độ dài câu hỏi và câu trả lời}
+    \label{fig:tokenquestion}
+\end{figure}
+
+Biểu đồ phân bố độ dài câu hỏi và câu trả lời cho thấy hầu hết câu hỏi có độ dài từ 7 đến 12 từ, đủ để xác định thực thể và bối cảnh nhưng vẫn ngắn gọn và súc tích, phù hợp với hành vi tra cứu thông tin nhanh của người dùng. Phân phối dạng chuông (Bell-shaped curve) cho thấy dữ liệu đồng đều, không có quá nhiều câu quá ngắn hay quá dài, điều này giúp mô hình học ổn định và tổng quát tốt hơn.
+
+
+

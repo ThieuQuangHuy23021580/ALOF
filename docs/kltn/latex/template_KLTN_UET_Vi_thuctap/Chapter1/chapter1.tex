@@ -1,0 +1,70 @@
+\chapter{Mục I. Giới thiệu chung}
+
+Báo cáo này trình bày kết quả thực tập tốt nghiệp của sinh viên Nguyễn Quang Huy, ngành Công nghệ thông tin, trường Đại học Công nghệ, Đại học Quốc gia Hà Nội. Đợt thực tập được thực hiện trong học kỳ cuối của chương trình đại học, với mục tiêu áp dụng kiến thức đã học vào một bài toán cụ thể và tạo ra sản phẩm phần mềm hoàn chỉnh.
+
+\section{Bối cảnh thực tập}
+
+Trong bối cảnh mô hình ngôn ngữ lớn (LLM) đang được ứng dụng rộng rãi vào giáo dục, một bài toán cốt lõi vẫn chưa được giải quyết trọn vẹn: \emph{làm thế nào để một gia sư LLM đưa ra phản hồi thích ứng với trạng thái thực tế của từng người học, khi lịch sử tương tác của họ có thể dài, đa khái niệm và nhiễu}. Bài toán này đặt ra yêu cầu cụ thể về thiết kế hệ thống, lập trình thuật toán, xây dựng chuẩn đo lường, và đánh giá thực nghiệm.
+
+\section{Đơn vị thực tập}
+
+Đợt thực tập được thực hiện tại \textbf{khoa Công nghệ thông tin}, dưới sự hướng dẫn của giảng viên hướng dẫn. Đây là đơn vị đã có nhiều công trình nghiên cứu về ứng dụng trí tuệ nhân tạo trong giáo dục, cung cấp môi trường nghiên cứu phù hợp cho đề tài này.
+
+\section{Mục tiêu của đợt thực tập}
+
+Mục tiêu chính của đợt thực tập là xây dựng một hệ thống phần mềm hoàn chỉnh, có khả năng:
+
+\begin{itemize}
+\item Truy xuất bằng chứng từ lịch sử tương tác dài với nhiều tín hiệu khác nhau cùng lúc.
+\item Chẩn đoán mẫu lỗi theo thời gian một cách tự động và xác định.
+\item Ánh xạ chẩn đoán sang hành động dạy phù hợp.
+\item Tạo ra phản hồi ngôn ngữ tự nhiên dựa trên quyết định thích ứng.
+\end{itemize}
+
+Hệ thống phải đáp ứng các tiêu chí: tái lập được, kiểm thử được độc lập ở từng tầng, có chuẩn đối sánh công khai để đo lường, và có số liệu thực nghiệm để chứng minh hiệu quả so với các phương pháp hiện có.
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_concept_graph_motivation.tex}
+\caption{Đồ thị khái niệm của ALOF gồm sáu canonical concept và các quan hệ \textit{prerequisite} (mũi tên liền nét) cùng \textit{related} (mũi tên đứt nét). Mỗi nút là một khái niệm có định danh chuẩn; các cạnh định nghĩa quan hệ phụ thuộc mà bộ truy xuất bằng chứng sẽ khai thác khi người học yếu ở một khái niệm nhưng đã nắm các khái niệm prerequisite.}
+\label{fig:motivation-concept-graph}
+\end{figure}
+
+\noindent Hình~\ref{fig:motivation-concept-graph} giới thiệu cấu trúc đồ thị khái niệm mà ALOF sử dụng làm nền tảng cho tín hiệu khái niệm. Sáu khái niệm canonical được sắp xếp theo trục thời gian khái niệm (từ \textit{linear equation} đến \textit{chemical bond}), với bốn cạnh \textit{prerequisite} chỉ hướng đi từ nền tảng đến nâng cao và một cạnh \textit{related} nối hai nhánh cùng trình độ. Khi một bài tập được gắn nhiều khái niệm, hệ thống có thể truy xuất ngược các khái niệm prerequisite đã thành thạo để hỗ trợ chẩn đoán, qua đó tránh phải dựa vào tương đồng từ vựng yếu hơn.
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_temporal_motivation.tex}
+\caption{Sơ đồ trạng thái bốn mẫu lỗi theo thời gian của ALOF: \textit{persistent}, \textit{recovering}, \textit{unstable} và \textit{stable}, cùng bốn chuyển trạng thái với điều kiện canh gác tương ứng. Hai chuỗi nhị phân ví dụ minh hoạ đặc trưng của \textit{persistent} và \textit{recovering}. Bộ phát hiện mẫu lỗi dùng sơ đồ này để gán nhãn theo thứ tự ưu tiên từ \textit{unstable} đến \textit{stable}.}
+\label{fig:motivation-temporal}
+\end{figure}
+
+\noindent Hình~\ref{fig:motivation-temporal} tóm tắt bốn mẫu lỗi mà bộ chẩn đoán ALOF có thể phát hiện từ chuỗi đúng sai của người học. Mỗi mẫu tương ứng với một trạng thái và một quy tắc chuyển sang trạng thái khác; chẳng hạn, khi người học đang ở \textit{unstable} mà tiếp tục sai thêm ba lần, hệ thống chuyển sang \textit{persistent}. Hai chuỗi ví dụ dưới sơ đồ minh hoạ đặc trưng điển hình: chuỗi \texttt{0,0,0,0,1,0,1} thuộc về \textit{persistent} do phần lớn là sai liên tiếp, trong khi chuỗi \texttt{0,1,0,1,0,1} thuộc về \textit{recovering} do số lần đúng tăng dần. Nhãn cuối cùng do năm chỉ số thời gian quyết định theo thứ tự ưu tiên, chứ không phải chỉ dựa vào nhìn trạng thái gần nhất.
+
+\begin{figure}[H]
+\centering
+\input{figures/fig_case_068.tex}
+\caption{Minh hoạ một kịch bản trong chuẩn ALOF (case\_068) trong đó hai chiến lược truy xuất phổ biến — recency và giao khái niệm — đưa ra quyết định ngược nhau ở vị trí tranh chấp trong Top-$K$. Hai ứng viên $h_7$ và $h_8$ cạnh tranh ở vị trí thứ năm với điểm số rất sát nhau (5{,}90 và 5{,}81). Trong khi recency-only ưu tiên $h_8$ vì là lượt gần nhất, ALOF chọn $h_7$ vì có tập khái niệm trùng với truy vấn.}
+\label{fig:case-068}
+\end{figure}
+
+\noindent Hình~\ref{fig:case-068} phục vụ như ví dụ dẫn dắt cho phần còn lại của báo cáo: nó cho thấy tình huống thực tế mà trong đó hai chiến lược truy xuất đơn lẻ — chỉ dùng recency hoặc chỉ dùng khái niệm — có thể đi đến hai quyết định khác nhau. Đây chính là động lực để ALOF kết hợp bốn tín hiệu thay vì dựa vào một tín hiệu duy nhất; trong trường hợp này, điểm tổng hợp của $h_7$ (5{,}90) cao hơn $h_8$ (5{,}81) đúng 0{,}09 đơn vị, đủ để hàm xếp hạng ưu tiên $h_7$ mà vẫn giữ $h_8$ ở vị trí kế tiếp.
+
+\section{Giới thiệu công việc}
+
+Chương này mô tả công việc cụ thể được giao trong đợt thực tập, bối cảnh dự án, và vị trí của phần công việc mà sinh viên đảm nhận trong tổng thể.
+
+\subsection{Giới thiệu qua bài toán}
+
+Bài toán chính là xây dựng một khung điều phối học tập thích ứng cho gia sư mô hình ngôn ngữ lớn, đặt tên là ALOF. Đây là bài toán lớn, bao gồm nhiều thành phần từ lý thuyết đến thực nghiệm. Trong đợt thực tập, sinh viên đảm nhận phần \emph{thiết kế kiến trúc, cài đặt thuật toán, xây dựng chuẩn đối sánh và đánh giá thực nghiệm} cho toàn bộ hệ thống.
+
+\subsection{Các sản phẩm phải hoàn thành trong đợt thực tập}
+
+Danh sách các sản phẩm cụ thể:
+
+\begin{enumerate}
+\item Mã nguồn Python của toàn bộ hệ thống ALOF, gồm bốn tầng xử lý.
+\item Bộ chuẩn đối sánh ALOF gồm 400 kịch bản tiếng Việt, có quy tắc sinh dữ liệu công khai.
+\item Bộ số liệu thực nghiệm đầy đủ cho bốn câu hỏi nghiên cứu.
+\item Tài liệu kỹ thuật và hướng dẫn sử dụng.
+\end{enumerate}
